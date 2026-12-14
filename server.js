@@ -1266,7 +1266,7 @@ const server = http.createServer(async (req, res) => {
                 let ecoReason = null;
                 if (resolvedMode === 'efficiency' && !isEff) {
                     const applyStatus = ecoApplyStatusByTarget.get(ruleTarget || baseName);
-                    if (ecoAccessDenied || isProtectedApp(baseName) || (applyStatus && applyStatus.blocked)) {
+                    if (ecoAccessDenied || (applyStatus && applyStatus.blocked)) {
                         ecoStatus = 'blocked';
                         ecoReason = (applyStatus && applyStatus.reason) || 'Blocked by Windows (access denied to protected or elevated process)';
                     } else if (!daemonRunningCache) {

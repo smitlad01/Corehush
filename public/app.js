@@ -367,8 +367,11 @@ function sortDataSet(items) {
             const sb = typeof b.startTime === 'number' ? b.startTime : 0;
             return sb - sa;
         }
-        if (activeSortKey === 'status_asc') return String(a.isEfficiency ? 'Efficiency mode' : 'Running').localeCompare(String(b.isEfficiency ? 'Efficiency mode' : 'Running'));
-        if (activeSortKey === 'status_desc') return String(b.isEfficiency ? 'Efficiency mode' : 'Running').localeCompare(String(a.isEfficiency ? 'Efficiency mode' : 'Running'));
+        if (activeSortKey === 'status_asc' || activeSortKey === 'status_desc') {
+            const sa = a.isRunning === false ? 'Stopped' : (a.isEfficiency ? 'Efficiency mode' : 'Running');
+            const sb = b.isRunning === false ? 'Stopped' : (b.isEfficiency ? 'Efficiency mode' : 'Running');
+            return activeSortKey === 'status_asc' ? sa.localeCompare(sb) : sb.localeCompare(sa);
+        }
         if (activeSortKey === 'cpu_desc') return (b.cpuSec || 0) - (a.cpuSec || 0);
         if (activeSortKey === 'cpu_asc') return (a.cpuSec || 0) - (b.cpuSec || 0);
         if (activeSortKey === 'consuming_desc') return ((b.ramMb || 0) + (b.cpuSec || 0) * 1.5) - ((a.ramMb || 0) + (a.cpuSec || 0) * 1.5);
@@ -723,12 +726,31 @@ function inspectProcessByPid(pid) {
     if (proc) inspectProcess(proc);
 }
 
-const PROTECTED_CORE = ['brave', 'agy', 'code', 'explorer', 'taskmgr'];
+const PROTECTED_CORE = [
+    'chrome', 'brave', 'msedge', 'firefox', 'code', 'antigravity', 'agy',
+    'explorer', 'taskmgr', 'hp.omen.omencommandcenter', 'msmpeng',
+    'securityhealthservice', 'csrss', 'lsass', 'winlogon', 'wininit',
+    'smss', 'services', 'svchost', 'dwm'
+];
 
 function isProtectedApp(name) {
     if (!name) return false;
     const lower = normalizeRuleTarget(name);
-    return PROTECTED_CORE.some(p => lower === p || lower.includes(p) || p.includes(lower));
+    if (!lower) return false;
+    return PROTECTED_CORE.some(p => lower === p || (p.length >= 4 && lower.includes(p)));
+}
+
+function syncRamInputConstraints(inputEl, unitEl) {
+    if (!inputEl || !unitEl) return;
+    if (unitEl.value === 'GB') {
+        inputEl.min = '0.0625';
+        inputEl.step = '0.25';
+        inputEl.placeholder = '2';
+    } else {
+        inputEl.min = '64';
+        inputEl.step = '64';
+        inputEl.placeholder = '2048';
+    }
 }
 
 function openRamLimitForTarget(groupKey, pid, isGroup) {
@@ -843,6 +865,7 @@ function inspectProcess(p, options = {}) {
                 if (ramUnitEl) ramUnitEl.value = 'MB';
                 ramLimitEl.value = effectiveLimit > 0 ? String(effectiveLimit) : '';
             }
+            syncRamInputConstraints(ramLimitEl, ramUnitEl);
         } else if (!isInputFocused && !isInputDirty) {
             if (ramEnforceEl) ramEnforceEl.checked = effectiveEnforce;
             if (effectiveLimit > 0 && ramUnitEl && ramUnitEl.value === 'GB') {
@@ -937,7 +960,7 @@ async function executePolicyToggle(name, mode, explicitEnabled) {
         }
         const label = ACTION_LABELS[mode] || mode;
         if (data.osApplied && data.osApplied.matched > 0 && data.osApplied.applied === 0) {
-            notify(`${name}: ${label} saved, but Windows denied access. Run as Administrator.`);
+            notify(`${name}: ${label} saved, but ${data.osApplied.reason || 'Windows denied access (check Administrator privileges)'}`);
         } else {
             notify(`${name}: ${label} ${willEnable ? 'enabled' : 'disabled'}`);
         }
@@ -1087,6 +1110,7 @@ function syncAddRuleModalFields() {
     const usageEl = document.getElementById('ruleCurrentUsage');
     const isRam = typeSel && typeSel.value === 'ram_limit';
     if (valGroup) valGroup.style.display = isRam ? 'flex' : 'none';
+    syncRamInputConstraints(document.getElementById('newRuleRamLimit'), document.getElementById('newRuleRamUnit'));
     if (usageEl && targetInput) {
         const key = normalizeRuleTarget(targetInput.value);
         if (key) {
@@ -1456,6 +1480,8 @@ document.addEventListener('change', (e) => {
     if (!t) return;
     if (t.id === 'sortSelect') handleSortChange();
     else if (t.id === 'ruleTypeSelect') syncAddRuleModalFields();
+    else if (t.id === 'inspRamUnit') syncRamInputConstraints(document.getElementById('inspRamLimit'), t);
+    else if (t.id === 'newRuleRamUnit') syncRamInputConstraints(document.getElementById('newRuleRamLimit'), t);
 });
 
 document.addEventListener('keydown', (e) => {

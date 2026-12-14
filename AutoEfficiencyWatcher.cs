@@ -35,6 +35,14 @@ namespace AutoEfficiency {
         [DllImport("kernel32.dll", SetLastError = true)]
         static extern bool CloseHandle(IntPtr hObject);
 
+        [DllImport("ntdll.dll")]
+        static extern int NtQuerySystemInformation(
+            int SystemInformationClass,
+            IntPtr SystemInformation,
+            int SystemInformationLength,
+            out int ReturnLength
+        );
+
         [DllImport("psapi.dll", SetLastError = true)]
         static extern bool EmptyWorkingSet(IntPtr hProcess);
 
@@ -650,6 +658,41 @@ namespace AutoEfficiency {
         }
 
         [STAThread]
+        static Dictionary<int, long> GetPrivateWorkingSetByPid() {
+            var map = new Dictionary<int, long>();
+            if (IntPtr.Size != 8) return map;
+            int len = 1024 * 1024;
+            IntPtr buf = IntPtr.Zero;
+            try {
+                buf = Marshal.AllocHGlobal(len);
+                int retLen;
+                int status = NtQuerySystemInformation(5, buf, len, out retLen);
+                int attempts = 0;
+                while (status == unchecked((int)0xC0000004) && attempts < 4) {
+                    Marshal.FreeHGlobal(buf);
+                    buf = IntPtr.Zero;
+                    len = Math.Max(retLen + 65536, len * 2);
+                    buf = Marshal.AllocHGlobal(len);
+                    status = NtQuerySystemInformation(5, buf, len, out retLen);
+                    attempts++;
+                }
+                if (status != 0) return map;
+                IntPtr cur = buf;
+                while (true) {
+                    int nextOffset = Marshal.ReadInt32(cur, 0);
+                    long privWs = Marshal.ReadInt64(cur, 8);
+                    int pid = (int)Marshal.ReadInt64(cur, 80);
+                    if (pid > 0 && privWs >= 0) map[pid] = privWs;
+                    if (nextOffset == 0) break;
+                    cur = IntPtr.Add(cur, nextOffset);
+                }
+            } catch {}
+            finally {
+                if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf);
+            }
+            return map;
+        }
+
         static void Main(string[] args) {
             AppDomain.CurrentDomain.UnhandledException += delegate(object s, UnhandledExceptionEventArgs e) {
                 Log("FATAL CRASH: " + (e.ExceptionObject != null ? e.ExceptionObject.ToString() : "unknown"));
@@ -924,6 +967,9 @@ namespace AutoEfficiency {
                     }
 
                     // 3. RAM LIMIT ENFORCEMENT (Smooth, Foreground-Protected Working Set Governance)
+                    Dictionary<int, long> privWsByPid = (RamLimitRulesBytes.Count > 0 && RamLimitEnforceTargets.Count > 0)
+                        ? GetPrivateWorkingSetByPid()
+                        : null;
                     foreach (var limitRule in RamLimitRulesBytes) {
                         string targetKey = limitRule.Key;
                         long limitBytes = limitRule.Value;
@@ -940,7 +986,11 @@ namespace AutoEfficiency {
                             if (!IsTerminationExcluded(kvp.Key) && MatchesRule(kvp.Key, targetKey)) {
                                 foreach (var mp in kvp.Value) {
                                     try {
-                                        totalBytes += mp.WorkingSet64;
+                                        long procMem = 0;
+                                        if (privWsByPid == null || !privWsByPid.TryGetValue(mp.Id, out procMem)) {
+                                            procMem = mp.WorkingSet64;
+                                        }
+                                        totalBytes += procMem;
                                         matchingProcs.Add(mp);
                                     } catch {}
                                 }
