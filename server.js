@@ -836,12 +836,15 @@ const server = http.createServer(async (req, res) => {
 
     // API: GET /api/updates/check (R3 GitHub background release check)
     if (url.pathname === '/api/updates/check' && req.method === 'GET') {
-        updateState.status = 'idle';
-        updateState.progress = 0;
-        updateState.file = null;
-        updateState.verified = false;
-        updateState.expectedSha256 = null;
-        updateState.checksumUrl = null;
+        const preserveActiveUpdate = updateState.status === 'downloading' || updateState.status === 'completed';
+        if (!preserveActiveUpdate) {
+            updateState.status = 'idle';
+            updateState.progress = 0;
+            updateState.file = null;
+            updateState.verified = false;
+            updateState.expectedSha256 = null;
+            updateState.checksumUrl = null;
+        }
 
         const rawTarget = UPDATE_API_URL;
         let parsedTarget;
@@ -903,10 +906,12 @@ const server = http.createServer(async (req, res) => {
                     const validShaUrl = shaAssetUrl && isAllowedUpdateUrl(shaAssetUrl) ? shaAssetUrl : null;
 
                     updateState.latestVersion = latestVer;
-                    updateState.downloadUrl = validAssetUrl || null;
-                    updateState.expectedSha256 = directSha;
-                    updateState.checksumUrl = validShaUrl;
-                    updateState.verified = false;
+                    if (updateState.status !== 'downloading' && updateState.status !== 'completed') {
+                        updateState.downloadUrl = validAssetUrl || null;
+                        updateState.expectedSha256 = directSha;
+                        updateState.checksumUrl = validShaUrl;
+                        updateState.verified = false;
+                    }
                     updateState.releaseNotes = release.body || '';
 
                     finishCheck({
@@ -1008,8 +1013,8 @@ const server = http.createServer(async (req, res) => {
 
         const isDryRun = Boolean(payload.dryRun) || url.searchParams.get('dryRun') === 'true';
 
-        if (updateState.status !== 'completed') {
-            sendJson(res, 400, { error: 'No update package staged for application' });
+        if (updateState.status !== 'completed' || !updateState.verified || !updateState.file || !fs.existsSync(updateState.file)) {
+            sendJson(res, 400, { error: 'No verified update package staged for application' });
             return;
         }
 
