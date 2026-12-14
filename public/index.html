@@ -510,6 +510,22 @@
             color: #fff;
         }
 
+        .table-vault.is-stale {
+            opacity: 0.72;
+            border-color: var(--accent-amber-border);
+        }
+
+        .poll-status {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .poll-status.is-error {
+            color: var(--accent-rose);
+        }
+
         /* 4. Ledger & Inspector Split View */
         .ledger-split {
             display: grid;
@@ -1210,7 +1226,7 @@
         </div>
 
         <div class="telemetry-strip">
-            <div class="telemetry-pill">
+            <div class="telemetry-pill" title="System CPU via Node os.cpus() idle-time delta (1.5s sample)">
                 <span class="telemetry-label">CPU</span>
                 <span class="tabular-val" id="sysCpuText" style="color: var(--text-heading); font-weight: 600;">0.0%</span>
             </div>
@@ -1314,6 +1330,7 @@
             </div>
 
             <div class="toolbar-right">
+                <span class="poll-status" id="updatedAt">Updating...</span>
                 <div class="sort-control">
                     <span>Sort:</span>
                     <select id="sortSelect" aria-label="Sort processes" onchange="handleSortChange()">
@@ -1321,8 +1338,10 @@
                         <option value="ram_asc">Memory (Low → High)</option>
                         <option value="cpu_pct_desc">CPU % (High → Low)</option>
                         <option value="cpu_pct_asc">CPU % (Low → High)</option>
-                        <option value="cpu_desc">CPU Runtime (High → Low)</option>
-                        <option value="cpu_asc">CPU Runtime (Low → High)</option>
+                        <option value="uptime_desc">Uptime (Longest)</option>
+                        <option value="uptime_asc">Uptime (Shortest)</option>
+                        <option value="cpu_desc">CPU Time (High → Low)</option>
+                        <option value="cpu_asc">CPU Time (Low → High)</option>
                         <option value="consuming_desc">Composite Load</option>
                         <option value="name_asc">Name (A → Z)</option>
                     </select>
@@ -1363,7 +1382,7 @@
                                 <th onclick="columnSort('name')">Name</th>
                                 <th class="num-col" onclick="columnSort('cpu_pct')">CPU</th>
                                 <th class="num-col" onclick="columnSort('ram')">Memory</th>
-                                <th class="num-col" onclick="columnSort('cpu')">Runtime</th>
+                                <th class="num-col" onclick="columnSort('uptime')">Uptime</th>
                                 <th>Status</th>
                                 <th>Policy</th>
                                 <th class="actions-col">Actions</th>
@@ -1400,13 +1419,21 @@
                             <div class="spec-label">Priority</div>
                             <div class="spec-val" id="inspPrio">-</div>
                         </div>
-                        <div class="spec-item full-span">
-                            <div class="spec-label">Memory (Working Set)</div>
+                        <div class="spec-item">
+                            <div class="spec-label">Private memory</div>
                             <div class="spec-val" id="inspRam">-</div>
                         </div>
-                        <div class="spec-item full-span">
-                            <div class="spec-label">CPU Usage &amp; Runtime</div>
+                        <div class="spec-item">
+                            <div class="spec-label">Working set</div>
+                            <div class="spec-val" id="inspWorkingSet">-</div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-label">CPU &amp; CPU time</div>
                             <div class="spec-val" id="inspCpu">-</div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-label">Uptime</div>
+                            <div class="spec-val" id="inspUptime">-</div>
                         </div>
                         <div class="spec-item full-span" id="inspServiceRow" style="display: none;">
                             <div class="spec-label">Windows Service</div>
@@ -1569,7 +1596,9 @@
                         if (cpuEl) cpuEl.innerText = `${data.cpuPercent.toFixed(1)}%`;
                     }
                 }
-            } catch (e) { }
+            } catch (e) {
+                console.warn('System telemetry poll failed:', e);
+            }
         }
 
         function normalizeRuleTarget(name) {
@@ -1601,11 +1630,32 @@
             return { count: matches.length, totalRamMb, limitMb };
         }
 
+        function formatUptime(startTimeMs, nowMs = Date.now()) {
+            if (typeof startTimeMs !== 'number' || !Number.isFinite(startTimeMs) || startTimeMs <= 0) return '-';
+            const sec = Math.max(0, Math.floor((nowMs - startTimeMs) / 1000));
+            if (sec < 60) return `${sec}s`;
+            const min = Math.floor(sec / 60);
+            if (min < 60) return `${min}m`;
+            const hr = Math.floor(min / 60);
+            const remMin = min % 60;
+            if (hr < 24) return remMin > 0 ? `${hr}h ${remMin}m` : `${hr}h`;
+            const days = Math.floor(hr / 24);
+            const remHr = hr % 24;
+            return remHr > 0 ? `${days}d ${remHr}h` : `${days}d`;
+        }
+
         function buildGroupSummary(key, children) {
             const totalRam = children.reduce((s, c) => s + (c.ramMb || 0), 0);
+            const totalWorkingSet = children.reduce((s, c) => s + (c.workingSetMb !== undefined ? c.workingSetMb : (c.ramMb || 0)), 0);
+            const anyApprox = children.some(c => Boolean(c.ramApprox));
             const totalCpuSec = children.reduce((s, c) => s + (c.cpuSec || 0), 0);
             const totalCpuPct = Math.min(100, children.reduce((s, c) => s + (c.cpuPercent || 0), 0));
+            const validStartTimes = children.map(c => c.startTime).filter(t => typeof t === 'number' && Number.isFinite(t) && t > 0);
+            const oldestStartTime = validStartTimes.length > 0 ? Math.min(...validStartTimes) : null;
             const anyEff = children.some(c => c.isEfficiency);
+            const blockedChild = children.find(c => c.ecoStatus === 'blocked');
+            const retryingChild = children.find(c => c.ecoStatus === 'retrying');
+            const unavailChild = children.find(c => c.ecoStatus === 'unavailable');
             const anyAutoKill = children.some(c => c.isAutoKillOnClose);
             const anyBanned = children.some(c => c.isBannedFromBackground);
             const anySvc = children.some(c => c.isService);
@@ -1629,11 +1679,16 @@
                 windowTitle: titledChild ? titledChild.windowTitle : '',
                 isService: anySvc,
                 ramMb: totalRam,
+                workingSetMb: totalWorkingSet,
+                ramApprox: anyApprox,
+                startTime: oldestStartTime,
                 ramLimitMb,
                 cpuSec: totalCpuSec,
                 cpuPercent: totalCpuPct,
                 priority: lead.priority,
                 isEfficiency: anyEff,
+                ecoStatus: anyEff ? 'active' : (blockedChild ? 'blocked' : (retryingChild ? 'retrying' : (unavailChild ? 'unavailable' : 'none'))),
+                ecoReason: (blockedChild && blockedChild.ecoReason) || (retryingChild && retryingChild.ecoReason) || (unavailChild && unavailChild.ecoReason) || null,
                 permanentMode: lead.permanentMode,
                 isAutoKillOnClose: anyAutoKill,
                 isBannedFromBackground: anyBanned,
@@ -1661,20 +1716,38 @@
             dl.innerHTML = sorted.map(name => `<option value="${escapeHtml(name)}"></option>`).join('');
         }
 
+        function setPollStatus(ok, detail = '') {
+            const el = document.getElementById('updatedAt');
+            const vault = document.querySelector ? document.querySelector('.table-vault') : null;
+            if (vault && vault.classList) vault.classList.toggle('is-stale', !ok);
+            if (!el) return;
+            if (ok) {
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                const ss = String(now.getSeconds()).padStart(2, '0');
+                el.innerText = `Updated ${hh}:${mm}:${ss}`;
+                if (el.classList) el.classList.remove('is-error');
+            } else {
+                el.innerText = detail ? `Poll failed (${detail})` : 'Poll failed — retrying';
+                if (el.classList) el.classList.add('is-error');
+            }
+        }
+
         async function refreshCoreData() {
             try {
                 const [pRes, rRes] = await Promise.all([
                     apiFetch('/api/processes'),
                     apiFetch('/api/rules')
                 ]);
+                if (!pRes.ok || !rRes.ok) {
+                    throw new Error(`HTTP ${!pRes.ok ? pRes.status : rRes.status}`);
+                }
 
                 liveProcesses = await pRes.json();
                 systemRules = await rRes.json();
 
-                const totalCpu = Math.min(100, (liveProcesses || []).reduce((acc, p) => acc + ((p && p.cpuPercent) || 0), 0));
-                const cpuEl = document.getElementById('sysCpuText');
-                if (cpuEl) cpuEl.innerText = `${totalCpu.toFixed(1)}%`;
-
+                setPollStatus(true);
                 updateAppGroupSuggestions();
                 updateKPIs();
                 renderLedger();
@@ -1693,6 +1766,7 @@
                 }
             } catch (err) {
                 console.error('Core sync error:', err);
+                setPollStatus(false, err && err.message ? err.message : '');
             }
         }
 
@@ -1711,8 +1785,8 @@
             setBadge('cntAll', totalProcs);
             setBadge('cntEff', effProcs);
             setBadge('cntServices', servicesProcs);
-            setBadge('cntAutoKill', uniqueAutoKill);
-            setBadge('cntBanned', uniqueBanned);
+            setBadge('cntAutoKill', `${uniqueAutoKill} rules`);
+            setBadge('cntBanned', `${uniqueBanned} rules`);
 
             setBadge('kpiTotal', totalProcs);
             setBadge('kpiEff', effProcs);
@@ -1744,6 +1818,7 @@
         function columnSort(key) {
             if (key === 'ram') activeSortKey = activeSortKey === 'ram_desc' ? 'ram_asc' : 'ram_desc';
             if (key === 'cpu_pct') activeSortKey = activeSortKey === 'cpu_pct_desc' ? 'cpu_pct_asc' : 'cpu_pct_desc';
+            if (key === 'uptime') activeSortKey = activeSortKey === 'uptime_desc' ? 'uptime_asc' : 'uptime_desc';
             if (key === 'cpu') activeSortKey = activeSortKey === 'cpu_desc' ? 'cpu_asc' : 'cpu_desc';
             if (key === 'name') activeSortKey = activeSortKey === 'name_asc' ? 'name_desc' : 'name_asc';
             if (key === 'pid') activeSortKey = activeSortKey === 'pid_asc' ? 'pid_desc' : 'pid_asc';
@@ -1757,6 +1832,16 @@
                 if (activeSortKey === 'ram_asc') return (a.ramMb || 0) - (b.ramMb || 0);
                 if (activeSortKey === 'cpu_pct_desc') return (b.cpuPercent || 0) - (a.cpuPercent || 0);
                 if (activeSortKey === 'cpu_pct_asc') return (a.cpuPercent || 0) - (b.cpuPercent || 0);
+                if (activeSortKey === 'uptime_desc') {
+                    const sa = typeof a.startTime === 'number' ? a.startTime : Number.MAX_SAFE_INTEGER;
+                    const sb = typeof b.startTime === 'number' ? b.startTime : Number.MAX_SAFE_INTEGER;
+                    return sa - sb;
+                }
+                if (activeSortKey === 'uptime_asc') {
+                    const sa = typeof a.startTime === 'number' ? a.startTime : 0;
+                    const sb = typeof b.startTime === 'number' ? b.startTime : 0;
+                    return sb - sa;
+                }
                 if (activeSortKey === 'cpu_desc') return (b.cpuSec || 0) - (a.cpuSec || 0);
                 if (activeSortKey === 'cpu_asc') return (a.cpuSec || 0) - (b.cpuSec || 0);
                 if (activeSortKey === 'consuming_desc') {
@@ -1779,7 +1864,9 @@
             }
             if (p.permanentMode === 'efficiency') {
                 if (isRunning && !p.isEfficiency) {
-                    caps.push(`<span class="tag-capsule tag-eff" style="opacity: 0.65;" title="Rule saved; OS EcoQoS is not active (daemon offline or access denied)">ECO-QOS (PENDING)</span>`);
+                    const reason = escapeHtml(p.ecoReason || 'Rule saved; OS EcoQoS is not active');
+                    const label = p.ecoStatus === 'retrying' ? 'Applying…' : (p.ecoStatus === 'unavailable' ? 'Eco offline' : 'Blocked by Windows');
+                    caps.push(`<span class="tag-capsule tag-stopped" title="${reason}">${label}</span>`);
                 } else {
                     caps.push(`<span class="tag-capsule tag-eff">ECO-QOS</span>`);
                 }
@@ -1835,11 +1922,12 @@
 
             const cpuPctDisplay = isRunning ? `${cpuPct.toFixed(1)}%` : '-';
             const isOverRamLimit = isRunning && p.ramLimitMb > 0 && ramMb > p.ramLimitMb;
+            const approxPrefix = (isRunning && p.ramApprox) ? '~' : '';
             const ramDisplay = isRunning
-                ? `${ramMb.toFixed(1)} MB${p.ramLimitMb > 0 ? ` / ≤${p.ramLimitMb} MB${isOverRamLimit ? ' <span style="color: var(--accent-rose); font-size: 10px; font-weight: 600;">(OVER)</span>' : ''}` : ''}`
+                ? `${approxPrefix}${ramMb.toFixed(1)} MB${p.ramLimitMb > 0 ? ` / ≤${p.ramLimitMb} MB${isOverRamLimit ? ' <span style="color: var(--accent-rose); font-size: 10px; font-weight: 600;">(OVER)</span>' : ''}` : ''}`
                 : (p.ramLimitMb > 0 ? `≤${p.ramLimitMb} MB` : '-');
-            const cpuSecDisplay = isRunning ? `${(p.cpuSec || 0).toFixed(1)}s` : '-';
-            const statusDisplay = isRunning ? (p.priority || 'Normal') : 'Stopped';
+            const uptimeDisplay = isRunning ? formatUptime(p.startTime) : '-';
+            const statusDisplay = isRunning ? (p.isEfficiency ? 'Efficiency mode' : 'Running') : 'Stopped';
 
             let actionControls = '';
             if (isSharedSvchost) {
@@ -1882,8 +1970,8 @@
                     </button>
                     <button class="btn-act ${p.permanentMode === 'efficiency' ? 'is-active-eff' : ''}"
                             onclick="executePolicyToggle('${safeBase}', 'efficiency', ${p.permanentMode !== 'efficiency'})"
-                            title="${p.permanentMode === 'efficiency' && !p.isEfficiency ? 'Rule saved, but OS EcoQoS is not active (daemon offline or access denied)' : 'Toggle EcoQoS Efficiency Lock'}">
-                        ${p.permanentMode === 'efficiency' ? (p.isEfficiency ? 'Eco-Locked' : 'Eco-Pending') : 'EcoQoS'}
+                            title="${escapeHtml(p.permanentMode === 'efficiency' && !p.isEfficiency ? (p.ecoReason || 'Windows refused Efficiency mode') : 'Toggle Efficiency mode')}">
+                        ${p.permanentMode === 'efficiency' ? (p.isEfficiency ? 'Eco-Locked' : (p.ecoStatus === 'retrying' ? 'Applying…' : 'Blocked')) : 'EcoQoS'}
                     </button>
                 `;
             } else if (!isSharedSvchost) {
@@ -1936,8 +2024,8 @@
                         </div>
                     </td>
                     <td class="metric-cell ${cpuCellClass}">${cpuPctDisplay}</td>
-                    <td class="metric-cell ${ramCellClass}" title="${escapeHtml(isRunning ? `${ramMb.toFixed(1)} MB${p.ramLimitMb > 0 ? ` / ≤${p.ramLimitMb} MB${isOverRamLimit ? ' (OVER)' : ''}` : ''}` : (p.ramLimitMb > 0 ? `≤${p.ramLimitMb} MB` : ''))}">${ramDisplay}</td>
-                    <td class="metric-cell heat-low">${cpuSecDisplay}</td>
+                    <td class="metric-cell ${ramCellClass}" title="${escapeHtml(isRunning ? `${approxPrefix}${ramMb.toFixed(1)} MB private${p.workingSetMb !== undefined ? ` (${p.workingSetMb.toFixed(1)} MB working set)` : ''}${p.ramLimitMb > 0 ? ` / ≤${p.ramLimitMb} MB${isOverRamLimit ? ' (OVER)' : ''}` : ''}` : (p.ramLimitMb > 0 ? `≤${p.ramLimitMb} MB` : ''))}">${ramDisplay}</td>
+                    <td class="metric-cell heat-low">${uptimeDisplay}</td>
                     <td style="color: var(--text-secondary); font-size: 11.5px;">${escapeHtml(statusDisplay)}</td>
                     <td>${buildPolicyCapsules(p, isRunning)}</td>
                     <td class="actions-col" onclick="event.stopPropagation()">
@@ -2159,20 +2247,26 @@
             document.getElementById('inspPid').innerText = (p.isGroup && p.groupCount > 1) ? `${p.pid} (+${p.groupCount - 1})` : p.pid;
 
             const ramMb = p.ramMb || 0;
+            const wsMb = p.workingSetMb !== undefined ? p.workingSetMb : ramMb;
+            const approxTag = p.ramApprox ? ' (approx)' : '';
             if (p.isGroup && groupStats.count > 1) {
                 const limitPart = effectiveLimit > 0
                     ? ` / ≤${effectiveLimit} MB${groupStats.totalRamMb > effectiveLimit ? ' (OVER)' : ''}`
                     : '';
-                document.getElementById('inspRam').innerText = `Group Total: ${groupStats.totalRamMb.toFixed(1)} MB (${groupStats.count} procs)${limitPart}`;
+                document.getElementById('inspRam').innerText = `${groupStats.totalRamMb.toFixed(1)} MB (${groupStats.count} procs)${limitPart}${approxTag}`;
             } else if (groupStats.count > 1) {
                 const limitPart = effectiveLimit > 0 ? ` / ≤${effectiveLimit} MB` : '';
-                document.getElementById('inspRam').innerText = `${ramMb.toFixed(1)} MB (PID) · Group: ${groupStats.totalRamMb.toFixed(1)} MB${limitPart} (${groupStats.count} procs)`;
+                document.getElementById('inspRam').innerText = `${ramMb.toFixed(1)} MB (PID) · Group: ${groupStats.totalRamMb.toFixed(1)} MB${limitPart}${approxTag}`;
             } else {
                 const limitPart = effectiveLimit > 0 ? ` / ≤${effectiveLimit} MB` : '';
-                document.getElementById('inspRam').innerText = `${ramMb.toFixed(1)} MB (${(ramMb / 1024).toFixed(2)} GB)${limitPart}`;
+                document.getElementById('inspRam').innerText = `${ramMb.toFixed(1)} MB (${(ramMb / 1024).toFixed(2)} GB)${limitPart}${approxTag}`;
             }
+            const wsEl = document.getElementById('inspWorkingSet');
+            if (wsEl) wsEl.innerText = `${wsMb.toFixed(1)} MB (${(wsMb / 1024).toFixed(2)} GB)`;
 
-            document.getElementById('inspCpu').innerText = `${(p.cpuPercent || 0).toFixed(1)}% (${(p.cpuSec || 0).toFixed(2)}s total)`;
+            document.getElementById('inspCpu').innerText = `${(p.cpuPercent || 0).toFixed(1)}% · CPU time ${(p.cpuSec || 0).toFixed(1)}s`;
+            const upEl = document.getElementById('inspUptime');
+            if (upEl) upEl.innerText = formatUptime(p.startTime);
             document.getElementById('inspPrio').innerText = `${p.priority}${p.permanentMode === 'normal' && p.priority === 'Idle' ? ' (Self-Throttled)' : ''}`;
 
             const svcRow = document.getElementById('inspServiceRow');
@@ -2379,7 +2473,7 @@
                 }
                 const actionLabel = typeof payload.enabled === 'boolean' ? (payload.enabled ? 'ENABLED' : 'DISABLED') : 'UPDATED';
                 if (data.osApplied && data.osApplied.matched > 0 && data.osApplied.applied === 0) {
-                    notify(`${name}: rule saved, but OS EcoQoS was denied (run as Administrator)`);
+                    notify(`${name}: rule saved — ${data.osApplied.reason || 'Blocked by Windows (run as Administrator)'}`);
                 } else {
                     notify(`${name}: ${mode.replace(/_/g, ' ')} ${actionLabel}`);
                 }
@@ -2546,7 +2640,9 @@
                             : '<div class="pulsing-node" style="background: var(--accent-red); box-shadow: 0 0 8px var(--accent-red);"></div> DAEMON OFFLINE';
                     }
                 }
-            } catch (e) { }
+            } catch (e) {
+                console.warn('System status check failed:', e);
+            }
         }
 
         async function triggerElevation() {
@@ -2624,7 +2720,9 @@
                     if (txt) txt.textContent = `New release v${data.latestVersion} available!`;
                     banner.style.display = 'flex';
                 }
-            } catch (e) { }
+            } catch (e) {
+                console.warn('Update check failed:', e);
+            }
         }
 
         async function applyUpdate() {

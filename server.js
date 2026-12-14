@@ -350,9 +350,10 @@ setInterval(refreshServicesCache, 10000).unref();
 // Short-lived cache + in-flight deduplication for raw Get-Process snapshot
 let rawProcessCache = { data: null, timestamp: 0 };
 let rawProcessInFlight = null;
-let prevCpuByPid = new Map();
+let prevCpuByKey = new Map();
 let prevCpuTimestamp = 0;
 let cpuPercentByPid = new Map();
+const ecoApplyStatusByTarget = new Map();
 const CPU_CORES = Math.max(1, (os.cpus() || []).length);
 const procPsScript = `
 Add-Type -TypeDefinition @"
@@ -367,20 +368,33 @@ public class EcoProbe {
     public static extern bool CloseHandle(IntPtr hObject);
     [StructLayout(LayoutKind.Sequential)]
     public struct PPT { public uint Version; public uint ControlMask; public uint StateMask; }
-    public static bool IsEco(int pid) {
+    public static int Probe(int pid) {
         IntPtr h = OpenProcess(0x1000, false, pid);
-        if (h == IntPtr.Zero) return false;
+        if (h == IntPtr.Zero) {
+            return Marshal.GetLastWin32Error() == 5 ? -1 : 0;
+        }
         try {
             PPT s = new PPT { Version = 1 };
             if (GetProcessInformation(h, 4, ref s, (uint)Marshal.SizeOf(typeof(PPT)))) {
-                return (s.ControlMask & 0x1) != 0 && (s.StateMask & 0x1) != 0;
+                return ((s.ControlMask & 0x1) != 0 && (s.StateMask & 0x1) != 0) ? 1 : 0;
             }
-            return false;
+            return 0;
         } finally { CloseHandle(h); }
     }
 }
 "@ -ErrorAction SilentlyContinue
-Get-Process | Select-Object Id, ProcessName, @{N='RAM_MB';E={[math]::Round($_.WorkingSet64/1MB,1)}}, @{N='CPU_Sec';E={[math]::Round($_.CPU,3)}}, PriorityClass, MainWindowHandle, MainWindowTitle, @{N='EcoQoS';E={[EcoProbe]::IsEco($_.Id)}} | ConvertTo-Json -Compress
+$privMap = @{}
+try {
+    $perf = Get-CimInstance Win32_PerfFormattedData_PerfProc_Process -Property IDProcess,WorkingSetPrivate -ErrorAction SilentlyContinue
+    if ($perf) {
+        foreach ($item in $perf) {
+            if ($item.IDProcess -gt 0) { $privMap[[int]$item.IDProcess] = [double]$item.WorkingSetPrivate }
+        }
+    }
+} catch {}
+$sampleTs = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+$procs = @(Get-Process | Select-Object Id, ProcessName, @{N='WS_MB';E={[math]::Round($_.WorkingSet64/1MB,1)}}, @{N='Priv_MB';E={if ($privMap.ContainsKey($_.Id)) { [math]::Round($privMap[$_.Id]/1MB,1) } else { $null }}}, @{N='CPU_Sec';E={[math]::Round($_.CPU,3)}}, @{N='StartTimeMs';E={try { ([DateTimeOffset]$_.StartTime.ToUniversalTime()).ToUnixTimeMilliseconds() } catch { $null }}}, PriorityClass, MainWindowHandle, MainWindowTitle, @{N='EcoProbe';E={[EcoProbe]::Probe($_.Id)}})
+@{ ts = $sampleTs; procs = $procs } | ConvertTo-Json -Compress
 `;
 const procPsEncoded = Buffer.from(procPsScript, 'utf16le').toString('base64');
 
@@ -410,20 +424,22 @@ function sampleSystemCpuPercent() {
 sampleSystemCpuPercent();
 setInterval(sampleSystemCpuPercent, 1500).unref();
 
-function updateCpuPercentages(data, now) {
-    const dtSec = prevCpuTimestamp > 0 ? (now - prevCpuTimestamp) / 1000 : 0;
-    const nextCpuByPid = new Map();
+function updateCpuPercentages(data, sampleTs) {
+    const dtSec = prevCpuTimestamp > 0 ? (sampleTs - prevCpuTimestamp) / 1000 : 0;
+    const nextCpuByKey = new Map();
     const nextPctByPid = new Map();
 
     for (const p of data) {
         const pid = p.Id;
+        const startKey = (typeof p.StartTimeMs === 'number' && Number.isFinite(p.StartTimeMs)) ? p.StartTimeMs : 'na';
+        const sampleKey = `${pid}:${startKey}`;
         const cpuSec = Number(p.CPU_Sec) || 0;
-        nextCpuByPid.set(pid, cpuSec);
+        nextCpuByKey.set(sampleKey, cpuSec);
 
-        if (dtSec > 0.1 && prevCpuByPid.has(pid)) {
-            const dCpu = cpuSec - prevCpuByPid.get(pid);
+        if (dtSec > 0.05 && prevCpuByKey.has(sampleKey)) {
+            const dCpu = cpuSec - prevCpuByKey.get(sampleKey);
             if (dCpu >= 0) {
-                const pct = Math.min(100, Math.round(((dCpu / (dtSec * CPU_CORES)) * 100) * 10) / 10);
+                const pct = Math.max(0, Math.min(100, Math.round(((dCpu / (dtSec * CPU_CORES)) * 100) * 10) / 10));
                 nextPctByPid.set(pid, pct);
                 continue;
             }
@@ -431,8 +447,8 @@ function updateCpuPercentages(data, now) {
         nextPctByPid.set(pid, 0);
     }
 
-    prevCpuByPid = nextCpuByPid;
-    prevCpuTimestamp = now;
+    prevCpuByKey = nextCpuByKey;
+    prevCpuTimestamp = sampleTs;
     cpuPercentByPid = nextPctByPid;
 }
 
@@ -462,11 +478,22 @@ function getRawProcesses() {
                         resolve([]);
                         return;
                     }
-                    let data = JSON.parse(stdout);
-                    if (!Array.isArray(data)) data = [data];
-                    const fetchedAt = Date.now();
-                    updateCpuPercentages(data, fetchedAt);
-                    rawProcessCache = { data, timestamp: fetchedAt };
+                    const parsed = JSON.parse(stdout);
+                    const sampleTs = (parsed && typeof parsed.ts === 'number' && Number.isFinite(parsed.ts))
+                        ? parsed.ts
+                        : Date.now();
+                    let data;
+                    if (parsed && Array.isArray(parsed.procs)) {
+                        data = parsed.procs;
+                    } else if (parsed && parsed.procs) {
+                        data = [parsed.procs];
+                    } else if (Array.isArray(parsed)) {
+                        data = parsed;
+                    } else {
+                        data = [parsed];
+                    }
+                    updateCpuPercentages(data, sampleTs);
+                    rawProcessCache = { data, timestamp: Date.now() };
                     resolve(data);
                 } catch (parseErr) {
                     reject(parseErr);
@@ -534,19 +561,21 @@ public class EcoEnforcer {
     public static extern bool CloseHandle(IntPtr hObject);
     [StructLayout(LayoutKind.Sequential)]
     public struct PPT { public uint Version; public uint ControlMask; public uint StateMask; }
-    public static bool Apply(int pid, bool enable) {
+    public static int Apply(int pid, bool enable) {
         IntPtr h = OpenProcess(0x1200, false, pid);
-        if (h == IntPtr.Zero) return false;
+        if (h == IntPtr.Zero) return Marshal.GetLastWin32Error();
         try {
             SetPriorityClass(h, enable ? 0x00000040u : 0x00000020u);
             uint flags = 0x1u | 0x4u;
             PPT s = new PPT { Version = 1, ControlMask = flags, StateMask = enable ? flags : 0u };
-            return SetProcessInformation(h, 4, ref s, (uint)Marshal.SizeOf(typeof(PPT)));
+            if (SetProcessInformation(h, 4, ref s, (uint)Marshal.SizeOf(typeof(PPT)))) return 0;
+            int err = Marshal.GetLastWin32Error();
+            return err == 0 ? -1 : err;
         } finally { CloseHandle(h); }
     }
 }
 "@ -ErrorAction SilentlyContinue
-$matched = 0; $applied = 0; $failed = 0
+$matched = 0; $applied = 0; $failed = 0; $accessDenied = 0; $lastError = 0
 if ($target -or $extraPids.Count -gt 0) {
     Get-Process | ForEach-Object {
         $n = ($_.ProcessName + '').ToLowerInvariant().Trim()
@@ -554,11 +583,16 @@ if ($target -or $extraPids.Count -gt 0) {
         $isNameMatch = $target -and ($n -ne 'svchost') -and (($n -eq $target) -or ($target.Length -ge 4 -and $n.Contains($target)) -or ($n.Length -ge 4 -and $target.StartsWith($n + ' ')))
         if ($isPidMatch -or $isNameMatch) {
             $matched++
-            if ([EcoEnforcer]::Apply($_.Id, $enableEco)) { $applied++ } else { $failed++ }
+            $rc = [EcoEnforcer]::Apply($_.Id, $enableEco)
+            if ($rc -eq 0) { $applied++ } else {
+                $failed++
+                $lastError = $rc
+                if ($rc -eq 5) { $accessDenied++ }
+            }
         }
     }
 }
-@{ matched = $matched; applied = $applied; failed = $failed } | ConvertTo-Json -Compress
+@{ matched = $matched; applied = $applied; failed = $failed; accessDenied = $accessDenied; lastError = $lastError } | ConvertTo-Json -Compress
 `;
 const applyEcoEncoded = Buffer.from(applyEcoScript, 'utf16le').toString('base64');
 
@@ -593,13 +627,26 @@ function applyEcoQoSToProcess(target, enableEco) {
             },
             (err, stdout) => {
                 if (err || !stdout || !stdout.trim()) {
-                    resolve({ matched: 0, applied: 0, failed: 0, error: err ? err.message : 'No output' });
+                    const msg = err ? err.message : 'No output';
+                    ecoApplyStatusByTarget.set(target, { blocked: false, reason: msg, timestamp: Date.now() });
+                    resolve({ matched: 0, applied: 0, failed: 0, accessDenied: 0, lastError: 0, error: msg });
                     return;
                 }
                 try {
-                    resolve(JSON.parse(stdout.trim()));
+                    const parsed = JSON.parse(stdout.trim());
+                    if (parsed.matched > 0 && parsed.applied === 0 && parsed.failed > 0) {
+                        const isDenied = parsed.accessDenied > 0 || parsed.lastError === 5;
+                        const reason = isDenied
+                            ? 'Blocked by Windows (access denied — protected or elevated process)'
+                            : `Windows refused EcoQoS (Win32 error ${parsed.lastError || 'unknown'})`;
+                        ecoApplyStatusByTarget.set(target, { blocked: true, accessDenied: isDenied, reason, timestamp: Date.now() });
+                        parsed.reason = reason;
+                    } else if (parsed.applied > 0) {
+                        ecoApplyStatusByTarget.delete(target);
+                    }
+                    resolve(parsed);
                 } catch (e) {
-                    resolve({ matched: 0, applied: 0, failed: 0 });
+                    resolve({ matched: 0, applied: 0, failed: 0, accessDenied: 0, lastError: 0 });
                 }
             }
         );
@@ -1102,10 +1149,21 @@ const server = http.createServer(async (req, res) => {
             const ramLimits = rules.ram_limits || {};
             const ramLimitEntries = Object.entries(ramLimits);
 
+            const getProcPrivateMb = (p) => {
+                const ws = Number(p.WS_MB !== undefined ? p.WS_MB : p.RAM_MB) || 0;
+                const hasPriv = p.Priv_MB !== null && p.Priv_MB !== undefined && Number.isFinite(Number(p.Priv_MB));
+                return {
+                    ramMb: hasPriv ? Number(p.Priv_MB) : ws,
+                    workingSetMb: ws,
+                    ramApprox: !hasPriv
+                };
+            };
+
             const groupRamByBaseName = new Map();
             for (const p of data) {
                 const bn = (p.ProcessName || 'Unknown').toLowerCase();
-                groupRamByBaseName.set(bn, (groupRamByBaseName.get(bn) || 0) + (p.RAM_MB || 0));
+                const mem = getProcPrivateMb(p);
+                groupRamByBaseName.set(bn, (groupRamByBaseName.get(bn) || 0) + mem.ramMb);
             }
 
             const groupRamByLimitKey = new Map();
@@ -1115,7 +1173,7 @@ const server = http.createServer(async (req, res) => {
                 for (const p of data) {
                     const bn = (p.ProcessName || 'Unknown').toLowerCase();
                     if (bn !== 'svchost' && (ruleMatches(bn, s) || ruleMatches(p.ProcessName, s))) {
-                        sum += (p.RAM_MB || 0);
+                        sum += getProcPrivateMb(p).ramMb;
                     }
                 }
                 groupRamByLimitKey.set(ruleKey, Math.round(sum * 10) / 10);
@@ -1124,9 +1182,13 @@ const server = http.createServer(async (req, res) => {
             const procs = data.map(p => {
                 const baseName = (p.ProcessName || 'Unknown').toLowerCase();
                 const prioInfo = mapPriority(p.PriorityClass);
-                const ramMb = p.RAM_MB || 0;
+                const mem = getProcPrivateMb(p);
+                const ramMb = mem.ramMb;
+                const workingSetMb = mem.workingSetMb;
+                const ramApprox = mem.ramApprox;
                 const cpuSec = Math.round((p.CPU_Sec || 0) * 10) / 10;
                 const cpuPercent = cpuPercentByPid.get(p.Id) || 0;
+                const startTime = (typeof p.StartTimeMs === 'number' && Number.isFinite(p.StartTimeMs)) ? p.StartTimeMs : null;
                 const hasWindow = Boolean(p.MainWindowHandle && p.MainWindowHandle !== 0);
                 const windowTitle = typeof p.MainWindowTitle === 'string' ? p.MainWindowTitle.trim() : '';
 
@@ -1178,8 +1240,31 @@ const server = http.createServer(async (req, res) => {
                 else if (isPermanentNorm) resolvedMode = 'normal';
 
                 // Report actual OS EcoQoS state rather than assuming rule == active
-                const ecoQosActive = typeof p.EcoQoS === 'boolean' ? p.EcoQoS : prioInfo.isEff;
+                const ecoProbeVal = typeof p.EcoProbe === 'number' ? p.EcoProbe : (p.EcoQoS ? 1 : 0);
+                const ecoQosActive = typeof p.EcoProbe === 'number'
+                    ? ecoProbeVal === 1
+                    : (typeof p.EcoQoS === 'boolean' ? p.EcoQoS : prioInfo.isEff);
+                const ecoAccessDenied = ecoProbeVal === -1;
                 const isEff = Boolean(ecoQosActive);
+
+                let ecoStatus = isEff ? 'active' : 'none';
+                let ecoReason = null;
+                if (resolvedMode === 'efficiency' && !isEff) {
+                    const applyStatus = ecoApplyStatusByTarget.get(ruleTarget || baseName);
+                    if (ecoAccessDenied || isProtectedApp(baseName) || (applyStatus && applyStatus.blocked)) {
+                        ecoStatus = 'blocked';
+                        ecoReason = (applyStatus && applyStatus.reason) || 'Blocked by Windows (access denied to protected or elevated process)';
+                    } else if (!daemonRunningCache) {
+                        ecoStatus = 'unavailable';
+                        ecoReason = 'Watcher daemon is offline';
+                    } else if (applyStatus && (Date.now() - applyStatus.timestamp) < 15000) {
+                        ecoStatus = 'retrying';
+                        ecoReason = applyStatus.reason || 'Applying Efficiency mode via watcher...';
+                    } else {
+                        ecoStatus = 'blocked';
+                        ecoReason = 'Windows refused Efficiency mode or watcher could not apply it (check Administrator privileges)';
+                    }
+                }
 
                 return {
                     pid: p.Id,
@@ -1192,11 +1277,16 @@ const server = http.createServer(async (req, res) => {
                     hasWindow,
                     windowTitle,
                     ramMb,
+                    workingSetMb,
+                    ramApprox,
+                    startTime,
                     cpuSec,
                     cpuPercent,
                     priority: prioInfo.name,
                     isEfficiency: isEff,
                     ecoQosActive: isEff,
+                    ecoStatus,
+                    ecoReason,
                     permanentMode: resolvedMode,
                     isAutoKillOnClose: isAutoKill,
                     isBannedFromBackground: isBanned,

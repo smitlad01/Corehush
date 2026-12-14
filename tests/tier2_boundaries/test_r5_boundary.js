@@ -50,9 +50,16 @@ harness.describe('Tier 2 Boundary: Feature R5 - UI Stress & Telemetry Edge Cases
         execUpdateKPIs(emptyProcs, emptyRules, document);
 
         // Verify zero-count badge rendering across all filter tabs
+        const expectedZero = {
+            cntAll: '0',
+            cntEff: '0',
+            cntServices: '0',
+            cntAutoKill: '0 rules',
+            cntBanned: '0 rules'
+        };
         for (const id of badgeIds) {
             const badge = document.getElementById(id);
-            harness.assertEqual(String(badge.innerText).trim(), '0', `Badge #${id} must display "0" when no processes or rules exist`);
+            harness.assertEqual(String(badge.innerText).trim(), expectedZero[id], `Badge #${id} must display "${expectedZero[id]}" when no processes or rules exist`);
         }
     }, { tier: 2, feature: 'r5', id: 'T2-R5-01' });
 
