@@ -17,12 +17,12 @@
 [![GitHub Stars](https://img.shields.io/github/stars/smitlad01/Efficiencyhub?style=social)](https://github.com/smitlad01/Efficiencyhub)
 
 <p align="center">
-  <a href="https://github.com/smitlad01/Efficiencyhub/releases/latest/download/EfficiencyHub_Setup_v2.4.0.exe">
-    <img src="https://img.shields.io/badge/Download_Setup_.EXE-EfficiencyHub_v2.4.0-2ea44f?style=for-the-badge&logo=windows&logoColor=white" height="42" alt="Download EfficiencyHub Setup .exe" />
+  <a href="https://github.com/smitlad01/Efficiencyhub/releases/latest/download/EfficiencyHub_Setup_v2.4.1.exe">
+    <img src="https://img.shields.io/badge/Download_Setup_.EXE-EfficiencyHub_v2.4.1-2ea44f?style=for-the-badge&logo=windows&logoColor=white" height="42" alt="Download EfficiencyHub Setup .exe" />
   </a>
 </p>
 <p align="center">
-  <b><a href="https://github.com/smitlad01/Efficiencyhub/releases/latest">⚡ Download EfficiencyHub v2.4.0 from GitHub Releases (Installer .exe & Portable .zip)</a></b><br>
+  <b><a href="https://github.com/smitlad01/Efficiencyhub/releases/latest">⚡ Download EfficiencyHub v2.4.1 from GitHub Releases (Installer .exe & Portable .zip)</a></b><br>
   <sub>Standard Windows Setup • Pre-flight Permission Checks • Zero Telemetry • 1-Click Install • <a href="https://smitlad01.github.io/Efficiencyhub/">Project Website</a></sub>
 </p>
 
@@ -110,29 +110,29 @@ EfficiencyHub is built on an elegant, decoupled dual-process architecture:
 
 - **Operating System**: Windows 10 or Windows 11 (64-bit)
 - **Runtime**: Microsoft .NET Framework 4.5 or higher (included by default on Windows 10/11)
-- **Node.js**: **v18.0.0 or higher** (required for the server and web console; **not bundled** in the installer—`EfficiencyHub_Setup_v2.4.0.exe` verifies `node -v` during pre-flight checks)
+- **Node.js**: **v18.0.0 or higher** (required for the server and web console; **not bundled** in the installer—`EfficiencyHub_Setup_v2.4.1.exe` verifies `node -v` during pre-flight checks)
 
 ---
 
 ## Installation
 
 ### 🚀 Option 1: Direct Standalone Installer (.exe) — Recommended
-> ### [⬇️ **Download EfficiencyHub_Setup_v2.4.0.exe**](https://github.com/smitlad01/Efficiencyhub/releases/latest/download/EfficiencyHub_Setup_v2.4.0.exe)
+> ### [⬇️ **Download EfficiencyHub_Setup_v2.4.1.exe**](https://github.com/smitlad01/Efficiencyhub/releases/latest/download/EfficiencyHub_Setup_v2.4.1.exe)
 > *(Official GitHub Releases download • Windows 10/11 x64 • [View all release assets](https://github.com/smitlad01/Efficiencyhub/releases/latest))*
 >
 > 1. Ensure **Node.js v18+** is installed from [nodejs.org](https://nodejs.org).
-> 2. Download **[`EfficiencyHub_Setup_v2.4.0.exe`](https://github.com/smitlad01/Efficiencyhub/releases/latest/download/EfficiencyHub_Setup_v2.4.0.exe)**.
+> 2. Download **[`EfficiencyHub_Setup_v2.4.1.exe`](https://github.com/smitlad01/Efficiencyhub/releases/latest/download/EfficiencyHub_Setup_v2.4.1.exe)**.
 > 3. Right-click and choose **Run as administrator** (pre-flight checks verify Administrator privileges, .NET Framework 4.5+, and Node.js v18+ before installing).
 > 4. Finish the wizard: EfficiencyHub will automatically configure the background daemon and launch the dashboard.
 
 ---
 
 ### 📦 Option 2: Portable Zero-Install (.zip)
-> ### [⬇️ **Download EfficiencyHub-v2.4.0-portable.zip**](https://github.com/smitlad01/Efficiencyhub/releases/latest/download/EfficiencyHub-v2.4.0-portable.zip)
+> ### [⬇️ **Download EfficiencyHub-v2.4.1-portable.zip**](https://github.com/smitlad01/Efficiencyhub/releases/latest/download/EfficiencyHub-v2.4.1-portable.zip)
 > *(Extract & Run anywhere • Zero installation • Bypasses Windows Smart App Control)*
 >
 > 1. Ensure **Node.js v18+** is installed from [nodejs.org](https://nodejs.org) (not bundled in the portable `.zip`).
-> 2. Download and extract **`EfficiencyHub-v2.4.0-portable.zip`** from [GitHub Releases](https://github.com/smitlad01/Efficiencyhub/releases/latest).
+> 2. Download and extract **`EfficiencyHub-v2.4.1-portable.zip`** from [GitHub Releases](https://github.com/smitlad01/Efficiencyhub/releases/latest).
 > 3. Double-click **`EfficiencyHub.exe`** to start all services and open the live dashboard.
 
 ---
@@ -156,8 +156,8 @@ Verify the integrity of every release binary locally before running (`Get-FileHa
 
 | Release Asset | SHA-256 Checksum | VirusTotal |
 | :--- | :--- | :--- |
-| `EfficiencyHub_Setup_v2.4.0.exe` | `9E6890E499C6887717C3B817FA95AE5C97CAB47B3FBD6348E2ADD71C1A87E0AE` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/9E6890E499C6887717C3B817FA95AE5C97CAB47B3FBD6348E2ADD71C1A87E0AE) |
-| `EfficiencyHub-v2.4.0-portable.zip` | `98C342DFD904DFB2B6154DA9171E39F224C91314107CC15D7F5EAB01139286F1` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/98C342DFD904DFB2B6154DA9171E39F224C91314107CC15D7F5EAB01139286F1) |
+| `EfficiencyHub_Setup_v2.4.1.exe` | `E93CCDF4392BD2BEA62CD3A5708C9FDD4B91EEC8B695EB03B03B974F320DD704` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/E93CCDF4392BD2BEA62CD3A5708C9FDD4B91EEC8B695EB03B03B974F320DD704) |
+| `EfficiencyHub-v2.4.1-portable.zip` | `09836C268C59FA41F2434BE4FEB41A97011670265CE30D6739BA63FE6AFFE1C2` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/09836C268C59FA41F2434BE4FEB41A97011670265CE30D6739BA63FE6AFFE1C2) |
 
 EfficiencyHub uses documented Win32 APIs (`SetProcessInformation`, `SetPriorityClass`) with zero kernel drivers. Because open-source releases are not signed with a commercial EV certificate, Windows 11 SmartScreen or Smart App Control may prompt on first run—click **More info ➔ Run anyway**, unblock the `.exe` in **Properties**, or use **Option 2 (Portable ZIP)**. Full AV heuristic details and self-compilation instructions are documented in [SAFETY.md](SAFETY.md).
 
@@ -241,7 +241,7 @@ Windows Task Manager only applies Efficiency Mode until the process exits. Effic
 EfficiencyHub reduces CPU usage by shifting background apps to `IDLE_PRIORITY_CLASS` and Windows EcoQoS (`PROCESS_POWER_THROTTLING_EXECUTION_SPEED | PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION`), and reclaims unused RAM via `EmptyWorkingSet` and `SetProcessWorkingSetSizeEx` without terminating active foreground work or installing kernel drivers.
 
 ### Does EfficiencyHub require Node.js to be installed?
-Yes. `EfficiencyHub_Setup_v2.4.0.exe` does not bundle Node.js; it checks for **Node.js v18+** and **.NET Framework 4.5+** during installation.
+Yes. `EfficiencyHub_Setup_v2.4.1.exe` does not bundle Node.js; it checks for **Node.js v18+** and **.NET Framework 4.5+** during installation.
 
 ### Can EfficiencyHub accidentally kill critical Windows system processes?
 No. EfficiencyHub enforces hardcoded `TerminationExcludes` and `ProtectedCoreApps` lists in `AutoEfficiencyWatcher.cs` and `server.js` that block terminating or quarantining `explorer.exe`, `taskmgr.exe`, `csrss.exe`, `lsass.exe`, `svchost.exe`, `winlogon.exe`, `dwm.exe`, `services.exe`, `brave.exe`, and `code.exe`.
@@ -280,7 +280,7 @@ Distributed under the **MIT License**. See [LICENSE](LICENSE) for more informati
 
 <div align="center">
 
-**[EfficiencyHub (Efficiency Hub) on GitHub](https://github.com/smitlad01/Efficiencyhub)** • **[Official Website](https://smitlad01.github.io/Efficiencyhub/)** • **[v2.4.0 Release](https://github.com/smitlad01/Efficiencyhub/releases/tag/v2.4.0)**<br>
+**[EfficiencyHub (Efficiency Hub) on GitHub](https://github.com/smitlad01/Efficiencyhub)** • **[Official Website](https://smitlad01.github.io/Efficiencyhub/)** • **[v2.4.1 Release](https://github.com/smitlad01/Efficiencyhub/releases/tag/v2.4.1)**<br>
 <sub>Maintained by **Smit Lad (`smitlad01`)** — `smitlad01 EfficiencyHub` • Developed with care for peak PC performance.</sub>
 
 </div>

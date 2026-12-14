@@ -3,26 +3,26 @@
 
 [Setup]
 AppName=EfficiencyHub
-AppVersion=2.4.0
-AppPublisher=EfficiencyHub
-AppPublisherURL=https://github.com/smitlad01/Efficiencyhub.git
-AppSupportURL=https://github.com/smitlad01/Efficiencyhub.git
-AppUpdatesURL=https://github.com/smitlad01/Efficiencyhub.git
+AppVersion=2.4.1
+AppPublisher=Smit Lad
+AppPublisherURL=https://github.com/smitlad01/Efficiencyhub
+AppSupportURL=https://github.com/smitlad01/Efficiencyhub
+AppUpdatesURL=https://github.com/smitlad01/Efficiencyhub
 DefaultDirName={autopf}\EfficiencyHub
 DefaultGroupName=EfficiencyHub
 DisableProgramGroupPage=yes
-OutputBaseFilename=EfficiencyHub_Setup_v2.4.0
+OutputBaseFilename=EfficiencyHub_Setup_v2.4.1
 Compression=lzma
 SolidCompression=yes
 PrivilegesRequired=admin
-ArchitecturesInstallIn64BitMode=x64
+ArchitecturesInstallIn64BitMode=x64compatible
 SetupIconFile=..\app.ico
-VersionInfoVersion=2.4.0.0
+VersionInfoVersion=2.4.1.0
 VersionInfoCompany=EfficiencyHub Open Source
 VersionInfoDescription=EfficiencyHub System Performance Governor & Task Manager Optimizer
 VersionInfoCopyright=Copyright (c) 2026 Smit Lad & Contributors
 VersionInfoProductName=EfficiencyHub
-VersionInfoProductVersion=2.4.0
+VersionInfoProductVersion=2.4.1
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -48,19 +48,119 @@ Name: "{autodesktop}\EfficiencyHub"; Filename: "{app}\EfficiencyHub.exe"; IconFi
 Filename: "{app}\EfficiencyHub.exe"; Description: "{cm:LaunchProgram,EfficiencyHub}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+function ProbeNodeExe(const NodePath: String): Boolean;
+var
+  ResultCode: Integer;
+begin
+  Result := False;
+  if (NodePath <> '') and FileExists(NodePath) then
+  begin
+    if Exec(NodePath, '-v', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0) then
+      Result := True;
+  end;
+end;
+
+function ProbePathEnv(const RootKey: Integer; const SubKey: String): Boolean;
+var
+  PathVal, Entry, Candidate: String;
+  SepPos: Integer;
+begin
+  Result := False;
+  if not RegQueryStringValue(RootKey, SubKey, 'Path', PathVal) then
+    Exit;
+
+  while PathVal <> '' do
+  begin
+    SepPos := Pos(';', PathVal);
+    if SepPos > 0 then
+    begin
+      Entry := Trim(Copy(PathVal, 1, SepPos - 1));
+      Delete(PathVal, 1, SepPos);
+    end
+    else
+    begin
+      Entry := Trim(PathVal);
+      PathVal := '';
+    end;
+
+    StringChangeEx(Entry, '"', '', True);
+    if Entry <> '' then
+    begin
+      Candidate := AddBackslash(Entry) + 'node.exe';
+      if ProbeNodeExe(Candidate) then
+      begin
+        Result := True;
+        Exit;
+      end;
+    end;
+  end;
+end;
+
+function HasNodeJs(): Boolean;
+var
+  ResultCode: Integer;
+  InstallPath: String;
+begin
+  // 1. Inherited PATH check
+  if Exec('node.exe', '-v', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0) then
+  begin
+    Result := True;
+    Exit;
+  end;
+
+  // 2. cmd.exe fallback
+  if Exec('cmd.exe', '/c node -v', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0) then
+  begin
+    Result := True;
+    Exit;
+  end;
+  if ResultCode <> 0 then
+  begin
+    // Proceed to standard installation paths and registry PATH lookup
+  end;
+
+  // 3. Standard Node.js installation paths
+  if ProbeNodeExe(ExpandConstant('{autopf}\nodejs\node.exe')) or
+     ProbeNodeExe(ExpandConstant('{pf64}\nodejs\node.exe')) or
+     ProbeNodeExe(ExpandConstant('{localappdata}\Programs\nodejs\node.exe')) then
+  begin
+    Result := True;
+    Exit;
+  end;
+
+  // 4. Registry InstallPath & Machine/User Path
+  if RegQueryStringValue(HKEY_LOCAL_MACHINE, 'SOFTWARE\Node.js', 'InstallPath', InstallPath) then
+  begin
+    if ProbeNodeExe(AddBackslash(Trim(InstallPath)) + 'node.exe') then
+    begin
+      Result := True;
+      Exit;
+    end;
+  end;
+
+  if ProbePathEnv(HKEY_LOCAL_MACHINE, 'SYSTEM\CurrentControlSet\Control\Session Manager\Environment') or
+     ProbePathEnv(HKEY_CURRENT_USER, 'Environment') then
+  begin
+    Result := True;
+    Exit;
+  end;
+
+  Result := False;
+end;
+
 // Pre-flight Dependency & Permission Verification
 function InitializeSetup(): Boolean;
 var
   releaseKey: Cardinal;
   regSuccess: Boolean;
-  ResultCode: Integer;
 begin
   // 1. Mandatory Administrator Privilege Check
   if not IsAdminLoggedOn() then
   begin
-    MsgBox('Administrator privileges are required to install EfficiencyHub.' + #13#10 +
-           'Please right-click the setup file and select "Run as administrator".',
-           mbCriticalError, MB_OK);
+    if not WizardSilent() then
+      MsgBox('Administrator privileges are required to install EfficiencyHub.' + #13#10 +
+             'Please right-click the setup file and select "Run as administrator".',
+             mbCriticalError, MB_OK);
     Result := False;
     Exit;
   end;
@@ -75,24 +175,23 @@ begin
 
   if (not regSuccess) or (releaseKey < 378389) then
   begin
-    MsgBox('EfficiencyHub requires Microsoft .NET Framework 4.5 or higher.' + #13#10 +
-           'Please install .NET Framework 4.5 or later before running this installer.',
-           mbCriticalError, MB_OK);
+    if not WizardSilent() then
+      MsgBox('EfficiencyHub requires Microsoft .NET Framework 4.5 or higher.' + #13#10 +
+             'Please install .NET Framework 4.5 or later before running this installer.',
+             mbCriticalError, MB_OK);
     Result := False;
     Exit;
   end;
 
   // 3. Node.js Runtime Check
-  if not Exec('node.exe', '-v', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
+  if not HasNodeJs() then
   begin
-    if not Exec('cmd.exe', '/c node -v', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
-    begin
+    if not WizardSilent() then
       MsgBox('EfficiencyHub requires the Node.js runtime to be installed and available in PATH.' + #13#10 +
              'Please install Node.js (v18+) from https://nodejs.org before continuing.',
              mbCriticalError, MB_OK);
-      Result := False;
-      Exit;
-    end;
+    Result := False;
+    Exit;
   end;
 
   Result := True;

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.4.1] - 2026-12-07
+
+### Fixed
+- **Winget & Silent Installer Pre-Flight Checks**: Guarded `InitializeSetup()` failure dialogs with `if not WizardSilent() then` so `/SILENT` and `/VERYSILENT` installs never block on modal `MsgBox` prompts.
+- **Fresh-Session Node.js Detection**: Expanded `EfficiencyHubSetup.iss` Node.js discovery (`HasNodeJs()`) to probe `{autopf}\nodejs\node.exe`, `{pf64}\nodejs\node.exe`, `{localappdata}\Programs\nodejs\node.exe`, `HKLM\SOFTWARE\Node.js\InstallPath`, and HKLM/HKCU registry `Path` values when Node.js was installed in the same session.
+- **Launcher Node.js Fallback**: Added `%ProgramFiles%\nodejs\node.exe` fallback in `EfficiencyHubLauncher.cs` `EnsureServerRunning()` and updated setup executable reference to `EfficiencyHub_Setup_v2.4.1.exe`.
+
+### Changed
+- Updated Inno Setup metadata (`AppPublisher=Smit Lad`, `ArchitecturesInstallIn64BitMode=x64compatible`, canonical GitHub URLs without `.git`).
+
+---
+
 ## [2.4.0] - 2026-11-19
 
 ### Added

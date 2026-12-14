@@ -28,7 +28,7 @@ EfficiencyHub does **not** inject DLLs, patch system binaries, hook kernel table
 ## 2. Antivirus Scanners, False Positives & Smart App Control
 
 ### Understanding Windows 11 Smart App Control & Heuristic Flags
-When running or analyzing `EfficiencyHub_Setup_v2.4.0.exe`, users may encounter alerts from **Windows 11 Smart App Control** or generic static machine-learning models (such as *CrowdStrike ML / Hybrid Analysis* flagging with "bottom confidence"):
+When running or analyzing `EfficiencyHub_Setup_v2.4.1.exe`, users may encounter alerts from **Windows 11 Smart App Control** or generic static machine-learning models (such as *CrowdStrike ML / Hybrid Analysis* flagging with "bottom confidence"):
 
 1. **Windows 11 Smart App Control (SAC)**:
    - Smart App Control is a strict cloud-reputation gate in Windows 11.
@@ -46,7 +46,7 @@ When running or analyzing `EfficiencyHub_Setup_v2.4.0.exe`, users may encounter 
 
 ### Option A: Unblock Mark of the Web (Fastest)
 1. In Windows Explorer, navigate to your `Downloads` folder.
-2. Right-click **`EfficiencyHub_Setup_v2.4.0.exe`** and select **Properties**.
+2. Right-click **`EfficiencyHub_Setup_v2.4.1.exe`** and select **Properties**.
 3. At the bottom of the **General** tab, check the **Unblock** box.
 4. Click **Apply** and **OK**.
 5. Run the installer normally.
@@ -59,7 +59,7 @@ irm https://raw.githubusercontent.com/smitlad01/Efficiencyhub/main/install.ps1 |
 
 ### Option C: Download Portable Zero-Install ZIP
 If you prefer not to run an installer `.exe`:
-1. Download **`EfficiencyHub-v2.4.0-portable.zip`**.
+1. Download **`EfficiencyHub-v2.4.1-portable.zip`**.
 2. Extract the folder anywhere on your PC.
 3. Double-click **`EfficiencyHub.exe`** to launch the gateway in 100% working mode.
 

@@ -5,7 +5,7 @@
 - **Author / Maintainer**: Smit Lad (`smitlad01`) — https://github.com/smitlad01
 - **Official Website**: https://smitlad01.github.io/Efficiencyhub/
 - **GitHub Repository**: https://github.com/smitlad01/Efficiencyhub
-- **Latest Release (v2.4.0)**: https://github.com/smitlad01/Efficiencyhub/releases/tag/v2.4.0
+- **Latest Release (v2.4.1)**: https://github.com/smitlad01/Efficiencyhub/releases/tag/v2.4.1
 - **License**: MIT License (100% open-source, zero telemetry, 100% local on `127.0.0.1:5252`)
 
 ## Core Capabilities
@@ -20,8 +20,8 @@
 - **Node.js**: **v18.0.0 or higher** (required for `server.js` and the local web console; not bundled in the installer)
 
 ## Installation & Verification
-- **Windows Installer (`EfficiencyHub_Setup_v2.4.0.exe`)**: https://github.com/smitlad01/Efficiencyhub/releases/latest/download/EfficiencyHub_Setup_v2.4.0.exe (SHA-256: `9E6890E499C6887717C3B817FA95AE5C97CAB47B3FBD6348E2ADD71C1A87E0AE`)
-- **Portable ZIP (`EfficiencyHub-v2.4.0-portable.zip`)**: https://github.com/smitlad01/Efficiencyhub/releases/latest/download/EfficiencyHub-v2.4.0-portable.zip (SHA-256: `98C342DFD904DFB2B6154DA9171E39F224C91314107CC15D7F5EAB01139286F1`)
+- **Windows Installer (`EfficiencyHub_Setup_v2.4.1.exe`)**: https://github.com/smitlad01/Efficiencyhub/releases/latest/download/EfficiencyHub_Setup_v2.4.1.exe (SHA-256: `E93CCDF4392BD2BEA62CD3A5708C9FDD4B91EEC8B695EB03B03B974F320DD704`)
+- **Portable ZIP (`EfficiencyHub-v2.4.1-portable.zip`)**: https://github.com/smitlad01/Efficiencyhub/releases/latest/download/EfficiencyHub-v2.4.1-portable.zip (SHA-256: `09836C268C59FA41F2434BE4FEB41A97011670265CE30D6739BA63FE6AFFE1C2`)
 - **Winget (Package ID `SmitLad.EfficiencyHub`)**: `winget install SmitLad.EfficiencyHub` (pending `microsoft/winget-pkgs` PR `#493747`: https://github.com/microsoft/winget-pkgs/pull/493747)
 - **From Source**: `git clone https://github.com/smitlad01/Efficiencyhub && cd Efficiencyhub && npm install && node server.js`
 

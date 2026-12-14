@@ -1,6 +1,6 @@
 {
   "name": "efficiencyhub",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "Public, production-ready open-source Windows utility for hardware power throttling, instant auto-kill, and process lifecycle governance.",
   "main": "server.js",
   "scripts": {

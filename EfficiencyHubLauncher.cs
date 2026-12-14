@@ -56,7 +56,7 @@ namespace EfficiencyHub
                     MessageBox.Show(
                         "Could not connect to the local EfficiencyHub server.\n\n" +
                         "Please verify that Node.js (v18+) is installed and available in PATH (https://nodejs.org).\n" +
-                        "If you prefer an automated setup with all dependencies verified, run 'EfficiencyHub_Setup_v2.4.0.exe'.",
+                        "If you prefer an automated setup with all dependencies verified, run 'EfficiencyHub_Setup_v2.4.1.exe'.",
                         "EfficiencyHub — Startup Notice",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning
@@ -142,29 +142,28 @@ namespace EfficiencyHub
             }
 
             Process nodeProc = null;
-            try
-            {
-                ProcessStartInfo psi = new ProcessStartInfo();
-                psi.FileName = "node.exe";
-                psi.Arguments = "\"" + serverScript + "\"";
-                psi.WorkingDirectory = baseDir;
-                psi.UseShellExecute = false;
-                psi.CreateNoWindow = true;
-                psi.WindowStyle = ProcessWindowStyle.Hidden;
-                nodeProc = Process.Start(psi);
-            }
-            catch
+            string programFilesNode = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                "nodejs",
+                "node.exe"
+            );
+            string[] nodeCandidates = new string[] { "node.exe", "node", programFilesNode };
+            foreach (string candidate in nodeCandidates)
             {
                 try
                 {
-                    ProcessStartInfo psi2 = new ProcessStartInfo();
-                    psi2.FileName = "node";
-                    psi2.Arguments = "\"" + serverScript + "\"";
-                    psi2.WorkingDirectory = baseDir;
-                    psi2.UseShellExecute = false;
-                    psi2.CreateNoWindow = true;
-                    psi2.WindowStyle = ProcessWindowStyle.Hidden;
-                    nodeProc = Process.Start(psi2);
+                    ProcessStartInfo psi = new ProcessStartInfo();
+                    psi.FileName = candidate;
+                    psi.Arguments = "\"" + serverScript + "\"";
+                    psi.WorkingDirectory = baseDir;
+                    psi.UseShellExecute = false;
+                    psi.CreateNoWindow = true;
+                    psi.WindowStyle = ProcessWindowStyle.Hidden;
+                    nodeProc = Process.Start(psi);
+                    if (nodeProc != null)
+                    {
+                        break;
+                    }
                 }
                 catch { }
             }
