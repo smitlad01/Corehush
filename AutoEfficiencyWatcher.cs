@@ -454,6 +454,24 @@ namespace AutoEfficiency {
             }
         }
 
+        static bool ExactMatchesRule(string procName, string rawItem) {
+            if (string.IsNullOrEmpty(procName) || string.IsNullOrEmpty(rawItem)) return false;
+            string lower = procName.ToLowerInvariant().Trim();
+            if (lower.EndsWith(".exe")) lower = lower.Substring(0, lower.Length - 4);
+            string item = rawItem.ToLowerInvariant().Trim();
+            if (item.EndsWith(".exe")) item = item.Substring(0, item.Length - 4);
+            if (string.IsNullOrEmpty(item)) return false;
+            return lower.Equals(item, StringComparison.Ordinal);
+        }
+
+        static bool ExactMatchesList(string procName, List<string> list) {
+            if (string.IsNullOrEmpty(procName) || list == null || list.Count == 0) return false;
+            foreach (var rawItem in list) {
+                if (ExactMatchesRule(procName, rawItem)) return true;
+            }
+            return false;
+        }
+
         static bool MatchesRule(string procName, string rawItem) {
             if (string.IsNullOrEmpty(procName) || string.IsNullOrEmpty(rawItem)) return false;
             string lower = procName.ToLowerInvariant().Trim();
@@ -729,7 +747,7 @@ namespace AutoEfficiency {
 
                         List<Process> matchingProcs = new List<Process>();
                         foreach (var kvp in procsByName) {
-                            if (!IsProtected(kvp.Key) && !IsTerminationExcluded(kvp.Key) && MatchesRule(kvp.Key, targetKey)) {
+                            if (!IsProtected(kvp.Key) && !IsTerminationExcluded(kvp.Key) && ExactMatchesRule(kvp.Key, targetKey)) {
                                 matchingProcs.AddRange(kvp.Value);
                             }
                         }
@@ -763,7 +781,7 @@ namespace AutoEfficiency {
                         // App is running in background with NO visible window
                         double lifetimeSec = (now - AppFirstSeen[targetKey]).TotalSeconds;
                         bool wasActive = WindowWasActive.ContainsKey(targetKey) && WindowWasActive[targetKey];
-                        bool isBanned = MatchesList(targetKey, BanFromBackgroundRules);
+                        bool isBanned = ExactMatchesList(targetKey, BanFromBackgroundRules);
 
                         bool shouldKill = false;
                         if (isBanned) {

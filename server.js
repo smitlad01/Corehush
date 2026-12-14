@@ -226,9 +226,12 @@ function normalizeRulesShape(parsed) {
     };
 }
 
+let lastGoodRules = null;
+let lastRulesReadFailed = false;
+
 function getRules() {
+    let targetPath = null;
     try {
-        let targetPath = null;
         const hasWorkspace = fs.existsSync(RULES_PATH);
         const hasAppData = fs.existsSync(APPDATA_RULES_PATH);
 
@@ -243,13 +246,25 @@ function getRules() {
         }
 
         if (targetPath) {
-            return normalizeRulesShape(JSON.parse(fs.readFileSync(targetPath, 'utf8')));
+            const parsed = normalizeRulesShape(JSON.parse(fs.readFileSync(targetPath, 'utf8')));
+            lastGoodRules = parsed;
+            lastRulesReadFailed = false;
+            return parsed;
         }
-    } catch (e) { }
+        lastRulesReadFailed = false;
+    } catch (e) {
+        lastRulesReadFailed = true;
+        if (targetPath && fs.existsSync(targetPath)) {
+            try { fs.copyFileSync(targetPath, `${targetPath}.bak`); } catch (_) { }
+        }
+        if (lastGoodRules) {
+            return normalizeRulesShape(lastGoodRules);
+        }
+    }
     return {
         efficiency: [],
         normal: ['chrome', 'brave'],
-        auto_kill_on_close: ['discord', 'omen'],
+        auto_kill_on_close: [],
         ban_from_background: [],
         ram_limits: {}
     };
@@ -262,7 +277,13 @@ function writeFileAtomicSync(filePath, data) {
 }
 
 function saveRules(rules) {
-    const data = JSON.stringify(normalizeRulesShape(rules), null, 2);
+    if (lastRulesReadFailed) {
+        console.error('[EfficiencyHub] Refusing to overwrite rules.json because the last read/parse failed.');
+        return false;
+    }
+    const normalized = normalizeRulesShape(rules);
+    lastGoodRules = normalized;
+    const data = JSON.stringify(normalized, null, 2);
     try {
         writeFileAtomicSync(RULES_PATH, data);
     } catch (e) {
@@ -275,6 +296,7 @@ function saveRules(rules) {
     } catch (e) {
         try { fs.writeFileSync(APPDATA_RULES_PATH, data, 'utf8'); } catch (_) { }
     }
+    return true;
 }
 
 const mimeTypes = {

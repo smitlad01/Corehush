@@ -1,0 +1,69 @@
+{
+  "efficiency": [
+    "omencommandcenterbackground",
+    "omeninstallmonitor",
+    "googleupdate",
+    "googleupdater",
+    "googlecrashhandler",
+    "microsoftedgeupdate",
+    "edgeupdate",
+    "copilotupdate",
+    "braveupdate",
+    "bravecrashhandler",
+    "adobeupdate",
+    "adobegcclient",
+    "agcinvoker",
+    "agsservice",
+    "riotclient",
+    "hpcommrecovery",
+    "hpapphelper",
+    "hpnetworkcap",
+    "hpsysinfocap",
+    "hptouchpoint",
+    "hpdiags",
+    "updater_launcher",
+    "crashhandler",
+    "updater",
+    "officeclicktorun",
+    "xtuservice",
+    "discord",
+    "nvcontainer",
+    "powershell",
+    "msedgewebview2",
+    "agy",
+    "runtimebroker",
+    "msmpeng",
+    "mpdefendercoreservice",
+    "nissrv",
+    "defenderaiplatformhost",
+    "defendersessionhelper",
+    "node",
+    "antigravity ide",
+    "mspcmanagerservice"
+  ],
+  "normal": [
+    "code",
+    "hp.omen.omencommandcenter",
+    "dwm",
+    "svchost",
+    "nvdisplay.container",
+    "chrome"
+  ],
+  "auto_kill_on_close": [
+    "discord",
+    "notion",
+    "omeninstallmonitor",
+    "claude",
+    "cowork-svc",
+    "chatgpt",
+    "antigravitysetup-stable-021820754b38bd33967f549fa46e3962c493e320.tmp"
+  ],
+  "ban_from_background": [
+    "phoneexperiencehost",
+    "crossdeviceservice"
+  ],
+  "ram_limits": {
+    "chrome": 2048,
+    "msedgewebview2": 2
+  }
+}

@@ -14,7 +14,6 @@
     "adobegcclient",
     "agcinvoker",
     "agsservice",
-    "riotclient",
     "hpcommrecovery",
     "hpapphelper",
     "hpnetworkcap",
@@ -23,41 +22,16 @@
     "hpdiags",
     "updater_launcher",
     "crashhandler",
-    "updater",
-    "officeclicktorun",
-    "xtuservice",
-    "discord",
-    "nvcontainer",
-    "powershell",
-    "msedgewebview2",
-    "agy",
-    "runtimebroker",
-    "msmpeng",
-    "mpdefendercoreservice",
-    "nissrv",
-    "defenderaiplatformhost",
-    "defendersessionhelper",
-    "node",
-    "antigravity ide"
+    "updater"
   ],
   "normal": [
     "code",
     "hp.omen.omencommandcenter",
     "dwm",
     "svchost",
-    "nvdisplay.container",
     "chrome"
   ],
-  "auto_kill_on_close": [
-    "discord",
-    "notion",
-    "omeninstallmonitor",
-    "claude",
-    "cowork-svc",
-    "chatgpt"
-  ],
-  "ban_from_background": [
-    "phoneexperiencehost",
-    "crossdeviceservice"
-  ]
+  "auto_kill_on_close": [],
+  "ban_from_background": [],
+  "ram_limits": {}
 }
