@@ -19,6 +19,9 @@ EfficiencyHub does **not** inject DLLs, patch system binaries, hook kernel table
    - Restores prioritized processes back to `NORMAL_PRIORITY_CLASS` (`0x00000020`) when brought into user focus.
 3. **Lifecycle Termination (Auto-Kill & Quarantine)**:
    - Uses standard .NET `Process.Kill()` and Win32 `TerminateProcess` primitives to terminate designated background processes (e.g. game launchers, tray bloatware) only after their primary application window is closed.
+4. **RAM Limit Governance (Advisory by Default; Never Kills)**:
+   - By default, RAM limits are **advisory only**: the dashboard compares the app group's private working set (`ramMb` sum) against the configured cap (minimum 64 MB) and flags it as `Over limit`.
+   - If the user explicitly opts in per rule (`ram_limit_enforce[target] = true`), `AutoEfficiencyWatcher` trims excess working set on background processes using `EmptyWorkingSet` (windowless processes) or `SetProcessWorkingSetSizeEx` soft caps (inactive background windows), with foreground window protection and per-PID/group cooldowns. It **never** kills processes to enforce a RAM limit.
 
 ---
 

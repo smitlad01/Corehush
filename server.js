@@ -208,8 +208,20 @@ function normalizeRamLimits(raw) {
     for (const [k, v] of Object.entries(raw)) {
         const cleanKey = String(k || '').toLowerCase().replace(/\.exe$/i, '').trim();
         const mb = Math.round(Number(v));
-        if (cleanKey && Number.isFinite(mb) && mb > 0) {
+        if (cleanKey && Number.isFinite(mb) && mb >= 64) {
             out[cleanKey] = mb;
+        }
+    }
+    return out;
+}
+
+function normalizeRamLimitEnforce(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    for (const [k, v] of Object.entries(raw)) {
+        const cleanKey = String(k || '').toLowerCase().replace(/\.exe$/i, '').trim();
+        if (cleanKey && v === true) {
+            out[cleanKey] = true;
         }
     }
     return out;
@@ -222,7 +234,8 @@ function normalizeRulesShape(parsed) {
         normal: Array.isArray(obj.normal) ? obj.normal : [],
         auto_kill_on_close: Array.isArray(obj.auto_kill_on_close) ? obj.auto_kill_on_close : [],
         ban_from_background: Array.isArray(obj.ban_from_background) ? obj.ban_from_background : [],
-        ram_limits: normalizeRamLimits(obj.ram_limits)
+        ram_limits: normalizeRamLimits(obj.ram_limits),
+        ram_limit_enforce: normalizeRamLimitEnforce(obj.ram_limit_enforce)
     };
 }
 
@@ -266,7 +279,8 @@ function getRules() {
         normal: ['chrome', 'brave'],
         auto_kill_on_close: [],
         ban_from_background: [],
-        ram_limits: {}
+        ram_limits: {},
+        ram_limit_enforce: {}
     };
 }
 
@@ -1147,6 +1161,7 @@ const server = http.createServer(async (req, res) => {
             const autoKillSet = new Set((rules.auto_kill_on_close || []).map(x => String(x).toLowerCase()));
             const banSet = new Set((rules.ban_from_background || []).map(x => String(x).toLowerCase()));
             const ramLimits = rules.ram_limits || {};
+            const ramLimitEnforceMap = rules.ram_limit_enforce || {};
             const ramLimitEntries = Object.entries(ramLimits);
 
             const getProcPrivateMb = (p) => {
@@ -1293,6 +1308,7 @@ const server = http.createServer(async (req, res) => {
                     ramLimitMb,
                     ramLimitKey,
                     ramLimitGroupMb,
+                    ramLimitEnforce: Boolean(ramLimitKey && ramLimitEnforceMap[ramLimitKey]),
                     groupRamMb
                 };
             });
@@ -1421,25 +1437,39 @@ const server = http.createServer(async (req, res) => {
         }
 
         const rawLimit = payload.limitMb;
+        const enforce = Boolean(payload.enforce);
         const rules = getRules();
         if (!rules.ram_limits || typeof rules.ram_limits !== 'object') rules.ram_limits = {};
+        if (!rules.ram_limit_enforce || typeof rules.ram_limit_enforce !== 'object') rules.ram_limit_enforce = {};
 
         if (rawLimit === null || rawLimit === undefined || rawLimit === '' || Number(rawLimit) <= 0) {
             delete rules.ram_limits[target];
+            delete rules.ram_limit_enforce[target];
         } else {
             const limitMb = Math.round(Number(rawLimit));
-            if (!Number.isFinite(limitMb) || limitMb <= 0) {
-                sendJson(res, 400, { error: 'limitMb must be a positive number (in MB) or 0 to clear' });
+            if (!Number.isFinite(limitMb) || limitMb < 64) {
+                sendJson(res, 400, { error: 'limitMb must be at least 64 MB (or 0 to clear)' });
                 return;
             }
             rules.ram_limits[target] = limitMb;
+            if (enforce) {
+                rules.ram_limit_enforce[target] = true;
+            } else {
+                delete rules.ram_limit_enforce[target];
+            }
         }
 
         saveRules(rules);
         rawProcessCache.timestamp = 0;
         signalWatcher('RELOAD');
 
-        sendJson(res, 200, { success: true, target, limitMb: rules.ram_limits[target] || 0, rules });
+        sendJson(res, 200, {
+            success: true,
+            target,
+            limitMb: rules.ram_limits[target] || 0,
+            enforce: Boolean(rules.ram_limit_enforce[target]),
+            rules
+        });
         return;
     }
 

@@ -292,6 +292,7 @@ namespace AutoEfficiency {
         static List<string> AutoKillOnCloseRules = new List<string>();
         static List<string> BanFromBackgroundRules = new List<string>();
         static Dictionary<string, long> RamLimitRulesBytes = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        static HashSet<string> RamLimitEnforceTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         static Dictionary<string, DateTime> LastRamTrimTime = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
         static Dictionary<int, DateTime> LastPidRamTrimTime = new Dictionary<int, DateTime>();
         static DateTime LastRulesModTime = DateTime.MinValue;
@@ -462,6 +463,29 @@ namespace AutoEfficiency {
             return dict;
         }
 
+        static HashSet<string> ParseRamLimitEnforce(Dictionary<string, object> root) {
+            var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (root == null) return set;
+            object rawVal = null;
+            foreach (var kvp in root) {
+                if (string.Equals(kvp.Key, "ram_limit_enforce", StringComparison.OrdinalIgnoreCase)) {
+                    rawVal = kvp.Value;
+                    break;
+                }
+            }
+            var map = rawVal as Dictionary<string, object>;
+            if (map == null) return set;
+            foreach (var kvp in map) {
+                string key = (kvp.Key ?? "").Trim().ToLowerInvariant();
+                if (key.EndsWith(".exe")) key = key.Substring(0, key.Length - 4);
+                bool enabled = false;
+                if (!string.IsNullOrEmpty(key) && kvp.Value != null && bool.TryParse(kvp.Value.ToString(), out enabled) && enabled) {
+                    set.Add(key);
+                }
+            }
+            return set;
+        }
+
         static bool LoadRules(string rulesPath) {
             try {
                 if (!File.Exists(rulesPath)) return false;
@@ -491,6 +515,7 @@ namespace AutoEfficiency {
                 AutoKillOnCloseRules = ParseJsonArray(root, "auto_kill_on_close");
                 BanFromBackgroundRules = ParseJsonArray(root, "ban_from_background");
                 RamLimitRulesBytes = ParseRamLimits(root);
+                RamLimitEnforceTargets = ParseRamLimitEnforce(root);
                 Log(string.Format("Rules reloaded from {0}. Efficiency={1}, Normal={2}, AutoKill={3}, Ban={4}, RamLimits={5}",
                     rulesPath, EfficiencyRules.Count, NormalRules.Count, AutoKillOnCloseRules.Count, BanFromBackgroundRules.Count, RamLimitRulesBytes.Count));
                 return true;
@@ -902,7 +927,7 @@ namespace AutoEfficiency {
                     foreach (var limitRule in RamLimitRulesBytes) {
                         string targetKey = limitRule.Key;
                         long limitBytes = limitRule.Value;
-                        if (limitBytes <= 0 || IsTerminationExcluded(targetKey)) continue;
+                        if (limitBytes <= 0 || !RamLimitEnforceTargets.Contains(targetKey) || IsTerminationExcluded(targetKey)) continue;
 
                         DateTime lastTrim;
                         if (LastRamTrimTime.TryGetValue(targetKey, out lastTrim) && (now - lastTrim).TotalSeconds < RamGroupCooldownSeconds) {

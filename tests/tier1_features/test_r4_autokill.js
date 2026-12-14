@@ -180,6 +180,28 @@ harness.describe('Tier 1: Feature R4 - Instant Auto-Kill Rule Enforcement', () =
             const setData = JSON.parse(setRes.body);
             harness.assertEqual(setData.limitMb, 2048);
             harness.assertEqual(setData.rules.ram_limits.e2e_ram_cap_test, 2048);
+            harness.assertEqual(setData.enforce, false, 'RAM limit must default to advisory (enforce=false)');
+
+            // Verify < 64 MB is rejected
+            const tinyRes = await harness.httpRequest({
+                hostname: '127.0.0.1',
+                port: 5252,
+                path: '/api/rules/ram-limit',
+                method: 'POST'
+            }, { target: 'e2e_ram_cap_test', limitMb: 2 });
+            harness.assertEqual(tinyRes.statusCode, 400, 'POST /api/rules/ram-limit must reject limits below 64 MB');
+
+            // Verify explicit opt-in enforce=true persists
+            const enforceRes = await harness.httpRequest({
+                hostname: '127.0.0.1',
+                port: 5252,
+                path: '/api/rules/ram-limit',
+                method: 'POST'
+            }, { target: 'e2e_ram_cap_test', limitMb: 2048, enforce: true });
+            harness.assertEqual(enforceRes.statusCode, 200);
+            const enforceData = JSON.parse(enforceRes.body);
+            harness.assertEqual(enforceData.enforce, true, 'Opt-in enforce=true must persist');
+            harness.assertEqual(enforceData.rules.ram_limit_enforce.e2e_ram_cap_test, true);
 
             const rulesRes = await harness.httpRequest(`${BASE_URL}/api/rules`);
             const rules = JSON.parse(rulesRes.body);

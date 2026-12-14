@@ -219,6 +219,10 @@
                                 <button class="btn" type="button" data-action="set-inspector-ram">Set</button>
                                 <button class="btn" type="button" data-action="clear-inspector-ram">Clear</button>
                             </div>
+                            <label class="form-row" style="font-size: 12px; color: var(--text-muted); margin-top: 6px; cursor: pointer;">
+                                <input type="checkbox" id="inspRamEnforce">
+                                <span>Trim background working set when over limit (never kills)</span>
+                            </label>
                         </div>
                     </div>
 
@@ -265,6 +269,10 @@
                         <option value="GB">GB</option>
                     </select>
                 </div>
+                <label class="form-row" style="font-size: 12px; color: var(--text-muted); margin-top: 4px; cursor: pointer;">
+                    <input type="checkbox" id="newRuleRamEnforce">
+                    <span>Trim background working set when over limit (never kills)</span>
+                </label>
             </div>
             <div id="addRuleError" class="form-error" role="alert"></div>
             <div class="modal-footer">

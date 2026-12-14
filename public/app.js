@@ -112,6 +112,15 @@ function getConfiguredRamLimit(targetKey, fallbackLimit = 0) {
     return fallbackLimit > 0 ? fallbackLimit : 0;
 }
 
+function getConfiguredRamEnforce(targetKey, fallbackEnforce = false) {
+    const norm = normalizeRuleTarget(targetKey);
+    const enforceMap = (systemRules && systemRules.ram_limit_enforce) || {};
+    if (norm && typeof enforceMap[norm] === 'boolean') {
+        return enforceMap[norm];
+    }
+    return Boolean(fallbackEnforce);
+}
+
 function getGroupStats(targetKey) {
     const norm = normalizeRuleTarget(targetKey);
     if (!norm) return { count: 0, totalRamMb: 0, limitMb: 0 };
@@ -161,6 +170,8 @@ function buildGroupSummary(key, children) {
         ramApprox: anyApprox,
         startTime: oldestStartTime,
         ramLimitMb,
+        ramLimitGroupMb: totalRam,
+        ramLimitEnforce: getConfiguredRamEnforce(ruleTarget || key, children.some(c => c.ramLimitEnforce)),
         cpuSec: totalCpuSec,
         cpuPercent: totalCpuPct,
         priority: lead.priority,
@@ -376,11 +387,12 @@ function buildPolicySummary(p, isRunning) {
     }
     const items = [];
     let isOver = false;
-    if (p.ramLimitMb > 0 && (p.ramMb || 0) > p.ramLimitMb) {
+    const limitUsageMb = p.isGroup ? (p.ramMb || 0) : (p.ramLimitGroupMb || p.ramMb || 0);
+    if (p.ramLimitMb > 0 && limitUsageMb > p.ramLimitMb) {
         isOver = true;
-        items.push(`Over limit: ${formatMemoryValue(p.ramMb, p.ramApprox)} of ${formatLimitValue(p.ramLimitMb)}`);
+        items.push(`Over limit: ${formatMemoryValue(limitUsageMb, p.ramApprox)} of ${formatLimitValue(p.ramLimitMb)}`);
     } else if (p.ramLimitMb > 0) {
-        items.push(`RAM limit ${formatLimitValue(p.ramLimitMb)}`);
+        items.push(`RAM limit ${formatLimitValue(p.ramLimitMb)}${p.ramLimitEnforce ? ' (trim)' : ''}`);
     }
     if (p.permanentMode === 'efficiency') {
         if (!p.isEfficiency) {
@@ -417,7 +429,8 @@ function renderRowCellsHtml(p, options = {}) {
 
     const cpuPct = p.cpuPercent || 0;
     const ramMb = p.ramMb || 0;
-    const isOverRamLimit = isRunning && p.ramLimitMb > 0 && ramMb > p.ramLimitMb;
+    const limitUsageMb = p.isGroup ? ramMb : (p.ramLimitGroupMb || ramMb);
+    const isOverRamLimit = isRunning && p.ramLimitMb > 0 && limitUsageMb > p.ramLimitMb;
     const cpuClass = isRunning ? getCpuValueClass(cpuPct) : 'is-muted';
     const ramClass = isRunning ? getRamValueClass(ramMb, isOverRamLimit) : 'is-muted';
 
@@ -815,11 +828,14 @@ function inspectProcess(p, options = {}) {
 
     const ramLimitEl = document.getElementById('inspRamLimit');
     const ramUnitEl = document.getElementById('inspRamUnit');
+    const ramEnforceEl = document.getElementById('inspRamEnforce');
+    const effectiveEnforce = getConfiguredRamEnforce(targetName, p.ramLimitEnforce);
     if (ramLimitEl) {
         const isInputFocused = document.activeElement === ramLimitEl;
         const isInputDirty = ramLimitEl.dataset.dirty === '1';
         if (!isSameTarget) {
             ramLimitEl.dataset.dirty = '0';
+            if (ramEnforceEl) ramEnforceEl.checked = effectiveEnforce;
             if (effectiveLimit > 0 && ramUnitEl && effectiveLimit >= 1024 && effectiveLimit % 1024 === 0) {
                 ramUnitEl.value = 'GB';
                 ramLimitEl.value = String(effectiveLimit / 1024);
@@ -828,6 +844,7 @@ function inspectProcess(p, options = {}) {
                 ramLimitEl.value = effectiveLimit > 0 ? String(effectiveLimit) : '';
             }
         } else if (!isInputFocused && !isInputDirty) {
+            if (ramEnforceEl) ramEnforceEl.checked = effectiveEnforce;
             if (effectiveLimit > 0 && ramUnitEl && ramUnitEl.value === 'GB') {
                 ramLimitEl.value = String(Math.round((effectiveLimit / 1024) * 100) / 100);
             } else {
@@ -931,20 +948,20 @@ async function executePolicyToggle(name, mode, explicitEnabled) {
     }
 }
 
-async function saveRamLimit(target, limitMb) {
+async function saveRamLimit(target, limitMb, enforce = false) {
     const cleanTarget = normalizeRuleTarget(target);
     if (!cleanTarget) return false;
     try {
         const res = await apiFetch('/api/rules/ram-limit', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ target: cleanTarget, limitMb })
+            body: JSON.stringify({ target: cleanTarget, limitMb, enforce: Boolean(enforce) })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to update RAM limit');
         systemRules = data.rules || systemRules;
         notify(data.limitMb > 0
-            ? `${cleanTarget}: RAM limit set to ${formatLimitValue(data.limitMb)}`
+            ? `${cleanTarget}: RAM limit set to ${formatLimitValue(data.limitMb)}${data.enforce ? ' (trim enabled)' : ' (advisory)'}`
             : `${cleanTarget}: RAM limit cleared`);
         await refreshCoreData();
         return true;
@@ -963,7 +980,9 @@ async function setInspectorRamLimit(overrideLimit) {
     }
     const limitInput = document.getElementById('inspRamLimit');
     const unitSelect = document.getElementById('inspRamUnit');
+    const enforceEl = document.getElementById('inspRamEnforce');
     const unit = unitSelect ? unitSelect.value : 'MB';
+    const enforce = enforceEl ? Boolean(enforceEl.checked) : false;
 
     let limitMb;
     if (overrideLimit !== undefined) {
@@ -979,9 +998,12 @@ async function setInspectorRamLimit(overrideLimit) {
 
     if (limitInput) {
         limitInput.dataset.dirty = '0';
-        if (limitMb <= 0) limitInput.value = '';
+        if (limitMb <= 0) {
+            limitInput.value = '';
+            if (enforceEl) enforceEl.checked = false;
+        }
     }
-    await saveRamLimit(targetName, limitMb);
+    await saveRamLimit(targetName, limitMb, enforce);
 }
 
 function requestKillConfirmation(pid, name, closeAll) {
@@ -1040,10 +1062,12 @@ function openAddRuleModal(prefillTarget = '', prefillType = 'efficiency') {
     const modal = document.getElementById('addRuleModal');
     const typeSel = document.getElementById('ruleTypeSelect');
     const targetInput = document.getElementById('newRuleTarget');
+    const enforceEl = document.getElementById('newRuleRamEnforce');
     const errEl = document.getElementById('addRuleError');
     if (!modal) return;
     if (typeSel) typeSel.value = prefillType;
     if (targetInput) targetInput.value = prefillTarget;
+    if (enforceEl) enforceEl.checked = false;
     if (errEl) errEl.innerText = '';
     syncAddRuleModalFields();
     modal.classList.add('is-open');
@@ -1093,12 +1117,14 @@ async function submitAddRuleModal() {
     if (mode === 'ram_limit') {
         const raw = Number(limitInput ? limitInput.value : 0);
         const unit = unitSel ? unitSel.value : 'MB';
+        const enforceEl = document.getElementById('newRuleRamEnforce');
+        const enforce = enforceEl ? Boolean(enforceEl.checked) : false;
         const mb = unit === 'GB' ? Math.round(raw * 1024) : Math.round(raw);
         if (!Number.isFinite(mb) || mb < 64) {
             if (errEl) errEl.innerText = 'Enter a valid RAM limit of at least 64 MB.';
             return;
         }
-        const ok = await saveRamLimit(target, mb);
+        const ok = await saveRamLimit(target, mb, enforce);
         if (ok) closeAddRuleModal();
         return;
     }
