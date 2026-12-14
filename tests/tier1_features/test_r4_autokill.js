@@ -213,7 +213,7 @@ harness.describe('Tier 1: Feature R4 - Instant Auto-Kill Rule Enforcement', () =
 
         const tempExe = path.join(os.tmpdir(), `AutoEfficiencyWatcher_e2e_${process.pid}.exe`);
         try {
-            execSync(`"${cscPath}" /nologo /target:exe /out:"${tempExe}" "${csPath}"`, {
+            execSync(`"${cscPath}" /nologo /target:exe /r:System.Web.Extensions.dll /out:"${tempExe}" "${csPath}"`, {
                 encoding: 'utf8',
                 stdio: ['ignore', 'pipe', 'pipe']
             });

@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
@@ -8,9 +10,11 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using System.ServiceProcess;
 using System.Management;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Net;
+using System.Web.Script.Serialization;
 
 namespace AutoEfficiency {
     static class Program {
@@ -198,8 +202,23 @@ namespace AutoEfficiency {
 
         static void EnsureOmenServicesStarted() {
             string[] omenServices = new string[] { "HPOmenCap", "HPSysInfoCap", "HPAppHelperCap", "HPNetworkCap" };
+            HashSet<string> installedServices = null;
+            try {
+                installedServices = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var s in ServiceController.GetServices()) {
+                    installedServices.Add(s.ServiceName);
+                    s.Dispose();
+                }
+            } catch {
+                installedServices = null;
+            }
+
             foreach (var svcName in omenServices) {
                 if (MissingOmenServices.Contains(svcName)) continue;
+                if (installedServices != null && !installedServices.Contains(svcName)) {
+                    MissingOmenServices.Add(svcName);
+                    continue;
+                }
                 try {
                     using (var sc = new ServiceController(svcName)) {
                         var status = sc.Status;
@@ -217,8 +236,13 @@ namespace AutoEfficiency {
                             Log("Self-healed Omen hardware service: " + svcName);
                         }
                     }
-                } catch (InvalidOperationException) {
-                    MissingOmenServices.Add(svcName);
+                } catch (InvalidOperationException ex) {
+                    var w32 = ex.InnerException as Win32Exception;
+                    if (w32 != null && w32.NativeErrorCode == 1060) {
+                        MissingOmenServices.Add(svcName);
+                    } else {
+                        Log("Service " + svcName + " check error: " + ex.Message);
+                    }
                 } catch (Exception ex) {
                     Log("Service " + svcName + " check error: " + ex.Message);
                 }
@@ -302,15 +326,21 @@ namespace AutoEfficiency {
                         PipeDirection.InOut,
                         NamedPipeServerStream.MaxAllowedServerInstances,
                         PipeTransmissionMode.Byte,
-                        PipeOptions.None,
+                        PipeOptions.Asynchronous,
                         1024,
                         1024,
                         pipeSecurity)) {
 
                         pipeServer.WaitForConnection();
                         try {
-                            using (StreamReader reader = new StreamReader(pipeServer)) {
-                                string cmd = reader.ReadLine();
+                            byte[] buffer = new byte[512];
+                            IAsyncResult ar = pipeServer.BeginRead(buffer, 0, buffer.Length, null, null);
+                            if (!ar.AsyncWaitHandle.WaitOne(2000)) {
+                                Log("Pipe read timed out (2000ms); closing idle client.");
+                                pipeServer.Close();
+                            } else {
+                                int bytesRead = pipeServer.EndRead(ar);
+                                string cmd = bytesRead > 0 ? Encoding.UTF8.GetString(buffer, 0, bytesRead).Trim() : "";
                                 Log("Named pipe command received: " + cmd);
                                 ForceRulesReload = true;
                                 wakeSignal.Set();
@@ -388,32 +418,45 @@ namespace AutoEfficiency {
             return baseRules;
         }
 
-        static List<string> ParseJsonArray(string json, string key) {
+        static List<string> ParseJsonArray(Dictionary<string, object> root, string key) {
             var list = new List<string>();
-            var match = Regex.Match(json, "\"" + Regex.Escape(key) + "\"\\s*:\\s*\\[([^\\]]*)\\]", RegexOptions.IgnoreCase);
-            if (match.Success) {
-                var items = Regex.Matches(match.Groups[1].Value, "\"([^\"]+)\"");
-                foreach (Match m in items) {
-                    string val = m.Groups[1].Value.Trim().ToLowerInvariant();
-                    if (val.EndsWith(".exe")) val = val.Substring(0, val.Length - 4);
-                    if (!string.IsNullOrEmpty(val) && !list.Contains(val)) list.Add(val);
+            if (root == null) return list;
+            object rawVal = null;
+            foreach (var kvp in root) {
+                if (string.Equals(kvp.Key, key, StringComparison.OrdinalIgnoreCase)) {
+                    rawVal = kvp.Value;
+                    break;
                 }
+            }
+            var items = rawVal as IEnumerable;
+            if (items == null || rawVal is string) return list;
+            foreach (var item in items) {
+                if (item == null) continue;
+                string val = item.ToString().Trim().ToLowerInvariant();
+                if (val.EndsWith(".exe")) val = val.Substring(0, val.Length - 4);
+                if (!string.IsNullOrEmpty(val) && !list.Contains(val)) list.Add(val);
             }
             return list;
         }
 
-        static Dictionary<string, long> ParseRamLimits(string json) {
+        static Dictionary<string, long> ParseRamLimits(Dictionary<string, object> root) {
             var dict = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
-            var match = Regex.Match(json, "\"ram_limits\"\\s*:\\s*\\{([^}]*)\\}", RegexOptions.IgnoreCase);
-            if (match.Success) {
-                var items = Regex.Matches(match.Groups[1].Value, "\"([^\"]+)\"\\s*:\\s*(\\d+)");
-                foreach (Match m in items) {
-                    string key = m.Groups[1].Value.Trim().ToLowerInvariant();
-                    if (key.EndsWith(".exe")) key = key.Substring(0, key.Length - 4);
-                    long mb;
-                    if (!string.IsNullOrEmpty(key) && long.TryParse(m.Groups[2].Value, out mb) && mb > 0) {
-                        dict[key] = mb * 1024L * 1024L;
-                    }
+            if (root == null) return dict;
+            object rawVal = null;
+            foreach (var kvp in root) {
+                if (string.Equals(kvp.Key, "ram_limits", StringComparison.OrdinalIgnoreCase)) {
+                    rawVal = kvp.Value;
+                    break;
+                }
+            }
+            var map = rawVal as Dictionary<string, object>;
+            if (map == null) return dict;
+            foreach (var kvp in map) {
+                string key = (kvp.Key ?? "").Trim().ToLowerInvariant();
+                if (key.EndsWith(".exe")) key = key.Substring(0, key.Length - 4);
+                long mb;
+                if (!string.IsNullOrEmpty(key) && kvp.Value != null && long.TryParse(kvp.Value.ToString(), out mb) && mb > 0) {
+                    dict[key] = mb * 1024L * 1024L;
                 }
             }
             return dict;
@@ -440,11 +483,14 @@ namespace AutoEfficiency {
                 }
                 LastRulesJson = json;
 
-                EfficiencyRules = ParseJsonArray(json, "efficiency");
-                NormalRules = ParseJsonArray(json, "normal");
-                AutoKillOnCloseRules = ParseJsonArray(json, "auto_kill_on_close");
-                BanFromBackgroundRules = ParseJsonArray(json, "ban_from_background");
-                RamLimitRulesBytes = ParseRamLimits(json);
+                var serializer = new JavaScriptSerializer();
+                var root = serializer.Deserialize<Dictionary<string, object>>(json);
+
+                EfficiencyRules = ParseJsonArray(root, "efficiency");
+                NormalRules = ParseJsonArray(root, "normal");
+                AutoKillOnCloseRules = ParseJsonArray(root, "auto_kill_on_close");
+                BanFromBackgroundRules = ParseJsonArray(root, "ban_from_background");
+                RamLimitRulesBytes = ParseRamLimits(root);
                 Log(string.Format("Rules reloaded from {0}. Efficiency={1}, Normal={2}, AutoKill={3}, Ban={4}, RamLimits={5}",
                     rulesPath, EfficiencyRules.Count, NormalRules.Count, AutoKillOnCloseRules.Count, BanFromBackgroundRules.Count, RamLimitRulesBytes.Count));
                 return true;

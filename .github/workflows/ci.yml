@@ -24,7 +24,7 @@ jobs:
 
     - name: Compile AutoEfficiencyWatcher Daemon
       run: |
-        csc /target:winexe /optimize+ /out:AutoEfficiencyWatcher.exe AutoEfficiencyWatcher.cs
+        csc /target:winexe /optimize+ /r:System.Web.Extensions.dll /out:AutoEfficiencyWatcher.exe AutoEfficiencyWatcher.cs
 
     - name: Execute Full Automated Test Suite
       run: |
