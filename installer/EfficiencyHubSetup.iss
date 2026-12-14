@@ -37,7 +37,7 @@ Source: "..\README_FIRST.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\app.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\AutoEfficiencyWatcher.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\server.js"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\rules.json"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\rules.json"; DestDir: "{app}"; Flags: ignoreversion onlyifdoesntexist
 Source: "..\public\*"; DestDir: "{app}\public"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]

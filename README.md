@@ -82,10 +82,9 @@ Unlike Windows Task Manager—which resets Efficiency Mode every time an applica
 
 ## How to Reduce Background CPU & RAM Usage
 
-EfficiencyHub combines four non-destructive Win32 mechanisms to lower CPU utilization, stop battery drain, and reclaim idle RAM:
+EfficiencyHub combines three non-destructive Win32 mechanisms to lower CPU utilization, stop battery drain, and keep background helpers in check:
 
 - **Hardware CPU Throttling (`SetProcessInformation` + `SetPriorityClass`)**: Routes background Electron, launcher, and updater processes onto Windows Efficiency cores (E-cores) and lowers timer resolution wake-ups.
-- **Working-Set RAM Trimming (`EmptyWorkingSet` & `SetProcessWorkingSetSizeEx`)**: Safely trims unused memory pages from background processes back to the Windows standby list, freeing physical RAM for active apps without crashing or restarting them.
 - **Auto-Kill on Window Close (<350ms)**: Monitors `WinSta0\Default` window visibility and terminates lingering tray/helper trees as soon as you close the main window.
 - **Quarantine Spawn**: Immediately stops unwanted background updaters and telemetry helpers the moment they spawn.
 
@@ -99,7 +98,6 @@ EfficiencyHub is built on an elegant, decoupled dual-process architecture:
    - Connects to Windows `WinSta0\Default` desktop station to monitor true window visibility.
    - Enables or disables Windows Efficiency Mode (EcoQoS) via `SetProcessInformation` (`kernel32.dll`, `ProcessPowerThrottling` / `PROCESS_POWER_THROTTLING_STATE` with `PROCESS_POWER_THROTTLING_EXECUTION_SPEED` and `PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION`).
    - Enforces CPU scheduling priority via `SetPriorityClass` (`IDLE_PRIORITY_CLASS` / `NORMAL_PRIORITY_CLASS`).
-   - Reclaims idle memory via `EmptyWorkingSet` (`psapi.dll`) and `SetProcessWorkingSetSizeEx` (`kernel32.dll`).
    - Listens on `\\.\pipe\EfficiencyHubSync` for microsecond policy synchronization.
 2. **EfficiencyHub Server & Web Console (Node.js)**:
    - Hosts the localhost management console on `http://127.0.0.1:5252`.
@@ -161,7 +159,7 @@ Verify the integrity of every release binary locally before running (`Get-FileHa
 | `EfficiencyHub_Setup_v2.4.0.exe` | `9E6890E499C6887717C3B817FA95AE5C97CAB47B3FBD6348E2ADD71C1A87E0AE` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/9E6890E499C6887717C3B817FA95AE5C97CAB47B3FBD6348E2ADD71C1A87E0AE) |
 | `EfficiencyHub-v2.4.0-portable.zip` | `98C342DFD904DFB2B6154DA9171E39F224C91314107CC15D7F5EAB01139286F1` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/98C342DFD904DFB2B6154DA9171E39F224C91314107CC15D7F5EAB01139286F1) |
 
-EfficiencyHub uses 100% documented Win32 APIs (`SetProcessInformation`, `SetPriorityClass`, `EmptyWorkingSet`, `SetProcessWorkingSetSizeEx`) with zero kernel drivers. Because open-source releases are not signed with a commercial EV certificate, Windows 11 SmartScreen or Smart App Control may prompt on first run—click **More info ➔ Run anyway**, unblock the `.exe` in **Properties**, or use **Option 2 (Portable ZIP)**. Full AV heuristic details and self-compilation instructions are documented in [SAFETY.md](SAFETY.md).
+EfficiencyHub uses documented Win32 APIs (`SetProcessInformation`, `SetPriorityClass`) with zero kernel drivers. Because open-source releases are not signed with a commercial EV certificate, Windows 11 SmartScreen or Smart App Control may prompt on first run—click **More info ➔ Run anyway**, unblock the `.exe` in **Properties**, or use **Option 2 (Portable ZIP)**. Full AV heuristic details and self-compilation instructions are documented in [SAFETY.md](SAFETY.md).
 
 ---
 

@@ -28,33 +28,29 @@ EfficiencyHub operates under a documented threat model providing four guarantees
 - **Ring-3 Safety**: All operations run strictly in standard Windows User Mode (Ring 3). The software cannot cause kernel-level blue screen errors (BSODs) or driver corruption.
 - **Documented Win32 APIs**: Process priority adjustments and lifecycle management utilize only standard, documented Microsoft Win32 APIs (`SetPriorityClass`, `PROCESS_POWER_THROTTLING_EXECUTION_SPEED`, `Process.Kill()`).
 
-### B. Localhost-Only Network Isolation
+### B. Localhost-Only Network Isolation & Request Authentication
 - **127.0.0.1 Binding**: The EfficiencyHub API and static dashboard bind strictly to IPv4 Loopback (`127.0.0.1`).
-- **Zero LAN/WAN Exposure**: The server rejects external network adapters, Wi-Fi, Ethernet, and public internet routing. No ports are opened to external devices or the local network.
-- **Local IPC Communication**: All control signals between the dashboard and background daemon communicate through local loopback HTTP and local named OS primitives.
+- **Strict Host & Origin Validation**: Every request must carry a `Host` header matching `127.0.0.1:PORT` or `localhost:PORT`; cross-origin `Origin` headers and `Access-Control-*` CORS headers are rejected/disabled.
+- **Per-Launch Auth Token (`X-EH-Token`)**: On startup `server.js` generates a random 48-char hex token (overridable via `EH_TOKEN`), injects it into `index.html`, and requires `X-EH-Token` on every `POST` request.
+- **Verified Updates**: Release checks use only the GitHub Releases API URL and verify the downloaded setup binary's SHA-256 checksum before staging or applying.
+- **Local IPC Communication**: Control signals between the server and background daemon communicate through a local named pipe (`\\.\pipe\EfficiencyHubSync`).
 
 ### C. Hardcoded Protected Application Lockdown
-To prevent system lockups, boot failures, or user productivity loss, EfficiencyHub enforces an immutable hardcoded blacklist/whitelist filter. The daemon and server reject auto-kill or quarantine rules targeted at:
+To prevent system lockups, boot failures, or user productivity loss, EfficiencyHub enforces a shared hardcoded protected list in both `server.js` (`PROTECTED_CORE_APPS`) and `AutoEfficiencyWatcher.cs` (`ProtectedCoreApps` / `TerminationExcludes`):
 
 - **Critical Operating System Subsystems**:
-  - `explorer.exe` (Windows Shell)
-  - `taskmgr.exe` (Windows Task Manager)
-  - `csrss.exe`, `lsass.exe`, `winlogon.exe`, `dwm.exe`, `smss.exe`, `services.exe`, `wininit.exe`
-  - `svchost.exe`, `trustedinstaller.exe`, `tiworker.exe`, `wuauserv.exe`, `usosvc.exe`
+  - `explorer`, `taskmgr`, `csrss`, `lsass`, `winlogon`, `wininit`, `smss`, `services`, `svchost`, `dwm`
+  - Additional daemon `TerminationExcludes`: `wuauserv`, `usosvc`, `tiworker`, `trustedinstaller`, `system`, `idle`, `registry`
 - **Security & Antivirus Services**:
-  - `MsMpEng.exe` (Windows Defender Antimalware Service)
-  - `SecurityHealthService.exe`
-- **Web Browsers & Developer Workspaces**:
-  - `chrome.exe`, `msedge.exe`, `brave.exe`, `firefox.exe`
-  - `code.exe` (VS Code), `antigravity.exe`
-- **Hardware & OEM Power Daemons**:
-  - `hpomencap.exe`, `hpsysinfocap.exe`, `hpapphelpercap.exe`, `hp.omen.omencommandcenter`
+  - `msmpeng` (`MsMpEng.exe`), `securityhealthservice` (`SecurityHealthService.exe`)
+- **Web Browsers, Developer Workspaces & Hardware Control**:
+  - `chrome`, `brave`, `msedge`, `firefox`, `code`, `antigravity`, `agy`, `hp.omen.omencommandcenter`
 
-Any attempt to register or execute a kill or quarantine policy against a protected binary is rejected with HTTP 400 Bad Request and ignored by the daemon.
+Any attempt to toggle `auto_kill_on_close` / `ban_from_background` or invoke `/api/process/kill` (by name or PID) against a protected target is rejected with HTTP 400 Bad Request and ignored by the daemon.
 
 ### D. Input Sanitization & Injection Defense
-- Process target names are strictly sanitized against shell injection characters (`&`, `|`, `;`, `>`, `<`, `` ` ``, `$`).
-- Elevation commands dispatched via Windows User Account Control (UAC) are hard-coded to explicit binary paths and do not interpolate untrusted client parameters.
+- Process termination via `/api/process/kill` uses `execFile('taskkill.exe', ...)` (no shell) and strips `["'`|;&<>]` plus directory paths via `extractExeNameForKill`.
+- EcoQoS enforcement and elevation commands use `execFile` / `spawn` with fixed binary paths (`powershell.exe`, `node.exe`) and environment variables rather than interpolating untrusted client parameters.
 
 ---
 
@@ -69,4 +65,4 @@ Any attempt to register or execute a kill or quarantine policy against a protect
 
 ## 4. Verification and Source Auditing
 
-EfficiencyHub is fully open-source under the MIT License. Every line of C# daemon code (`AutoEfficiencyWatcher.cs`) and Node.js server code (`server.js`) is human-readable and can be inspected, built, and verified independently without proprietary pre-compiled binaries.
+EfficiencyHub is open-source under the MIT License. All C# source (`AutoEfficiencyWatcher.cs`, `EfficiencyHubLauncher.cs`) and Node.js server code (`server.js`) are human-readable and can be rebuilt from source (`npm run build`). Pre-compiled binaries (`AutoEfficiencyWatcher.exe`, `EfficiencyHub.exe`) and release installers are also provided for convenience.
