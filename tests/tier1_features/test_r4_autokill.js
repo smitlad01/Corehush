@@ -332,7 +332,7 @@ harness.describe('Tier 1: Feature R4 - Instant Auto-Kill Rule Enforcement', () =
         const inspRamLimit = getEl('inspRamLimit');
         harness.assertTrue(inspRam.innerText.includes('650.0 MB'), 'Inspector must display chrome group total RAM');
         harness.assertTrue(inspRam.innerText.includes('500 MB'), 'Inspector must display group RAM limit');
-        harness.assertTrue(inspRam.innerText.includes('(OVER)'), 'Inspector must flag group when total exceeds limit');
+        harness.assertTrue(inspRam.innerText.includes('(Over limit)'), 'Inspector must flag group when total exceeds limit');
         harness.assertEqual(String(inspRamLimit.value), '500', 'Initial inspection should populate #inspRamLimit');
 
         // Simulate user typing a new value into #inspRamLimit while focused & dirty

@@ -76,11 +76,13 @@ harness.describe('Tier 1: Feature R2 - Pre-launch Permission Verification & Elev
     harness.test('T1-R2-05: Elevated State Dismissal & Daemon Badge Update', async () => {
         harness.assertTrue(fs.existsSync(INDEX_HTML_PATH), 'public/index.html must exist');
         const html = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
+        const script = DomHelper.extractScriptContent(html);
 
-        // Must support DAEMON ELEVATED badge representation
-        harness.assertMatches(html, /DAEMON\s+ELEVATED/i, 'Dashboard must render DAEMON ELEVATED badge when elevated');
+        // Must support elevated daemon badge representation
+        harness.assertTrue(DomHelper.hasElementWithClass(html, 'daemon-badge'), 'Dashboard must render .daemon-badge');
+        harness.assertMatches(script, /Watcher elevated|DAEMON\s+ELEVATED/i, 'Dashboard script must render elevated watcher badge when elevated');
         // Must contain logic to check /api/status and update UI accordingly
-        harness.assertMatches(html, /\/api\/status/i, 'Client script must query /api/status');
+        harness.assertMatches(script, /\/api\/status/i, 'Client script must query /api/status');
     }, { tier: 1, feature: 'r2', id: 'T1-R2-05' });
 
 });

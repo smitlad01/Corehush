@@ -98,11 +98,25 @@ class DomHelper {
      */
     static extractScriptContent(html) {
         if (!html) return '';
-        const scriptRegex = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+        const fs = require('fs');
+        const path = require('path');
+        const scriptRegex = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
         const scripts = [];
         let match;
         while ((match = scriptRegex.exec(html)) !== null) {
-            scripts.push(match[1]);
+            const attrs = match[1] || '';
+            const inlineBody = (match[2] || '').trim();
+            if (inlineBody) {
+                scripts.push(inlineBody);
+            } else {
+                const srcMatch = attrs.match(/\bsrc=["']([^"']+)["']/i);
+                if (srcMatch) {
+                    const extPath = path.resolve(__dirname, '..', '..', 'public', srcMatch[1]);
+                    if (fs.existsSync(extPath)) {
+                        scripts.push(fs.readFileSync(extPath, 'utf8'));
+                    }
+                }
+            }
         }
         return scripts.join('\n');
     }
