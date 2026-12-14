@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="eh-token" content="__EH_TOKEN__">
     <title>EfficiencyHub // Process Governor</title>
     <style>
         :root {
@@ -267,7 +268,7 @@
             align-items: center;
             gap: 12px;
             flex: 1;
-            min-width: 320px;
+            min-width: 0;
             flex-wrap: wrap;
         }
 
@@ -327,6 +328,7 @@
         .filter-matrix {
             display: inline-flex;
             align-items: center;
+            flex-wrap: wrap;
             background: rgba(255, 255, 255, 0.055);
             border: 1px solid var(--hairline-subtle);
             padding: 3px;
@@ -402,7 +404,6 @@
             font-family: var(--font-sans);
             font-size: 12px;
             font-weight: 500;
-            outline: none;
             cursor: pointer;
         }
 
@@ -448,7 +449,7 @@
 
         .dock-input {
             flex: 1;
-            min-width: 220px;
+            min-width: 140px;
             background: rgba(0, 0, 0, 0.25);
             border: 1px solid var(--hairline-subtle);
             border-radius: 7px;
@@ -512,14 +513,14 @@
         /* 4. Ledger & Inspector Split View */
         .ledger-split {
             display: grid;
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
             gap: 14px;
             flex: 1;
             min-height: 0;
         }
 
         .ledger-split.has-inspector {
-            grid-template-columns: 1fr 336px;
+            grid-template-columns: minmax(0, 1fr) 336px;
         }
 
         .table-vault {
@@ -531,12 +532,15 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
+            min-width: 0;
             box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 var(--hairline-inner);
         }
 
         .table-scroll {
             overflow-y: auto;
-            overflow-x: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+            scroll-padding-top: 38px;
             max-height: calc(100vh - 236px);
             flex: 1;
         }
@@ -561,6 +565,7 @@
 
         table {
             width: 100%;
+            table-layout: fixed;
             border-collapse: collapse;
             text-align: left;
         }
@@ -573,7 +578,7 @@
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--hairline-strong);
-            padding: 10px 14px;
+            padding: 10px 8px;
             font-size: 11px;
             font-weight: 600;
             letter-spacing: 0.02em;
@@ -583,6 +588,20 @@
             white-space: nowrap;
             transition: color 0.15s;
         }
+
+        thead th:first-child,
+        tbody td:first-child {
+            padding-left: 12px;
+        }
+
+        thead th:nth-child(2) { width: 58px; }
+        thead th:nth-child(3) { width: 186px; }
+        thead th:nth-child(4) { width: 68px; }
+        thead th:nth-child(5) { width: 70px; padding-left: 14px; }
+        thead th:nth-child(6) { width: 134px; }
+        thead th:nth-child(7) { width: 308px; }
+
+        tbody td:nth-child(5) { padding-left: 14px; }
 
         thead th:hover {
             color: var(--text-heading);
@@ -619,9 +638,14 @@
         }
 
         tbody td {
-            padding: 8px 14px;
+            padding: 8px 8px;
             vertical-align: middle;
             white-space: nowrap;
+        }
+
+        tbody td:nth-child(6) {
+            white-space: normal;
+            line-height: 1.5;
         }
 
         /* Task Manager Entity Cell + Chevron + EcoQoS Leaf */
@@ -629,7 +653,8 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            min-width: 240px;
+            min-width: 0;
+            overflow: hidden;
         }
 
         .cell-entity.is-child {
@@ -694,8 +719,15 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            min-width: 0;
             color: var(--text-heading);
             font-size: 13px;
+        }
+
+        .entity-title-row > span:first-child {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .group-count-pill {
@@ -719,7 +751,7 @@
         .cell-subtext {
             font-size: 11px;
             color: var(--text-secondary);
-            max-width: 340px;
+            max-width: 100%;
             overflow: hidden;
             text-overflow: ellipsis;
         }
@@ -729,10 +761,12 @@
             text-align: right;
             font-variant-numeric: tabular-nums;
             font-family: var(--font-mono);
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 500;
             color: var(--text-heading);
             border-left: 1px solid rgba(255, 255, 255, 0.025);
+            overflow: hidden;
+            text-overflow: ellipsis;
             transition: background-color 0.25s var(--ease-apple);
         }
 
@@ -810,30 +844,38 @@
             border-color: var(--accent-purple-border);
         }
 
+        .tag-ram {
+            color: var(--accent-sky);
+            background: var(--accent-sky-faint);
+            border-color: var(--accent-sky-border);
+        }
+
         /* Uncluttered Row Action Cluster */
         th.actions-col,
         td.actions-col {
             text-align: right;
-            padding-right: 16px;
+            padding-right: 12px;
         }
 
         .action-cluster {
-            display: inline-flex;
+            display: inline-grid;
+            grid-template-columns: 68px 68px 78px 62px;
             align-items: center;
-            justify-content: flex-end;
-            gap: 6px;
+            justify-content: end;
+            gap: 4px;
         }
 
         .btn-act {
+            width: 100%;
             background: rgba(255, 255, 255, 0.055);
             border: 1px solid var(--hairline-subtle);
             color: var(--text-body);
             font-family: var(--font-sans);
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 500;
-            min-width: 74px;
             text-align: center;
-            padding: 4px 9px;
+            white-space: nowrap;
+            padding: 3px 4px;
             border-radius: 6px;
             cursor: pointer;
             transition: all 0.14s var(--ease-apple);
@@ -863,8 +905,10 @@
             color: var(--accent-rose);
         }
 
-        .btn-act-danger {
-            min-width: 64px;
+        .btn-act.is-active-ram {
+            background: var(--accent-sky-faint);
+            border-color: var(--accent-sky-border);
+            color: var(--accent-sky);
         }
 
         .btn-act-danger:hover {
@@ -882,6 +926,7 @@
             border-radius: var(--radius-lg);
             display: none;
             flex-direction: column;
+            min-width: 0;
             overflow: hidden;
             max-height: calc(100vh - 236px);
             box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4), inset 0 1px 0 var(--hairline-inner);
@@ -930,6 +975,8 @@
             flex-direction: column;
             gap: 14px;
             overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
         }
 
         .spec-grid {
@@ -991,6 +1038,10 @@
         .toggle-switch-card:hover {
             border-color: var(--hairline-strong);
             background: rgba(255, 255, 255, 0.06);
+        }
+
+        .toggle-info {
+            min-width: 0;
         }
 
         .toggle-info h4 {
@@ -1109,11 +1160,29 @@
             font-size: 12.5px;
         }
 
-        @media (max-width: 1080px) {
+        button:focus-visible,
+        [role="switch"]:focus-visible,
+        tr[tabindex]:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 2px solid var(--accent-blue);
+            outline-offset: 2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        @media (max-width: 1240px) {
             .ledger-split.has-inspector {
                 grid-template-columns: 1fr;
             }
+        }
 
+        @media (max-width: 1080px) {
             .telemetry-strip {
                 display: none;
             }
@@ -1209,7 +1278,7 @@
         </button>
     </div>
 
-    <div class="workbench">
+    <main class="workbench">
         <!-- Command & Filter Bar -->
         <div class="cmd-panel">
             <div class="search-rail">
@@ -1220,6 +1289,7 @@
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
                     <input type="text" id="filterInput" class="search-field"
+                        aria-label="Search processes or PID"
                         placeholder="Search processes or PID..." oninput="handleFilterChange()">
                     <span class="kbd-hint">/</span>
                 </div>
@@ -1246,7 +1316,7 @@
             <div class="toolbar-right">
                 <div class="sort-control">
                     <span>Sort:</span>
-                    <select id="sortSelect" onchange="handleSortChange()">
+                    <select id="sortSelect" aria-label="Sort processes" onchange="handleSortChange()">
                         <option value="ram_desc">Memory (High → Low)</option>
                         <option value="ram_asc">Memory (Low → High)</option>
                         <option value="cpu_pct_desc">CPU % (High → Low)</option>
@@ -1270,11 +1340,17 @@
         <!-- Custom Policy Enforcer Dock -->
         <div class="policy-dock">
             <span style="color: var(--text-secondary); font-size: 11px; font-weight: 600; letter-spacing: 0.02em;">Register Policy</span>
-            <input type="text" id="newRuleTarget" class="dock-input"
-                placeholder="Process executable (e.g. spotify, notion, omen, steam)...">
+            <input type="text" id="newRuleTarget" class="dock-input" list="appGroupSuggestions"
+                aria-label="App group or executable for policy"
+                placeholder="App group or executable (e.g. chrome, spotify, code)...">
+            <datalist id="appGroupSuggestions"></datalist>
             <button class="btn-policy btn-policy-eff" onclick="registerPolicy('efficiency')">+ EcoQoS</button>
             <button class="btn-policy btn-policy-kill" onclick="registerPolicy('auto_kill_on_close')">+ Auto-Kill</button>
             <button class="btn-policy btn-policy-ban" onclick="registerPolicy('ban_from_background')">+ Quarantine</button>
+            <input type="number" id="newRuleRamLimit" class="dock-input" min="1" step="64" style="max-width: 120px;"
+                aria-label="Group maximum RAM limit in MB"
+                placeholder="Group Max MB" onkeydown="if (event.key === 'Enter') { event.preventDefault(); registerRamLimit(); }">
+            <button class="btn-policy btn-policy-eff" onclick="registerRamLimit()">+ RAM Limit</button>
         </div>
 
         <!-- Main Ledger & Inspector Split View -->
@@ -1306,7 +1382,7 @@
             <div class="inspector-pane" id="inspectorPane">
                 <div class="inspector-header">
                     <div class="inspector-title" id="inspName">Process Inspector</div>
-                    <button class="btn-close-inspector" onclick="closeInspector()" title="Close Inspector">
+                    <button class="btn-close-inspector" onclick="closeInspector()" title="Close Inspector" aria-label="Close Process Inspector">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -1339,28 +1415,50 @@
                     </div>
 
                     <div class="inspector-policy-toggle-group">
-                        <div class="toggle-switch-card" onclick="toggleInspectorPolicy('efficiency')">
+                        <div class="toggle-switch-card" role="switch" tabindex="0" aria-checked="false"
+                            onclick="toggleInspectorPolicy('efficiency')"
+                            onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleInspectorPolicy('efficiency'); }">
                             <div class="toggle-info">
                                 <h4>Efficiency Mode (EcoQoS)</h4>
                                 <p>Clamp CPU frequency &amp; Idle priority</p>
                             </div>
-                            <div class="switch-control" id="swEff"></div>
+                            <div class="switch-control" id="swEff" aria-hidden="true"></div>
                         </div>
 
-                        <div class="toggle-switch-card" onclick="toggleInspectorPolicy('auto_kill_on_close')">
+                        <div class="toggle-switch-card" role="switch" tabindex="0" aria-checked="false"
+                            onclick="toggleInspectorPolicy('auto_kill_on_close')"
+                            onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleInspectorPolicy('auto_kill_on_close'); }">
                             <div class="toggle-info">
                                 <h4>Auto-Kill on Close</h4>
                                 <p>Terminate tray workers when window closes</p>
                             </div>
-                            <div class="switch-control switch-amber" id="swAutoKill"></div>
+                            <div class="switch-control switch-amber" id="swAutoKill" aria-hidden="true"></div>
                         </div>
 
-                        <div class="toggle-switch-card" onclick="toggleInspectorPolicy('ban_from_background')">
+                        <div class="toggle-switch-card" role="switch" tabindex="0" aria-checked="false"
+                            onclick="toggleInspectorPolicy('ban_from_background')"
+                            onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleInspectorPolicy('ban_from_background'); }">
                             <div class="toggle-info">
                                 <h4>Quarantine Background</h4>
                                 <p>Kill immediately if spawned without window</p>
                             </div>
-                            <div class="switch-control switch-rose" id="swBanned"></div>
+                            <div class="switch-control switch-rose" id="swBanned" aria-hidden="true"></div>
+                        </div>
+
+                        <div class="toggle-switch-card" style="cursor: default; flex-wrap: wrap;">
+                            <div class="toggle-info">
+                                <h4>Group Max RAM Limit (MB)</h4>
+                                <p id="inspRamLimitHint">Trim excess working set above app-group cap</p>
+                            </div>
+                            <div style="display: flex; gap: 6px; align-items: center;">
+                                <input type="number" id="inspRamLimit" class="dock-input" min="1" step="64"
+                                    aria-label="Group Max RAM Limit in MB"
+                                    style="width: 86px; padding: 4px 6px;" placeholder="e.g. 2048"
+                                    oninput="this.dataset.dirty = '1'"
+                                    onkeydown="if (event.key === 'Enter') { event.preventDefault(); setInspectorRamLimit(); }">
+                                <button class="btn-act" onclick="setInspectorRamLimit()">Set</button>
+                                <button class="btn-act" onclick="setInspectorRamLimit(0)">Clear</button>
+                            </div>
                         </div>
                     </div>
 
@@ -1372,17 +1470,33 @@
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
-    <div id="toastAlert" class="toast-strip"></div>
+    <div id="toastAlert" class="toast-strip" role="status" aria-live="polite"></div>
 
     <script>
         const API_BASE = (window.location.protocol === 'file:') ? 'http://127.0.0.1:5252' : '';
+        const EH_TOKEN = (function () {
+            const meta = typeof document.querySelector === 'function' ? document.querySelector('meta[name="eh-token"]') : null;
+            const val = meta && meta.content ? meta.content : '';
+            return val === '__EH_TOKEN__' ? '' : val;
+        })();
+
+        function apiFetch(pathOrUrl, options = {}) {
+            const opts = { ...options };
+            const headers = Object.assign({}, opts.headers || {});
+            if ((opts.method || 'GET').toUpperCase() === 'POST' && EH_TOKEN) {
+                headers['X-EH-Token'] = EH_TOKEN;
+            }
+            opts.headers = headers;
+            const target = /^https?:\/\//i.test(pathOrUrl) ? pathOrUrl : (API_BASE + pathOrUrl);
+            return fetch(target, opts);
+        }
 
         async function checkGatewayConnection() {
             if (window.location.protocol === 'file:') {
                 try {
-                    const res = await fetch('http://127.0.0.1:5252/api/status');
+                    const res = await apiFetch('http://127.0.0.1:5252/api/status');
                     if (res.ok) {
                         window.location.replace('http://127.0.0.1:5252');
                         return;
@@ -1445,7 +1559,7 @@
 
         async function fetchSystemMemory() {
             try {
-                const res = await fetch(API_BASE + '/api/system');
+                const res = await apiFetch('/api/system');
                 if (res.ok) {
                     const data = await res.json();
                     document.getElementById('memBar').style.width = `${data.percentUsed}%`;
@@ -1458,11 +1572,100 @@
             } catch (e) { }
         }
 
+        function normalizeRuleTarget(name) {
+            return (name || '').toLowerCase().replace(/\.exe$/i, '').trim();
+        }
+
+        function getGroupKeyForProcess(p) {
+            if (!p) return '';
+            const rawKey = normalizeRuleTarget(p.baseName || p.rawName || p.name || String(p.pid));
+            return rawKey === 'svchost' ? `svchost_${p.pid}` : rawKey;
+        }
+
+        function getConfiguredRamLimit(targetKey, fallbackLimit = 0) {
+            const norm = normalizeRuleTarget(targetKey);
+            const limits = (systemRules && systemRules.ram_limits) || {};
+            if (norm && typeof limits[norm] === 'number' && limits[norm] > 0) {
+                return limits[norm];
+            }
+            return fallbackLimit > 0 ? fallbackLimit : 0;
+        }
+
+        function getGroupStats(targetKey) {
+            const norm = normalizeRuleTarget(targetKey);
+            if (!norm) return { count: 0, totalRamMb: 0, limitMb: 0 };
+            const matches = (liveProcesses || []).filter(p => p && getGroupKeyForProcess(p) === norm);
+            const totalRamMb = matches.reduce((s, c) => s + (c.ramMb || 0), 0);
+            const procLimit = matches.reduce((m, c) => Math.max(m, c.ramLimitMb || 0), 0);
+            const limitMb = getConfiguredRamLimit(norm, procLimit);
+            return { count: matches.length, totalRamMb, limitMb };
+        }
+
+        function buildGroupSummary(key, children) {
+            const totalRam = children.reduce((s, c) => s + (c.ramMb || 0), 0);
+            const totalCpuSec = children.reduce((s, c) => s + (c.cpuSec || 0), 0);
+            const totalCpuPct = Math.min(100, children.reduce((s, c) => s + (c.cpuPercent || 0), 0));
+            const anyEff = children.some(c => c.isEfficiency);
+            const anyAutoKill = children.some(c => c.isAutoKillOnClose);
+            const anyBanned = children.some(c => c.isBannedFromBackground);
+            const anySvc = children.some(c => c.isService);
+            const lead = children[0];
+            const titledChild = children.find(c => c.windowTitle);
+            const groupLabel = key === 'svchost' ? 'Service Host (svchost.exe)' : (lead.rawName || lead.name);
+            const ruleTarget = lead.ruleTarget !== undefined ? lead.ruleTarget : lead.baseName;
+            const childLimit = children.reduce((m, c) => Math.max(m, c.ramLimitMb || 0), 0);
+            const ramLimitMb = getConfiguredRamLimit(ruleTarget || key, childLimit);
+
+            return {
+                pid: lead.pid,
+                name: groupLabel,
+                rawName: lead.rawName,
+                baseName: lead.baseName,
+                ruleTarget,
+                isGroup: true,
+                groupKey: key,
+                groupCount: children.length,
+                serviceDescription: anySvc ? `${children.length} background services` : '',
+                windowTitle: titledChild ? titledChild.windowTitle : '',
+                isService: anySvc,
+                ramMb: totalRam,
+                ramLimitMb,
+                cpuSec: totalCpuSec,
+                cpuPercent: totalCpuPct,
+                priority: lead.priority,
+                isEfficiency: anyEff,
+                permanentMode: lead.permanentMode,
+                isAutoKillOnClose: anyAutoKill,
+                isBannedFromBackground: anyBanned,
+                isRunning: true
+            };
+        }
+
+        let lastSuggestedGroupsKey = '';
+        function updateAppGroupSuggestions() {
+            const dl = document.getElementById('appGroupSuggestions');
+            if (!dl) return;
+            const groupRam = new Map();
+            for (const p of (liveProcesses || [])) {
+                if (!p) continue;
+                const key = normalizeRuleTarget(p.ruleTarget !== undefined ? p.ruleTarget : p.baseName);
+                if (!key || key === 'svchost') continue;
+                groupRam.set(key, (groupRam.get(key) || 0) + (p.ramMb || 0));
+            }
+            const sorted = Array.from(groupRam.entries())
+                .sort((a, b) => b[1] - a[1])
+                .map(([name]) => name);
+            const nextKey = sorted.join('|');
+            if (nextKey === lastSuggestedGroupsKey) return;
+            lastSuggestedGroupsKey = nextKey;
+            dl.innerHTML = sorted.map(name => `<option value="${escapeHtml(name)}"></option>`).join('');
+        }
+
         async function refreshCoreData() {
             try {
                 const [pRes, rRes] = await Promise.all([
-                    fetch(API_BASE + '/api/processes'),
-                    fetch(API_BASE + '/api/rules')
+                    apiFetch('/api/processes'),
+                    apiFetch('/api/rules')
                 ]);
 
                 liveProcesses = await pRes.json();
@@ -1472,11 +1675,21 @@
                 const cpuEl = document.getElementById('sysCpuText');
                 if (cpuEl) cpuEl.innerText = `${totalCpu.toFixed(1)}%`;
 
+                updateAppGroupSuggestions();
                 updateKPIs();
                 renderLedger();
                 if (inspectedProc) {
-                    const refreshed = liveProcesses.find(p => p.pid === inspectedProc.pid);
-                    if (refreshed) inspectProcess(refreshed);
+                    if (inspectedProc.isGroup && inspectedProc.groupKey) {
+                        const groupChildren = (liveProcesses || []).filter(p => p && getGroupKeyForProcess(p) === inspectedProc.groupKey);
+                        if (groupChildren.length > 1) {
+                            inspectProcess(buildGroupSummary(inspectedProc.groupKey, groupChildren), { fromRefresh: true });
+                        } else if (groupChildren.length === 1) {
+                            inspectProcess(groupChildren[0], { fromRefresh: true });
+                        }
+                    } else {
+                        const refreshed = liveProcesses.find(p => p.pid === inspectedProc.pid);
+                        if (refreshed) inspectProcess(refreshed, { fromRefresh: true });
+                    }
                 }
             } catch (err) {
                 console.error('Core sync error:', err);
@@ -1574,6 +1787,10 @@
             else if (p.permanentMode === 'normal') caps.push(`<span class="tag-capsule tag-norm">FULL-CLOCK</span>`);
             if (p.isAutoKillOnClose) caps.push(`<span class="tag-capsule tag-autokill">AUTO-KILL</span>`);
             if (p.isBannedFromBackground) caps.push(`<span class="tag-capsule tag-banned">QUARANTINE</span>`);
+            if (p.ramLimitMb > 0) {
+                const isOver = isRunning && (p.ramMb || 0) > p.ramLimitMb;
+                caps.push(`<span class="tag-capsule ${isOver ? 'tag-banned' : 'tag-ram'}" title="App-group RAM limit">${isOver ? 'OVER ' : ''}RAM ≤${p.ramLimitMb} MB</span>`);
+            }
             if (caps.length === 0 && isRunning) {
                 caps.push(`<span class="tag-capsule tag-running">RUNNING</span>`);
             }
@@ -1597,7 +1814,7 @@
             const safeGroup = (groupKey || '').replace(/'/g, "\\'");
 
             const chevronHtml = (!isChild && groupCount > 1 && groupKey)
-                ? `<button class="btn-chevron ${isExpanded ? 'is-expanded' : ''}" onclick="toggleGroupExpand('${safeGroup}', event)" title="${isExpanded ? 'Collapse' : 'Expand'} ${groupCount} instances">${CHEVRON_SVG}</button>`
+                ? `<button class="btn-chevron ${isExpanded ? 'is-expanded' : ''}" onclick="toggleGroupExpand('${safeGroup}', event)" aria-expanded="${isExpanded}" aria-label="${isExpanded ? 'Collapse' : 'Expand'} ${escapeHtml(p.name)} (${groupCount} instances)" title="${isExpanded ? 'Collapse' : 'Expand'} ${groupCount} instances">${CHEVRON_SVG}</button>`
                 : `<span class="chevron-spacer"></span>`;
 
             const countPill = (!isChild && groupCount > 1)
@@ -1617,14 +1834,17 @@
             const ramCellClass = isRunning ? getRamHeatClass(ramMb) : 'heat-low';
 
             const cpuPctDisplay = isRunning ? `${cpuPct.toFixed(1)}%` : '-';
-            const ramDisplay = isRunning ? `${ramMb.toFixed(1)} MB` : '-';
+            const isOverRamLimit = isRunning && p.ramLimitMb > 0 && ramMb > p.ramLimitMb;
+            const ramDisplay = isRunning
+                ? `${ramMb.toFixed(1)} MB${p.ramLimitMb > 0 ? ` / ≤${p.ramLimitMb} MB${isOverRamLimit ? ' <span style="color: var(--accent-rose); font-size: 10px; font-weight: 600;">(OVER)</span>' : ''}` : ''}`
+                : (p.ramLimitMb > 0 ? `≤${p.ramLimitMb} MB` : '-');
             const cpuSecDisplay = isRunning ? `${(p.cpuSec || 0).toFixed(1)}s` : '-';
             const statusDisplay = isRunning ? (p.priority || 'Normal') : 'Stopped';
 
             let actionControls = '';
             if (isSharedSvchost) {
                 actionControls += `
-                    <button class="btn-act" disabled title="Shared svchost.exe hosts multiple services; individual EcoQoS is unavailable" style="opacity: 0.4; cursor: not-allowed;">
+                    <button class="btn-act" disabled title="Shared svchost.exe hosts multiple services; individual EcoQoS is unavailable" style="grid-column: 1 / -1; width: auto; justify-self: end; padding: 3px 10px; opacity: 0.4; cursor: not-allowed;">
                         Shared Host
                     </button>
                 `;
@@ -1649,16 +1869,25 @@
                         Auto-Kill
                     </button>
                 `;
+            } else {
+                actionControls += `<span aria-hidden="true"></span>`;
             }
 
             if (isRunning && !isSharedSvchost) {
                 actionControls += `
+                    <button class="btn-act ${p.ramLimitMb > 0 ? 'is-active-ram' : ''}"
+                            onclick="openRamLimitForTarget('${safeGroup}', ${p.pid}, ${!isChild && groupCount > 1})"
+                            title="Set overall app-group RAM limit">
+                        ${p.ramLimitMb > 0 ? `≤${p.ramLimitMb}MB` : 'RAM Cap'}
+                    </button>
                     <button class="btn-act ${p.permanentMode === 'efficiency' ? 'is-active-eff' : ''}"
                             onclick="executePolicyToggle('${safeBase}', 'efficiency', ${p.permanentMode !== 'efficiency'})"
                             title="${p.permanentMode === 'efficiency' && !p.isEfficiency ? 'Rule saved, but OS EcoQoS is not active (daemon offline or access denied)' : 'Toggle EcoQoS Efficiency Lock'}">
                         ${p.permanentMode === 'efficiency' ? (p.isEfficiency ? 'Eco-Locked' : 'Eco-Pending') : 'EcoQoS'}
                     </button>
                 `;
+            } else if (!isSharedSvchost) {
+                actionControls += `<span aria-hidden="true"></span>${activeScope === 'banned' ? '' : '<span aria-hidden="true"></span>'}`;
             }
 
             if (isRunning) {
@@ -1685,8 +1914,8 @@
 
             const rowClickAttr = isRunning
                 ? ((!isChild && groupCount > 1 && groupKey)
-                    ? `onclick="toggleGroupExpand('${safeGroup}', event)"`
-                    : `onclick="inspectProcessByPid(${p.pid})"`)
+                    ? `tabindex="0" onclick="toggleGroupExpand('${safeGroup}', event)" onkeydown="if ((event.key === 'Enter' || event.key === ' ') && event.target === this) { event.preventDefault(); toggleGroupExpand('${safeGroup}', event); }"`
+                    : `tabindex="0" onclick="inspectProcessByPid(${p.pid})" onkeydown="if ((event.key === 'Enter' || event.key === ' ') && event.target === this) { event.preventDefault(); inspectProcessByPid(${p.pid}); }"`)
                 : `style="cursor: default;"`;
 
             return `
@@ -1707,7 +1936,7 @@
                         </div>
                     </td>
                     <td class="metric-cell ${cpuCellClass}">${cpuPctDisplay}</td>
-                    <td class="metric-cell ${ramCellClass}">${ramDisplay}</td>
+                    <td class="metric-cell ${ramCellClass}" title="${escapeHtml(isRunning ? `${ramMb.toFixed(1)} MB${p.ramLimitMb > 0 ? ` / ≤${p.ramLimitMb} MB${isOverRamLimit ? ' (OVER)' : ''}` : ''}` : (p.ramLimitMb > 0 ? `≤${p.ramLimitMb} MB` : ''))}">${ramDisplay}</td>
                     <td class="metric-cell heat-low">${cpuSecDisplay}</td>
                     <td style="color: var(--text-secondary); font-size: 11.5px;">${escapeHtml(statusDisplay)}</td>
                     <td>${buildPolicyCapsules(p, isRunning)}</td>
@@ -1825,45 +2054,17 @@
                         pid: children[0].pid
                     });
                 } else {
-                    const totalRam = children.reduce((s, c) => s + (c.ramMb || 0), 0);
-                    const totalCpuSec = children.reduce((s, c) => s + (c.cpuSec || 0), 0);
-                    const totalCpuPct = Math.min(100, children.reduce((s, c) => s + (c.cpuPercent || 0), 0));
-                    const anyEff = children.some(c => c.isEfficiency);
-                    const anyAutoKill = children.some(c => c.isAutoKillOnClose);
-                    const anyBanned = children.some(c => c.isBannedFromBackground);
-                    const anySvc = children.some(c => c.isService);
-                    const lead = children[0];
-                    const titledChild = children.find(c => c.windowTitle);
-                    const groupLabel = key === 'svchost' ? 'Service Host (svchost.exe)' : (lead.rawName || lead.name);
-
-                    const summary = {
-                        pid: lead.pid,
-                        name: groupLabel,
-                        rawName: lead.rawName,
-                        baseName: lead.baseName,
-                        serviceDescription: anySvc ? `${children.length} background services` : '',
-                        windowTitle: titledChild ? titledChild.windowTitle : '',
-                        isService: anySvc,
-                        ramMb: totalRam,
-                        cpuSec: totalCpuSec,
-                        cpuPercent: totalCpuPct,
-                        priority: lead.priority,
-                        isEfficiency: anyEff,
-                        permanentMode: lead.permanentMode,
-                        isAutoKillOnClose: anyAutoKill,
-                        isBannedFromBackground: anyBanned,
-                        isRunning: true
-                    };
+                    const summary = buildGroupSummary(key, children);
                     entries.push({
                         isGroup: true,
                         groupKey: key,
                         summary,
                         children,
-                        ramMb: totalRam,
-                        cpuSec: totalCpuSec,
-                        cpuPercent: totalCpuPct,
-                        name: groupLabel,
-                        pid: lead.pid
+                        ramMb: summary.ramMb,
+                        cpuSec: summary.cpuSec,
+                        cpuPercent: summary.cpuPercent,
+                        name: summary.name,
+                        pid: summary.pid
                     });
                 }
             }
@@ -1912,7 +2113,7 @@
             if (proc) inspectProcess(proc);
         }
 
-        const PROTECTED_CORE = ['chrome', 'brave', 'msedge', 'antigravity', 'agy', 'code', 'explorer', 'taskmgr', 'hp.omen.omencommandcenter'];
+        const PROTECTED_CORE = ['brave', 'agy', 'code', 'explorer', 'taskmgr'];
 
         function isProtectedApp(name) {
             if (!name) return false;
@@ -1920,17 +2121,57 @@
             return PROTECTED_CORE.some(p => lower === p || lower.includes(p) || p.includes(lower));
         }
 
-        function inspectProcess(p) {
+        function openRamLimitForTarget(groupKey, pid, isGroup) {
+            if (isGroup && groupKey) {
+                const groupChildren = (liveProcesses || []).filter(p => p && getGroupKeyForProcess(p) === groupKey);
+                if (groupChildren.length > 0) {
+                    const targetProc = groupChildren.length > 1 ? buildGroupSummary(groupKey, groupChildren) : groupChildren[0];
+                    inspectProcess(targetProc);
+                }
+            } else {
+                inspectProcessByPid(pid);
+            }
+            const ramLimitEl = document.getElementById('inspRamLimit');
+            if (ramLimitEl) {
+                ramLimitEl.focus();
+                ramLimitEl.select();
+            }
+        }
+
+        let inspectedTargetKey = null;
+
+        function inspectProcess(p, options = {}) {
+            const { fromRefresh = false } = options;
+            const nextKey = p.isGroup ? `group:${p.groupKey}` : `pid:${p.pid}`;
+            const isSameTarget = fromRefresh && inspectedTargetKey === nextKey;
+            inspectedTargetKey = nextKey;
             inspectedProc = p;
             document.getElementById('ledgerSplit').classList.add('has-inspector');
             const pane = document.getElementById('inspectorPane');
             pane.style.display = 'flex';
 
             const isProtected = isProtectedApp(p.baseName);
+            const targetName = normalizeRuleTarget(p.ruleTarget !== undefined ? p.ruleTarget : p.baseName);
+            const groupStats = getGroupStats(p.groupKey || targetName);
+            const effectiveLimit = getConfiguredRamLimit(targetName, p.ramLimitMb || groupStats.limitMb);
 
-            document.getElementById('inspName').innerHTML = `${escapeHtml(p.name)} ${isProtected ? '<span class="tag-capsule tag-norm">PROTECTED</span>' : ''}`;
-            document.getElementById('inspPid').innerText = p.pid;
-            document.getElementById('inspRam').innerText = `${((p.ramMb || 0)).toFixed(1)} MB (${(((p.ramMb || 0)) / 1024).toFixed(2)} GB)`;
+            document.getElementById('inspName').innerHTML = `${escapeHtml(p.name)} ${p.isGroup && p.groupCount > 1 ? `<span class="group-count-pill">${p.groupCount} procs</span>` : ''} ${isProtected ? '<span class="tag-capsule tag-norm">PROTECTED</span>' : ''}`;
+            document.getElementById('inspPid').innerText = (p.isGroup && p.groupCount > 1) ? `${p.pid} (+${p.groupCount - 1})` : p.pid;
+
+            const ramMb = p.ramMb || 0;
+            if (p.isGroup && groupStats.count > 1) {
+                const limitPart = effectiveLimit > 0
+                    ? ` / ≤${effectiveLimit} MB${groupStats.totalRamMb > effectiveLimit ? ' (OVER)' : ''}`
+                    : '';
+                document.getElementById('inspRam').innerText = `Group Total: ${groupStats.totalRamMb.toFixed(1)} MB (${groupStats.count} procs)${limitPart}`;
+            } else if (groupStats.count > 1) {
+                const limitPart = effectiveLimit > 0 ? ` / ≤${effectiveLimit} MB` : '';
+                document.getElementById('inspRam').innerText = `${ramMb.toFixed(1)} MB (PID) · Group: ${groupStats.totalRamMb.toFixed(1)} MB${limitPart} (${groupStats.count} procs)`;
+            } else {
+                const limitPart = effectiveLimit > 0 ? ` / ≤${effectiveLimit} MB` : '';
+                document.getElementById('inspRam').innerText = `${ramMb.toFixed(1)} MB (${(ramMb / 1024).toFixed(2)} GB)${limitPart}`;
+            }
+
             document.getElementById('inspCpu').innerText = `${(p.cpuPercent || 0).toFixed(1)}% (${(p.cpuSec || 0).toFixed(2)}s total)`;
             document.getElementById('inspPrio').innerText = `${p.priority}${p.permanentMode === 'normal' && p.priority === 'Idle' ? ' (Self-Throttled)' : ''}`;
 
@@ -1942,9 +2183,30 @@
                 svcRow.style.display = 'none';
             }
 
-            document.getElementById('swEff').classList.toggle('is-on', p.permanentMode === 'efficiency');
-            document.getElementById('swAutoKill').classList.toggle('is-on', p.isAutoKillOnClose);
-            document.getElementById('swBanned').classList.toggle('is-on', p.isBannedFromBackground);
+            syncSwitchState('swEff', p.permanentMode === 'efficiency');
+            syncSwitchState('swAutoKill', p.isAutoKillOnClose);
+            syncSwitchState('swBanned', p.isBannedFromBackground);
+
+            const ramLimitEl = document.getElementById('inspRamLimit');
+            const isInputFocused = document.activeElement === ramLimitEl;
+            const isInputDirty = ramLimitEl.dataset.dirty === '1';
+            if (!isSameTarget) {
+                ramLimitEl.dataset.dirty = '0';
+                ramLimitEl.value = effectiveLimit > 0 ? effectiveLimit : '';
+            } else if (!isInputFocused && !isInputDirty) {
+                ramLimitEl.value = effectiveLimit > 0 ? effectiveLimit : '';
+            }
+
+            const hintEl = document.getElementById('inspRamLimitHint');
+            if (hintEl) {
+                if (targetName) {
+                    const groupCountText = groupStats.count > 1 ? `${groupStats.count} procs · ` : '';
+                    const limitText = effectiveLimit > 0 ? ` / ≤${effectiveLimit} MB` : ' (no limit)';
+                    hintEl.innerHTML = `Applies to <b>${escapeHtml(targetName)}</b> (${groupCountText}${groupStats.totalRamMb.toFixed(1)} MB${limitText})`;
+                } else {
+                    hintEl.innerText = 'Trim excess working set above app-group cap';
+                }
+            }
 
             const autoKillCard = document.getElementById('swAutoKill').closest('.toggle-switch-card');
             const banCard = document.getElementById('swBanned').closest('.toggle-switch-card');
@@ -1956,14 +2218,25 @@
                 banCard.style.opacity = '1';
             }
 
-            renderLedger();
+            if (!fromRefresh) renderLedger();
         }
 
         function closeInspector() {
             inspectedProc = null;
+            inspectedTargetKey = null;
+            const ramLimitEl = document.getElementById('inspRamLimit');
+            if (ramLimitEl) ramLimitEl.dataset.dirty = '0';
             document.getElementById('ledgerSplit').classList.remove('has-inspector');
             document.getElementById('inspectorPane').style.display = 'none';
             renderLedger();
+        }
+
+        function syncSwitchState(switchId, isOn) {
+            const el = document.getElementById(switchId);
+            if (!el) return;
+            el.classList.toggle('is-on', !!isOn);
+            const card = el.closest('[role="switch"]');
+            if (card && typeof card.setAttribute === 'function') card.setAttribute('aria-checked', isOn ? 'true' : 'false');
         }
 
         async function toggleInspectorPolicy(mode) {
@@ -1983,15 +2256,15 @@
             let willEnable = false;
             if (mode === 'efficiency') {
                 willEnable = inspectedProc.permanentMode !== 'efficiency';
-                document.getElementById('swEff').classList.toggle('is-on', willEnable);
+                syncSwitchState('swEff', willEnable);
                 inspectedProc.permanentMode = willEnable ? 'efficiency' : 'normal';
             } else if (mode === 'auto_kill_on_close') {
                 willEnable = !inspectedProc.isAutoKillOnClose;
-                document.getElementById('swAutoKill').classList.toggle('is-on', willEnable);
+                syncSwitchState('swAutoKill', willEnable);
                 inspectedProc.isAutoKillOnClose = willEnable;
             } else if (mode === 'ban_from_background') {
                 willEnable = !inspectedProc.isBannedFromBackground;
-                document.getElementById('swBanned').classList.toggle('is-on', willEnable);
+                syncSwitchState('swBanned', willEnable);
                 inspectedProc.isBannedFromBackground = willEnable;
             }
 
@@ -2027,7 +2300,7 @@
             renderLedger();
 
             try {
-                const res = await fetch(API_BASE + '/api/rules/toggle', {
+                const res = await apiFetch('/api/rules/toggle', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ name: targetName, target: targetName, mode: mode, type: mode, enabled: willEnable })
@@ -2093,7 +2366,7 @@
             renderLedger();
 
             try {
-                const res = await fetch(API_BASE + '/api/rules/toggle', {
+                const res = await apiFetch('/api/rules/toggle', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
@@ -2125,6 +2398,61 @@
             input.value = '';
         }
 
+        async function saveRamLimit(target, limitMb) {
+            const cleanTarget = (target || '').toLowerCase().replace(/\.exe$/i, '').trim();
+            if (!cleanTarget) return;
+            try {
+                const res = await apiFetch('/api/rules/ram-limit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ target: cleanTarget, limitMb })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed to update RAM limit');
+                systemRules = data.rules || systemRules;
+                notify(data.limitMb > 0
+                    ? `RAM limit set: ${cleanTarget} ≤ ${data.limitMb} MB`
+                    : `RAM limit cleared for ${cleanTarget}`);
+                await refreshCoreData();
+            } catch (err) {
+                notify('RAM limit error: ' + err.message);
+            }
+        }
+
+        async function registerRamLimit() {
+            const targetInput = document.getElementById('newRuleTarget');
+            const limitInput = document.getElementById('newRuleRamLimit');
+            const target = (targetInput.value || '').trim();
+            const limitMb = Number(limitInput.value);
+            if (!target || !Number.isFinite(limitMb) || limitMb <= 0) {
+                notify('Enter a process name and a positive RAM limit in MB');
+                return;
+            }
+            await saveRamLimit(target, Math.round(limitMb));
+            targetInput.value = '';
+            limitInput.value = '';
+        }
+
+        async function setInspectorRamLimit(overrideLimit) {
+            if (!inspectedProc) return;
+            const targetName = inspectedProc.ruleTarget !== undefined ? inspectedProc.ruleTarget : inspectedProc.baseName;
+            if (!targetName) {
+                notify('Shared svchost.exe hosts multiple services; individual RAM limits are unavailable.');
+                return;
+            }
+            const limitInput = document.getElementById('inspRamLimit');
+            const limitMb = overrideLimit !== undefined ? overrideLimit : Number(limitInput.value);
+            if (overrideLimit === undefined && (!Number.isFinite(limitMb) || limitMb <= 0)) {
+                notify('Enter a positive RAM limit in MB (or click Clear)');
+                return;
+            }
+            const roundedLimit = Math.round(limitMb);
+            limitInput.dataset.dirty = '0';
+            limitInput.value = roundedLimit > 0 ? roundedLimit : '';
+            inspectedProc.ramLimitMb = roundedLimit > 0 ? roundedLimit : 0;
+            await saveRamLimit(targetName, roundedLimit);
+        }
+
         async function terminateSelected(tree) {
             if (!inspectedProc) return;
             await executeKill(inspectedProc.pid, inspectedProc.name, tree);
@@ -2133,7 +2461,7 @@
         async function executeKill(pid, name, closeAll) {
             const descriptor = closeAll ? `tree [${name}]` : `PID ${pid}`;
             try {
-                const res = await fetch(API_BASE + '/api/process/kill', {
+                const res = await apiFetch('/api/process/kill', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ pid, name, closeAll })
@@ -2174,7 +2502,7 @@
 
         async function checkSystemStatus() {
             try {
-                const res = await fetch(API_BASE + '/api/status');
+                const res = await apiFetch('/api/status');
                 if (!res.ok) return;
                 const data = await res.json();
                 const banner = document.getElementById('elevationPrompt');
@@ -2231,7 +2559,7 @@
                     btn.textContent = 'Launching UAC...';
                 }
                 notify('Requesting Administrator elevation...');
-                const res = await fetch(API_BASE + '/api/elevate', {
+                const res = await apiFetch('/api/elevate', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ dryRun: false })
@@ -2287,7 +2615,7 @@
 
         async function checkForUpdates() {
             try {
-                const res = await fetch(API_BASE + '/api/updates/check');
+                const res = await apiFetch('/api/updates/check');
                 if (!res.ok) return;
                 const data = await res.json();
                 const banner = document.getElementById('updateNotification');
@@ -2302,8 +2630,8 @@
         async function applyUpdate() {
             try {
                 notify('Downloading and staging update...');
-                await fetch(API_BASE + '/api/updates/download', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
-                const res = await fetch(API_BASE + '/api/updates/apply?dryRun=true', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dryRun: true }) });
+                await apiFetch('/api/updates/download', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+                const res = await apiFetch('/api/updates/apply?dryRun=true', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dryRun: true }) });
                 const data = await res.json();
                 notify(data.success ? 'Update staged. Ready to restart.' : data.error);
             } catch (e) {

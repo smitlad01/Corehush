@@ -31,6 +31,20 @@ namespace AutoEfficiency {
         [DllImport("kernel32.dll", SetLastError = true)]
         static extern bool CloseHandle(IntPtr hObject);
 
+        [DllImport("psapi.dll", SetLastError = true)]
+        static extern bool EmptyWorkingSet(IntPtr hProcess);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern bool SetProcessWorkingSetSizeEx(
+            IntPtr hProcess,
+            IntPtr dwMinimumWorkingSetSize,
+            IntPtr dwMaximumWorkingSetSize,
+            uint Flags
+        );
+
+        [DllImport("user32.dll")]
+        static extern IntPtr GetForegroundWindow();
+
         [DllImport("user32.dll")]
         static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
         [DllImport("user32.dll")]
@@ -71,6 +85,7 @@ namespace AutoEfficiency {
         }
 
         const uint PROCESS_SET_INFORMATION = 0x0200;
+        const uint PROCESS_SET_QUOTA = 0x0100;
         const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
         const uint IDLE_PRIORITY_CLASS = 0x00000040;
         const uint NORMAL_PRIORITY_CLASS = 0x00000020;
@@ -78,6 +93,13 @@ namespace AutoEfficiency {
         const uint PROCESS_POWER_THROTTLING_CURRENT_VERSION = 1;
         const uint PROCESS_POWER_THROTTLING_EXECUTION_SPEED = 0x1;
         const uint PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION = 0x4;
+        const uint QUOTA_LIMITS_HARDWS_MIN_DISABLE = 0x00000002;
+        const uint QUOTA_LIMITS_HARDWS_MAX_DISABLE = 0x00000008;
+
+        const double RamGroupCooldownSeconds = 5.0;
+        const double RamPidCooldownSeconds = 15.0;
+        const double RamWindowPidCooldownSeconds = 30.0;
+        const double RamHysteresisRatio = 0.92;
 
         [StructLayout(LayoutKind.Sequential)]
         struct PROCESS_POWER_THROTTLING_STATE {
@@ -205,8 +227,10 @@ namespace AutoEfficiency {
 
         static readonly string[] TerminationExcludes = new string[] {
             "wuauserv", "usosvc", "tiworker", "trustedinstaller", "svchost",
-            "system", "idle", "registry", "explorer", "taskmgr", "csrss",
-            "lsass", "winlogon", "dwm", "smss", "services"
+            "system", "idle", "registry", "chrome", "brave", "msedge", "firefox",
+            "code", "antigravity", "agy", "explorer", "taskmgr",
+            "hp.omen.omencommandcenter", "msmpeng", "securityhealthservice",
+            "csrss", "lsass", "winlogon", "wininit", "smss", "services", "dwm"
         };
 
         // These UI executables must run at full Normal speed so their DirectX / WebView2 GUI renders immediately
@@ -215,8 +239,10 @@ namespace AutoEfficiency {
         };
 
         static readonly string[] ProtectedCoreApps = new string[] {
-            "chrome", "brave", "msedge", "antigravity", "agy", "code", "explorer", "taskmgr",
-            "hp.omen.omencommandcenter"
+            "chrome", "brave", "msedge", "firefox", "code", "antigravity", "agy",
+            "explorer", "taskmgr", "hp.omen.omencommandcenter", "msmpeng",
+            "securityhealthservice", "csrss", "lsass", "winlogon", "wininit",
+            "smss", "services", "svchost", "dwm"
         };
 
         static bool IsProtected(string name) {
@@ -241,6 +267,9 @@ namespace AutoEfficiency {
         static List<string> NormalRules = new List<string>();
         static List<string> AutoKillOnCloseRules = new List<string>();
         static List<string> BanFromBackgroundRules = new List<string>();
+        static Dictionary<string, long> RamLimitRulesBytes = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        static Dictionary<string, DateTime> LastRamTrimTime = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+        static Dictionary<int, DateTime> LastPidRamTrimTime = new Dictionary<int, DateTime>();
         static DateTime LastRulesModTime = DateTime.MinValue;
         static string CurrentRulesPath = "";
         static long LastRulesLength = -1;
@@ -373,6 +402,23 @@ namespace AutoEfficiency {
             return list;
         }
 
+        static Dictionary<string, long> ParseRamLimits(string json) {
+            var dict = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+            var match = Regex.Match(json, "\"ram_limits\"\\s*:\\s*\\{([^}]*)\\}", RegexOptions.IgnoreCase);
+            if (match.Success) {
+                var items = Regex.Matches(match.Groups[1].Value, "\"([^\"]+)\"\\s*:\\s*(\\d+)");
+                foreach (Match m in items) {
+                    string key = m.Groups[1].Value.Trim().ToLowerInvariant();
+                    if (key.EndsWith(".exe")) key = key.Substring(0, key.Length - 4);
+                    long mb;
+                    if (!string.IsNullOrEmpty(key) && long.TryParse(m.Groups[2].Value, out mb) && mb > 0) {
+                        dict[key] = mb * 1024L * 1024L;
+                    }
+                }
+            }
+            return dict;
+        }
+
         static bool LoadRules(string rulesPath) {
             try {
                 if (!File.Exists(rulesPath)) return false;
@@ -398,8 +444,9 @@ namespace AutoEfficiency {
                 NormalRules = ParseJsonArray(json, "normal");
                 AutoKillOnCloseRules = ParseJsonArray(json, "auto_kill_on_close");
                 BanFromBackgroundRules = ParseJsonArray(json, "ban_from_background");
-                Log(string.Format("Rules reloaded from {0}. Efficiency={1}, Normal={2}, AutoKill={3}, Ban={4}",
-                    rulesPath, EfficiencyRules.Count, NormalRules.Count, AutoKillOnCloseRules.Count, BanFromBackgroundRules.Count));
+                RamLimitRulesBytes = ParseRamLimits(json);
+                Log(string.Format("Rules reloaded from {0}. Efficiency={1}, Normal={2}, AutoKill={3}, Ban={4}, RamLimits={5}",
+                    rulesPath, EfficiencyRules.Count, NormalRules.Count, AutoKillOnCloseRules.Count, BanFromBackgroundRules.Count, RamLimitRulesBytes.Count));
                 return true;
             } catch (Exception ex) {
                 Log("LoadRules error: " + ex.Message);
@@ -470,6 +517,25 @@ namespace AutoEfficiency {
                 ServicesByPid = map;
                 LastServicesRefresh = DateTime.UtcNow;
             } catch {}
+        }
+
+        static HashSet<int> GetForegroundPids() {
+            var fgPids = new HashSet<int>();
+            try {
+                IntPtr fgHwnd = GetForegroundWindow();
+                if (fgHwnd != IntPtr.Zero) {
+                    uint pid;
+                    GetWindowThreadProcessId(fgHwnd, out pid);
+                    if (pid > 0) fgPids.Add((int)pid);
+                    EnumChildWindows(fgHwnd, delegate(IntPtr childHwnd, IntPtr lParam) {
+                        uint childPid;
+                        GetWindowThreadProcessId(childHwnd, out childPid);
+                        if (childPid > 0) fgPids.Add((int)childPid);
+                        return true;
+                    }, IntPtr.Zero);
+                }
+            } catch {}
+            return fgPids;
         }
 
         static HashSet<int> GetPidsWithVisibleWindows() {
@@ -562,6 +628,8 @@ namespace AutoEfficiency {
                         WindowWasActive.Clear();
                         WindowClosedTime.Clear();
                         AppFirstSeen.Clear();
+                        LastRamTrimTime.Clear();
+                        LastPidRamTrimTime.Clear();
                     }
 
                     DateTime now = DateTime.UtcNow;
@@ -578,6 +646,7 @@ namespace AutoEfficiency {
                     procs = Process.GetProcesses();
                     var livePids = new HashSet<int>();
                     var pidsWithWindows = GetPidsWithVisibleWindows();
+                    var fgPids = GetForegroundPids();
 
                     var procsByName = new Dictionary<string, List<Process>>(StringComparer.OrdinalIgnoreCase);
 
@@ -765,6 +834,131 @@ namespace AutoEfficiency {
                         }
                     }
 
+                    // 3. RAM LIMIT ENFORCEMENT (Smooth, Foreground-Protected Working Set Governance)
+                    foreach (var limitRule in RamLimitRulesBytes) {
+                        string targetKey = limitRule.Key;
+                        long limitBytes = limitRule.Value;
+                        if (limitBytes <= 0 || IsTerminationExcluded(targetKey)) continue;
+
+                        DateTime lastTrim;
+                        if (LastRamTrimTime.TryGetValue(targetKey, out lastTrim) && (now - lastTrim).TotalSeconds < RamGroupCooldownSeconds) {
+                            continue;
+                        }
+
+                        var matchingProcs = new List<Process>();
+                        long totalBytes = 0;
+                        foreach (var kvp in procsByName) {
+                            if (!IsTerminationExcluded(kvp.Key) && MatchesRule(kvp.Key, targetKey)) {
+                                foreach (var mp in kvp.Value) {
+                                    try {
+                                        totalBytes += mp.WorkingSet64;
+                                        matchingProcs.Add(mp);
+                                    } catch {}
+                                }
+                            }
+                        }
+
+                        if (matchingProcs.Count == 0 || totalBytes <= limitBytes) {
+                            continue;
+                        }
+
+                        LastRamTrimTime[targetKey] = now;
+                        long targetBytes = (long)(limitBytes * RamHysteresisRatio);
+                        long bytesToReclaim = Math.Max(0, totalBytes - targetBytes);
+                        long reclaimedBytes = 0;
+
+                        // Protect active foreground PIDs so UI threads never hang or lag
+                        var candidates = new List<Process>();
+                        int protectedFgCount = 0;
+                        foreach (var mp in matchingProcs) {
+                            if (fgPids.Contains(mp.Id)) {
+                                protectedFgCount++;
+                                continue;
+                            }
+                            candidates.Add(mp);
+                        }
+
+                        // Trim windowless background sub-processes first, lowest priority first, largest working set first
+                        candidates.Sort(delegate(Process a, Process b) {
+                            bool aWin = pidsWithWindows.Contains(a.Id);
+                            bool bWin = pidsWithWindows.Contains(b.Id);
+                            if (aWin != bWin) return aWin ? 1 : -1;
+
+                            int aPrio = 2, bPrio = 2;
+                            try {
+                                var pc = a.PriorityClass;
+                                aPrio = (pc == ProcessPriorityClass.Idle) ? 0 : (pc == ProcessPriorityClass.BelowNormal ? 1 : 2);
+                            } catch {}
+                            try {
+                                var pc = b.PriorityClass;
+                                bPrio = (pc == ProcessPriorityClass.Idle) ? 0 : (pc == ProcessPriorityClass.BelowNormal ? 1 : 2);
+                            } catch {}
+                            if (aPrio != bPrio) return aPrio.CompareTo(bPrio);
+
+                            long aWs = 0, bWs = 0;
+                            try { aWs = a.WorkingSet64; } catch {}
+                            try { bWs = b.WorkingSet64; } catch {}
+                            return bWs.CompareTo(aWs);
+                        });
+
+                        int trimmedCount = 0;
+                        foreach (var mp in candidates) {
+                            if (reclaimedBytes >= bytesToReclaim) break;
+
+                            bool hasVisibleWin = pidsWithWindows.Contains(mp.Id);
+                            double pidCooldown = hasVisibleWin ? RamWindowPidCooldownSeconds : RamPidCooldownSeconds;
+                            DateTime lastPidTrim;
+                            if (LastPidRamTrimTime.TryGetValue(mp.Id, out lastPidTrim) && (now - lastPidTrim).TotalSeconds < pidCooldown) {
+                                continue;
+                            }
+
+                            long beforeWs = 0;
+                            try { beforeWs = mp.WorkingSet64; } catch { continue; }
+                            if (beforeWs <= 4 * 1024 * 1024) continue;
+
+                            IntPtr hProc = OpenProcess(PROCESS_SET_QUOTA | PROCESS_QUERY_LIMITED_INFORMATION, false, mp.Id);
+                            if (hProc != IntPtr.Zero) {
+                                bool didTrim = false;
+                                try {
+                                    if (!hasVisibleWin) {
+                                        // Windowless background sub-process: trim working set directly
+                                        didTrim = EmptyWorkingSet(hProc);
+                                    } else {
+                                        // Inactive background window: soft working-set cap so UI stays smooth on switch-back
+                                        long softMax = Math.Max(32L * 1024L * 1024L, Math.Min(beforeWs - (bytesToReclaim - reclaimedBytes), (long)(beforeWs * 0.75)));
+                                        long softMin = Math.Min(16L * 1024L * 1024L, softMax / 2);
+                                        didTrim = SetProcessWorkingSetSizeEx(
+                                            hProc,
+                                            new IntPtr(softMin),
+                                            new IntPtr(softMax),
+                                            QUOTA_LIMITS_HARDWS_MIN_DISABLE | QUOTA_LIMITS_HARDWS_MAX_DISABLE
+                                        );
+                                    }
+                                } finally {
+                                    CloseHandle(hProc);
+                                }
+
+                                if (didTrim) {
+                                    trimmedCount++;
+                                    LastPidRamTrimTime[mp.Id] = now;
+                                    try {
+                                        mp.Refresh();
+                                        long afterWs = mp.WorkingSet64;
+                                        if (beforeWs > afterWs) {
+                                            reclaimedBytes += (beforeWs - afterWs);
+                                        }
+                                    } catch {}
+                                }
+                            }
+                        }
+
+                        if (trimmedCount > 0 || protectedFgCount > 0) {
+                            Log(string.Format("RAM governance for {0}: {1:F0} MB > {2:F0} MB limit (reclaimed ~{3:F0} MB across {4} bg procs, {5} fg protected)",
+                                targetKey, totalBytes / (1024.0 * 1024.0), limitBytes / (1024.0 * 1024.0),
+                                reclaimedBytes / (1024.0 * 1024.0), trimmedCount, protectedFgCount));
+                        }
+                    }
+
                     // Clean up dead PIDs
                     processedEffPids.RemoveWhere(delegate(int pid) { return !livePids.Contains(pid); });
                     processedNormPids.RemoveWhere(delegate(int pid) { return !livePids.Contains(pid); });
@@ -774,6 +968,9 @@ namespace AutoEfficiency {
                     var deadKillPids = new List<int>();
                     foreach (var pid in failedKillPids.Keys) if (!livePids.Contains(pid)) deadKillPids.Add(pid);
                     foreach (var pid in deadKillPids) failedKillPids.Remove(pid);
+                    var deadRamPids = new List<int>();
+                    foreach (var pid in LastPidRamTrimTime.Keys) if (!livePids.Contains(pid)) deadRamPids.Add(pid);
+                    foreach (var pid in deadRamPids) LastPidRamTrimTime.Remove(pid);
                 } catch (Exception ex) {
                     Log("Loop error: " + ex.Message);
                 } finally {

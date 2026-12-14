@@ -1,13 +1,17 @@
 const http = require('http');
 const https = require('https');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const net = require('net');
 const { exec, execSync, execFile, spawn } = require('child_process');
 
-const PORT = 5252;
+const PORT = Number(process.env.PORT) || 5252;
 const VERSION = '2.4.0';
+const EH_TOKEN = process.env.EH_TOKEN || crypto.randomBytes(24).toString('hex');
+const DEFAULT_UPDATE_API_URL = 'https://api.github.com/repos/smitlad01/Efficiencyhub/releases/latest';
+const UPDATE_API_URL = process.env.EH_UPDATE_API_URL || DEFAULT_UPDATE_API_URL;
 const PUBLIC_DIR = path.resolve(__dirname, 'public');
 const RULES_PATH = path.join(__dirname, 'rules.json');
 const APPDATA_RULES_PATH = path.join(
@@ -19,7 +23,39 @@ const APPDATA_RULES_PATH = path.join(
 const MAX_BODY_BYTES = 1024 * 1024; // 1 MB
 const PROCESS_CACHE_TTL_MS = 1500;
 const VALID_RULE_MODES = new Set(['efficiency', 'normal', 'auto_kill_on_close', 'ban_from_background']);
-const PROTECTED_CORE_APPS = ['chrome', 'brave', 'msedge', 'antigravity', 'agy', 'code', 'explorer', 'taskmgr', 'hp.omen.omencommandcenter'];
+const PROTECTED_CORE_APPS = [
+    'chrome', 'brave', 'msedge', 'firefox', 'code', 'antigravity', 'agy',
+    'explorer', 'taskmgr', 'hp.omen.omencommandcenter', 'msmpeng',
+    'securityhealthservice', 'csrss', 'lsass', 'winlogon', 'wininit',
+    'smss', 'services', 'svchost', 'dwm'
+];
+
+function isProtectedApp(rawName) {
+    const clean = String(rawName || '').toLowerCase().replace(/\.exe$/i, '').trim();
+    if (!clean) return false;
+    return PROTECTED_CORE_APPS.some(p => clean === p || (p.length >= 4 && clean.includes(p)));
+}
+
+function isAllowedUpdateUrl(rawUrl) {
+    let parsed;
+    try {
+        parsed = new URL(rawUrl);
+    } catch (e) {
+        return false;
+    }
+    if (process.env.EH_UPDATE_API_URL) {
+        try {
+            const envUrl = new URL(process.env.EH_UPDATE_API_URL);
+            if (parsed.protocol === envUrl.protocol && parsed.host === envUrl.host) {
+                return true;
+            }
+        } catch (e) { }
+    }
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    return host === 'github.com' || host.endsWith('.github.com') ||
+        host === 'githubusercontent.com' || host.endsWith('.githubusercontent.com');
+}
 
 function sendJson(res, statusCode, payload) {
     if (res.headersSent) return;
@@ -130,6 +166,9 @@ const updateState = {
     progress: 0,
     latestVersion: null,
     downloadUrl: null,
+    expectedSha256: null,
+    checksumUrl: null,
+    verified: false,
     releaseNotes: '',
     file: null
 };
@@ -160,13 +199,27 @@ function signalWatcher(cmd = 'RELOAD') {
     }
 }
 
+function normalizeRamLimits(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    for (const [k, v] of Object.entries(raw)) {
+        const cleanKey = String(k || '').toLowerCase().replace(/\.exe$/i, '').trim();
+        const mb = Math.round(Number(v));
+        if (cleanKey && Number.isFinite(mb) && mb > 0) {
+            out[cleanKey] = mb;
+        }
+    }
+    return out;
+}
+
 function normalizeRulesShape(parsed) {
     const obj = parsed && typeof parsed === 'object' ? parsed : {};
     return {
         efficiency: Array.isArray(obj.efficiency) ? obj.efficiency : [],
         normal: Array.isArray(obj.normal) ? obj.normal : [],
         auto_kill_on_close: Array.isArray(obj.auto_kill_on_close) ? obj.auto_kill_on_close : [],
-        ban_from_background: Array.isArray(obj.ban_from_background) ? obj.ban_from_background : []
+        ban_from_background: Array.isArray(obj.ban_from_background) ? obj.ban_from_background : [],
+        ram_limits: normalizeRamLimits(obj.ram_limits)
     };
 }
 
@@ -194,7 +247,8 @@ function getRules() {
         efficiency: [],
         normal: ['chrome', 'brave'],
         auto_kill_on_close: ['discord', 'omen'],
-        ban_from_background: []
+        ban_from_background: [],
+        ram_limits: {}
     };
 }
 
@@ -546,17 +600,11 @@ function extractExeNameForKill(rawName) {
 
 function downloadWithRedirects(targetUrl, tempFile, maxRedirects = 5) {
     return new Promise((resolve, reject) => {
-        let parsed;
-        try {
-            parsed = new URL(targetUrl);
-        } catch (err) {
-            reject(err);
+        if (!isAllowedUpdateUrl(targetUrl)) {
+            reject(new Error('Disallowed update URL'));
             return;
         }
-        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-            reject(new Error('Unsupported protocol'));
-            return;
-        }
+        const parsed = new URL(targetUrl);
 
         const client = parsed.protocol === 'https:' ? https : http;
         const reqDl = client.get(
@@ -619,20 +667,92 @@ function downloadWithRedirects(targetUrl, tempFile, maxRedirects = 5) {
     });
 }
 
-const server = http.createServer(async (req, res) => {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+function fetchTextWithRedirects(targetUrl, maxRedirects = 5) {
+    return new Promise((resolve, reject) => {
+        if (!isAllowedUpdateUrl(targetUrl)) {
+            reject(new Error('Disallowed checksum URL'));
+            return;
+        }
+        const parsed = new URL(targetUrl);
+        const client = parsed.protocol === 'https:' ? https : http;
+        const reqGet = client.get(
+            targetUrl,
+            { headers: { 'User-Agent': `EfficiencyHub-Updater/${VERSION}` }, timeout: 10000 },
+            resp => {
+                if (resp.statusCode >= 300 && resp.statusCode < 400 && resp.headers.location) {
+                    resp.resume();
+                    if (maxRedirects <= 0) {
+                        reject(new Error('Too many redirects'));
+                        return;
+                    }
+                    const nextUrl = new URL(resp.headers.location, targetUrl).toString();
+                    fetchTextWithRedirects(nextUrl, maxRedirects - 1).then(resolve, reject);
+                    return;
+                }
+                if (resp.statusCode >= 400) {
+                    resp.resume();
+                    reject(new Error(`HTTP ${resp.statusCode}`));
+                    return;
+                }
+                let body = '';
+                resp.on('data', chunk => {
+                    body += chunk;
+                    if (body.length > 65536) {
+                        resp.destroy(new Error('Checksum payload too large'));
+                    }
+                });
+                resp.on('end', () => resolve(body));
+                resp.on('error', reject);
+            }
+        );
+        reqGet.on('timeout', () => reqGet.destroy(new Error('Checksum timeout')));
+        reqGet.on('error', reject);
+    });
+}
 
-    if (req.method === 'OPTIONS') {
-        res.writeHead(204);
-        res.end();
+function parseSha256Hex(raw) {
+    const m = String(raw || '').match(/\b([a-f0-9]{64})\b/i);
+    return m ? m[1].toLowerCase() : null;
+}
+
+function computeFileSha256(filePath) {
+    return new Promise((resolve, reject) => {
+        const hash = crypto.createHash('sha256');
+        const stream = fs.createReadStream(filePath);
+        stream.on('data', chunk => hash.update(chunk));
+        stream.on('end', () => resolve(hash.digest('hex').toLowerCase()));
+        stream.on('error', reject);
+    });
+}
+
+const server = http.createServer(async (req, res) => {
+    const allowedHosts = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
+    const hostHeader = String(req.headers.host || '').toLowerCase().trim();
+    if (!allowedHosts.has(hostHeader)) {
+        sendJson(res, 403, { error: 'Forbidden: Invalid Host' });
         return;
+    }
+
+    const originHeader = req.headers.origin;
+    if (originHeader !== undefined) {
+        const normOrigin = String(originHeader).toLowerCase().trim();
+        if (normOrigin !== `http://127.0.0.1:${PORT}` && normOrigin !== `http://localhost:${PORT}`) {
+            sendJson(res, 403, { error: 'Forbidden: Cross-origin request' });
+            return;
+        }
+    }
+
+    if (req.method === 'POST') {
+        const token = String(req.headers['x-eh-token'] || '');
+        if (!token || token !== EH_TOKEN) {
+            sendJson(res, 403, { error: 'Forbidden: Invalid or missing X-EH-Token' });
+            return;
+        }
     }
 
     let url;
     try {
-        url = new URL(req.url, `http://localhost:${PORT}`);
+        url = new URL(req.url, `http://127.0.0.1:${PORT}`);
     } catch (e) {
         sendJson(res, 400, { error: 'Invalid request URL' });
         return;
@@ -719,14 +839,17 @@ const server = http.createServer(async (req, res) => {
         updateState.status = 'idle';
         updateState.progress = 0;
         updateState.file = null;
+        updateState.verified = false;
+        updateState.expectedSha256 = null;
+        updateState.checksumUrl = null;
 
-        const rawTarget = url.searchParams.get('updateUrl') || req.headers['x-update-url'] || 'https://api.github.com/repos/smitlad01/Efficiencyhub/releases/latest';
+        const rawTarget = UPDATE_API_URL;
         let parsedTarget;
         try {
-            parsedTarget = new URL(rawTarget);
-            if (parsedTarget.protocol !== 'http:' && parsedTarget.protocol !== 'https:') {
-                throw new Error('Unsupported protocol');
+            if (!isAllowedUpdateUrl(rawTarget)) {
+                throw new Error('Disallowed update API URL');
             }
+            parsedTarget = new URL(rawTarget);
         } catch (err) {
             sendJson(res, 200, { updateAvailable: false, latestVersion: VERSION, error: err.message });
             return;
@@ -770,21 +893,26 @@ const server = http.createServer(async (req, res) => {
                     }
                     const latestVer = match[1];
                     const isNewer = compareSemVer(latestVer, VERSION) > 0;
-                    let assetUrl = '';
-                    if (release.assets && release.assets.length > 0) {
-                        assetUrl = release.assets[0].browser_download_url || release.assets[0].url || '';
-                    } else {
-                        assetUrl = `https://github.com/smitlad01/Efficiencyhub/releases/download/${tag}/EfficiencyHub_Setup_${tag}.exe`;
-                    }
+                    const assets = Array.isArray(release.assets) ? release.assets : [];
+                    const setupAsset = assets.find(a => /EfficiencyHub_Setup.*\.exe$/i.test(String((a && a.name) || '')));
+                    const assetUrl = setupAsset ? (setupAsset.browser_download_url || setupAsset.url || '') : '';
+                    const validAssetUrl = assetUrl && isAllowedUpdateUrl(assetUrl) ? assetUrl : '';
+                    const directSha = setupAsset ? parseSha256Hex(setupAsset.digest) : null;
+                    const shaAsset = assets.find(a => /\.sha256$/i.test(String((a && a.name) || '')));
+                    const shaAssetUrl = shaAsset ? (shaAsset.browser_download_url || shaAsset.url || '') : '';
+                    const validShaUrl = shaAssetUrl && isAllowedUpdateUrl(shaAssetUrl) ? shaAssetUrl : null;
 
                     updateState.latestVersion = latestVer;
-                    updateState.downloadUrl = assetUrl;
+                    updateState.downloadUrl = validAssetUrl || null;
+                    updateState.expectedSha256 = directSha;
+                    updateState.checksumUrl = validShaUrl;
+                    updateState.verified = false;
                     updateState.releaseNotes = release.body || '';
 
                     finishCheck({
                         updateAvailable: isNewer,
                         latestVersion: latestVer,
-                        downloadUrl: assetUrl,
+                        downloadUrl: validAssetUrl,
                         releaseNotes: release.body || ''
                     });
                 } catch (parseErr) {
@@ -818,35 +946,53 @@ const server = http.createServer(async (req, res) => {
         }
 
         if (req.method === 'POST') {
-            let payload = {};
             try {
-                payload = await readJsonBody(req);
+                await readJsonBody(req);
             } catch (e) { }
 
-            const downloadUrl = payload.downloadUrl || updateState.downloadUrl;
+            const downloadUrl = updateState.downloadUrl;
             const tempFile = path.join(os.tmpdir(), 'EfficiencyHub_Setup_Latest.exe');
             updateState.file = tempFile;
+            updateState.verified = false;
             updateState.status = 'downloading';
             updateState.progress = 0;
 
-            const completeWithFallback = () => {
-                try { fs.writeFileSync(tempFile, 'DUMMY_SETUP'); } catch (_) { }
-                updateState.progress = 100;
-                updateState.status = 'completed';
+            const failDownload = () => {
+                try { if (fs.existsSync(tempFile)) fs.unlinkSync(tempFile); } catch (_) { }
+                updateState.verified = false;
+                updateState.status = 'error';
             };
 
-            if (downloadUrl) {
-                downloadWithRedirects(downloadUrl, tempFile)
-                    .then(() => {
-                        updateState.progress = 100;
-                        updateState.status = 'completed';
-                    })
-                    .catch(() => {
-                        completeWithFallback();
-                    });
-            } else {
-                completeWithFallback();
+            if (!downloadUrl || !isAllowedUpdateUrl(downloadUrl) || (!updateState.expectedSha256 && !updateState.checksumUrl)) {
+                failDownload();
+                sendJson(res, 200, { status: updateState.status, progress: updateState.progress });
+                return;
             }
+
+            (async () => {
+                try {
+                    let expected = updateState.expectedSha256;
+                    if (!expected && updateState.checksumUrl) {
+                        const shaBody = await fetchTextWithRedirects(updateState.checksumUrl);
+                        expected = parseSha256Hex(shaBody);
+                    }
+                    if (!expected) {
+                        failDownload();
+                        return;
+                    }
+                    await downloadWithRedirects(downloadUrl, tempFile);
+                    const actual = await computeFileSha256(tempFile);
+                    if (actual !== expected) {
+                        failDownload();
+                        return;
+                    }
+                    updateState.verified = true;
+                    updateState.progress = 100;
+                    updateState.status = 'completed';
+                } catch (e) {
+                    failDownload();
+                }
+            })();
 
             sendJson(res, 200, { status: updateState.status, progress: updateState.progress });
             return;
@@ -923,6 +1069,27 @@ const server = http.createServer(async (req, res) => {
             const normSet = new Set((rules.normal || []).map(x => String(x).toLowerCase()));
             const autoKillSet = new Set((rules.auto_kill_on_close || []).map(x => String(x).toLowerCase()));
             const banSet = new Set((rules.ban_from_background || []).map(x => String(x).toLowerCase()));
+            const ramLimits = rules.ram_limits || {};
+            const ramLimitEntries = Object.entries(ramLimits);
+
+            const groupRamByBaseName = new Map();
+            for (const p of data) {
+                const bn = (p.ProcessName || 'Unknown').toLowerCase();
+                groupRamByBaseName.set(bn, (groupRamByBaseName.get(bn) || 0) + (p.RAM_MB || 0));
+            }
+
+            const groupRamByLimitKey = new Map();
+            for (const [ruleKey] of ramLimitEntries) {
+                const s = new Set([ruleKey]);
+                let sum = 0;
+                for (const p of data) {
+                    const bn = (p.ProcessName || 'Unknown').toLowerCase();
+                    if (bn !== 'svchost' && (ruleMatches(bn, s) || ruleMatches(p.ProcessName, s))) {
+                        sum += (p.RAM_MB || 0);
+                    }
+                }
+                groupRamByLimitKey.set(ruleKey, Math.round(sum * 10) / 10);
+            }
 
             const procs = data.map(p => {
                 const baseName = (p.ProcessName || 'Unknown').toLowerCase();
@@ -960,6 +1127,21 @@ const server = http.createServer(async (req, res) => {
                 const isPermanentEff = !isPermanentNorm && ((!isSvchost && (ruleMatches(baseName, effSet) || ruleMatches(p.ProcessName, effSet))) || svcMatchEff);
                 const isAutoKill = !isSvchost && (ruleMatches(baseName, autoKillSet) || ruleMatches(p.ProcessName, autoKillSet));
                 const isBanned = !isSvchost && (ruleMatches(baseName, banSet) || ruleMatches(p.ProcessName, banSet));
+                let ramLimitMb = 0;
+                let ramLimitKey = null;
+                let ramLimitGroupMb = 0;
+                if (!isSvchost && ramLimitEntries.length > 0) {
+                    const matchedLimit = ramLimitEntries.find(([ruleKey]) => {
+                        const s = new Set([ruleKey]);
+                        return ruleMatches(baseName, s) || ruleMatches(p.ProcessName, s);
+                    });
+                    if (matchedLimit) {
+                        ramLimitKey = matchedLimit[0];
+                        ramLimitMb = matchedLimit[1];
+                        ramLimitGroupMb = groupRamByLimitKey.get(ramLimitKey) || ramMb;
+                    }
+                }
+                const groupRamMb = Math.round((groupRamByBaseName.get(baseName) || ramMb) * 10) / 10;
 
                 let resolvedMode = 'none';
                 if (isPermanentEff) resolvedMode = 'efficiency';
@@ -987,7 +1169,11 @@ const server = http.createServer(async (req, res) => {
                     ecoQosActive: isEff,
                     permanentMode: resolvedMode,
                     isAutoKillOnClose: isAutoKill,
-                    isBannedFromBackground: isBanned
+                    isBannedFromBackground: isBanned,
+                    ramLimitMb,
+                    ramLimitKey,
+                    ramLimitGroupMb,
+                    groupRamMb
                 };
             });
 
@@ -1021,7 +1207,7 @@ const server = http.createServer(async (req, res) => {
             return;
         }
 
-        const isTargetProtected = PROTECTED_CORE_APPS.some(p => target === p || target.includes(p) || p.includes(target));
+        const isTargetProtected = isProtectedApp(target);
         if (isTargetProtected && (targetMode === 'auto_kill_on_close' || targetMode === 'ban_from_background')) {
             sendJson(res, 400, {
                 error: `[Protected Application] Auto-kill and background quarantine are restricted for "${target}" to prevent workspace disruptions.`
@@ -1097,6 +1283,46 @@ const server = http.createServer(async (req, res) => {
         return;
     }
 
+    // API: POST /api/rules/ram-limit
+    if (url.pathname === '/api/rules/ram-limit' && req.method === 'POST') {
+        let payload;
+        try {
+            payload = await readJsonBody(req);
+        } catch (err) {
+            sendJson(res, err.statusCode || 400, { error: err.message });
+            return;
+        }
+
+        const rawTarget = payload.target || payload.name || '';
+        const target = String(rawTarget).toLowerCase().replace(/\.exe$/i, '').trim();
+        if (!target) {
+            sendJson(res, 400, { error: 'Target process name is required' });
+            return;
+        }
+
+        const rawLimit = payload.limitMb;
+        const rules = getRules();
+        if (!rules.ram_limits || typeof rules.ram_limits !== 'object') rules.ram_limits = {};
+
+        if (rawLimit === null || rawLimit === undefined || rawLimit === '' || Number(rawLimit) <= 0) {
+            delete rules.ram_limits[target];
+        } else {
+            const limitMb = Math.round(Number(rawLimit));
+            if (!Number.isFinite(limitMb) || limitMb <= 0) {
+                sendJson(res, 400, { error: 'limitMb must be a positive number (in MB) or 0 to clear' });
+                return;
+            }
+            rules.ram_limits[target] = limitMb;
+        }
+
+        saveRules(rules);
+        rawProcessCache.timestamp = 0;
+        signalWatcher('RELOAD');
+
+        sendJson(res, 200, { success: true, target, limitMb: rules.ram_limits[target] || 0, rules });
+        return;
+    }
+
     // API: POST /api/process/kill
     if (url.pathname === '/api/process/kill' && req.method === 'POST') {
         let payload;
@@ -1124,8 +1350,25 @@ const server = http.createServer(async (req, res) => {
                 sendJson(res, 400, { error: 'Invalid process name' });
                 return;
             }
+            if (isProtectedApp(exeName)) {
+                sendJson(res, 400, { error: `[Protected Application] Cannot terminate protected process "${exeName}".` });
+                return;
+            }
             killArgs = ['/f', '/im', exeName];
         } else {
+            let procs = rawProcessCache.data;
+            if (!procs) {
+                try {
+                    procs = await getRawProcesses();
+                } catch (e) {
+                    procs = [];
+                }
+            }
+            const procEntry = (procs || []).find(p => p && Number(p.Id) === pid);
+            if (procEntry && isProtectedApp(procEntry.ProcessName)) {
+                sendJson(res, 400, { error: `[Protected Application] Cannot terminate protected process "${procEntry.ProcessName}".` });
+                return;
+            }
             killArgs = ['/f', '/pid', String(pid)];
         }
 
@@ -1173,7 +1416,11 @@ const server = http.createServer(async (req, res) => {
             }
         } else {
             res.writeHead(200, { 'Content-Type': contentType });
-            res.end(content);
+            if (relPath === 'index.html') {
+                res.end(content.toString('utf8').replace('__EH_TOKEN__', EH_TOKEN));
+            } else {
+                res.end(content);
+            }
         }
     });
 });
