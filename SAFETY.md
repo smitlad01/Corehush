@@ -28,17 +28,17 @@ EfficiencyHub does **not** inject DLLs, patch system binaries, hook kernel table
 ## 2. Antivirus Scanners, False Positives & Smart App Control
 
 ### Understanding Windows 11 Smart App Control & Heuristic Flags
-When running or analyzing `EfficiencyHub_Setup_v2.4.1.exe`, users may encounter alerts from **Windows 11 Smart App Control** or generic static machine-learning models (such as *CrowdStrike ML / Hybrid Analysis* flagging with "bottom confidence"):
+When running or analyzing `EfficiencyHub_Setup_v2.4.2.exe`, users may encounter alerts from **Windows 11 Smart App Control** or generic static machine-learning models (such as *CrowdStrike ML / Hybrid Analysis* flagging with "bottom confidence"):
 
 1. **Windows 11 Smart App Control (SAC)**:
    - Smart App Control is a strict cloud-reputation gate in Windows 11.
    - Any executable downloaded from a web browser automatically receives the Windows **Mark of the Web** (`Zone.Identifier` stream).
    - If an open-source project does not purchase an expensive commercial Extended Validation (EV) certificate ($400+/year), SAC blocks execution with: *"Smart App Control blocked an app that may be unsafe because we could not verify its publisher"*.
    
-2. **CrowdStrike ML / Hybrid Analysis Heuristic (1/26 Detection, 25/26 Clean)**:
-   - In automated sandbox reports (e.g. Hybrid Analysis), 25 out of 26 antivirus engines (Microsoft Defender, Kaspersky, Bitdefender, Sophos, ESET, etc.) score EfficiencyHub **100% Clean**.
-   - A single engine (*CrowdStrike Falcon ML On-Sensor*) flags unfamiliar Inno Setup installer stubs with "bottom confidence" (labeled heuristically as `TrojanDldr.OffLoader.gen`).
-   - This occurs purely because the installer decompresses and stages local utility files (`EfficiencyHub.exe`, `server.js`, `AutoEfficiencyWatcher.exe`) without a commercial EV signature.
+2. **Generic Heuristic / ML Flags on Unsigned Installers**:
+   - Generic static machine-learning scanners may flag unfamiliar unsigned Inno Setup installer stubs heuristically.
+   - This occurs because the installer decompresses and stages local utility files (`EfficiencyHub.exe`, `server.js`, `AutoEfficiencyWatcher.exe`) without a commercial EV code-signing certificate.
+   - You can verify every release binary's SHA-256 checksum and inspect its VirusTotal report via the links in [README.md](README.md).
 
 ---
 
@@ -46,7 +46,7 @@ When running or analyzing `EfficiencyHub_Setup_v2.4.1.exe`, users may encounter 
 
 ### Option A: Unblock Mark of the Web (Fastest)
 1. In Windows Explorer, navigate to your `Downloads` folder.
-2. Right-click **`EfficiencyHub_Setup_v2.4.1.exe`** and select **Properties**.
+2. Right-click **`EfficiencyHub_Setup_v2.4.2.exe`** and select **Properties**.
 3. At the bottom of the **General** tab, check the **Unblock** box.
 4. Click **Apply** and **OK**.
 5. Run the installer normally.
@@ -59,7 +59,7 @@ irm https://raw.githubusercontent.com/smitlad01/Efficiencyhub/main/install.ps1 |
 
 ### Option C: Download Portable Zero-Install ZIP
 If you prefer not to run an installer `.exe`:
-1. Download **`EfficiencyHub-v2.4.1-portable.zip`**.
+1. Download **`EfficiencyHub-v2.4.2-portable.zip`**.
 2. Extract the folder anywhere on your PC.
 3. Double-click **`EfficiencyHub.exe`** to launch the gateway in 100% working mode.
 
@@ -90,7 +90,7 @@ EfficiencyHub is engineered with failure-safe design principles:
 1. **Non-Destructive Execution**:
    - EcoQoS throttling only deprioritizes CPU cycles; it never terminates processes or alters application files on disk.
 2. **Immutable Protected System Whitelist**:
-   - Hardcoded protections prevent essential Windows OS processes (`explorer.exe`, `taskmgr.exe`, `csrss.exe`, `lsass.exe`, `svchost.exe`, `MsMpEng.exe`) and web browsers from being quarantined or killed.
+   - Hardcoded protections (`TerminationExcludes` and `ProtectedCoreApps`) prevent essential Windows OS processes (`explorer`, `taskmgr`, `csrss`, `lsass`, `svchost`, `winlogon`, `wininit`, `smss`, `dwm`, `services`), Windows Update/Defender (`wuauserv`, `usosvc`, `tiworker`, `trustedinstaller`, `msmpeng`, `securityhealthservice`), browsers (`chrome`, `brave`, `msedge`, `firefox`), and editors/tools (`code`, `antigravity`, `agy`, `hp.omen.omencommandcenter`) from being quarantined or killed. See [SECURITY.md](SECURITY.md) for details.
 3. **Graceful Degradation**:
    - If an operation fails due to insufficient permissions or access denied errors (e.g., protected anti-cheat game services), EfficiencyHub gracefully logs the exception without crashing or disrupting the running application.
 4. **Clean Removal**:

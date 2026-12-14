@@ -8,7 +8,7 @@ const net = require('net');
 const { exec, execSync, execFile, spawn } = require('child_process');
 
 const PORT = Number(process.env.PORT) || 5252;
-const VERSION = '2.4.1';
+const VERSION = '2.4.2';
 const EH_TOKEN = process.env.EH_TOKEN || crypto.randomBytes(24).toString('hex');
 const DEFAULT_UPDATE_API_URL = 'https://api.github.com/repos/smitlad01/Efficiencyhub/releases/latest';
 const UPDATE_API_URL = process.env.EH_UPDATE_API_URL || DEFAULT_UPDATE_API_URL;

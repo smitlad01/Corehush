@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.4.2] - 2026-12-14
+
+### Added
+- **Task Manager Calibration & Accuracy**: Private working set memory (`ramMb` + `workingSetMb`), real process `startTime` uptime, sample-time `Stopwatch` CPU delta keyed by `pid+StartTime`, real EcoQoS probe status (`Efficiency mode` / `Running` / `Blocked by Windows`), single `/api/system` CPU source, and `tests/calibration.md`.
+- **Redesigned Dashboard**: Split into `public/index.html`, `public/app.css`, and `public/app.js` with 38px keyed rows, single primary row toggle + `...` menu + confirmation modals, `Add rule` dialog, keyboard navigation (`Up`/`Down`/`Enter`/`Esc`), and 2s visibility-aware polling.
+- **RAM Limit Safety**: Group limits compare against private working set with MB/GB unit selector, 64 MB minimum validation, live usage display, and advisory-by-default badges with opt-in non-kill trimming.
+
+### Fixed
+- **Security & Reliability**: Enforced `Host`/`Origin` allowlist, per-launch `X-EH-Token`, SHA-256 verified updates, 20-app shared `PROTECTED_CORE_APPS`, `JavaScriptSerializer` rule parsing, 2s bounded named-pipe reads, and `ServiceController.GetServices()` Omen checks.
+
+---
+
 ## [2.4.1] - 2026-12-07
 
 ### Fixed

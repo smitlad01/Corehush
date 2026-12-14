@@ -3,7 +3,7 @@
 
 [Setup]
 AppName=EfficiencyHub
-AppVersion=2.4.1
+AppVersion=2.4.2
 AppPublisher=Smit Lad
 AppPublisherURL=https://github.com/smitlad01/Efficiencyhub
 AppSupportURL=https://github.com/smitlad01/Efficiencyhub
@@ -11,18 +11,18 @@ AppUpdatesURL=https://github.com/smitlad01/Efficiencyhub
 DefaultDirName={autopf}\EfficiencyHub
 DefaultGroupName=EfficiencyHub
 DisableProgramGroupPage=yes
-OutputBaseFilename=EfficiencyHub_Setup_v2.4.1
+OutputBaseFilename=EfficiencyHub_Setup_v2.4.2
 Compression=lzma
 SolidCompression=yes
 PrivilegesRequired=admin
 ArchitecturesInstallIn64BitMode=x64compatible
 SetupIconFile=..\app.ico
-VersionInfoVersion=2.4.1.0
+VersionInfoVersion=2.4.2.0
 VersionInfoCompany=EfficiencyHub Open Source
 VersionInfoDescription=EfficiencyHub System Performance Governor & Task Manager Optimizer
 VersionInfoCopyright=Copyright (c) 2026 Smit Lad & Contributors
 VersionInfoProductName=EfficiencyHub
-VersionInfoProductVersion=2.4.1
+VersionInfoProductVersion=2.4.2
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

@@ -1,7 +1,7 @@
 {
   "name": "efficiencyhub",
-  "version": "2.4.1",
-  "description": "Public, production-ready open-source Windows utility for hardware power throttling, instant auto-kill, and process lifecycle governance.",
+  "version": "2.4.2",
+  "description": "Open-source Windows 10/11 utility for persistent EcoQoS Efficiency Mode, background CPU/RAM management, and auto-kill on window close.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
