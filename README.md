@@ -13,7 +13,7 @@
 [![Platform: Windows 10 | 11](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6.svg?logo=windows)](SAFETY.md)
 [![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero%20(100%25%20Local)-brightgreen.svg)](PRIVACY.md)
 [![Security Policy](https://img.shields.io/badge/Security-Protected%20Core-emerald.svg)](SECURITY.md)
-[![Tests Passing](https://img.shields.io/badge/Tests-82%20Passing-success.svg)](tests/)
+[![Tests Passing](https://img.shields.io/badge/Tests-91%20Passing-success.svg)](tests/)
 [![GitHub Stars](https://img.shields.io/github/stars/smitlad01/Efficiencyhub?style=social)](https://github.com/smitlad01/Efficiencyhub)
 
 <p align="center">

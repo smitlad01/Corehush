@@ -4,6 +4,7 @@
  */
 
 const assert = require('assert');
+const path = require('path');
 
 class TestHarness {
     constructor() {
@@ -100,6 +101,17 @@ class TestHarness {
         await assert.rejects(asyncFn, errorValidator, msg);
     }
 
+    getServerConfig() {
+        const port = Number(process.env.EH_TEST_PORT || 5252);
+        return {
+            port,
+            baseUrl: process.env.EH_TEST_BASE_URL || `http://127.0.0.1:${port}`,
+            token: process.env.EH_TOKEN || '',
+            dataDir: process.env.EH_DATA_DIR || path.resolve(__dirname, '..', '..'),
+            rulesPath: process.env.EH_TEST_RULES_PATH || path.resolve(__dirname, '..', '..', 'rules.json')
+        };
+    }
+
     /**
      * Native HTTP request helper returning promise with statusCode, headers, body, json()
      */
@@ -107,6 +119,7 @@ class TestHarness {
         const http = require('http');
         const https = require('https');
         const { URL } = require('url');
+        const cfg = this.getServerConfig();
 
         return new Promise((resolve, reject) => {
             const urlObj = typeof options === 'string' ? new URL(options) : null;
@@ -118,6 +131,19 @@ class TestHarness {
                 path: urlObj.pathname + urlObj.search,
                 method: 'GET'
             } : { ...options };
+
+            const skipToken = Boolean(reqOptions.skipToken);
+            delete reqOptions.skipToken;
+
+            if (Number(reqOptions.port) === 5252 && cfg.port !== 5252) {
+                reqOptions.port = cfg.port;
+            }
+            const headers = Object.assign({}, reqOptions.headers || {});
+            const method = (reqOptions.method || 'GET').toUpperCase();
+            if (method === 'POST' && cfg.token && !skipToken && !headers['X-EH-Token'] && !headers['x-eh-token']) {
+                headers['X-EH-Token'] = cfg.token;
+            }
+            reqOptions.headers = headers;
 
             const req = protocol.request(reqOptions, (res) => {
                 let chunks = [];

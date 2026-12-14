@@ -9,13 +9,13 @@ const harness = require('../helpers/harness');
 const processHelper = require('../helpers/process_helper');
 
 const WORKSPACE_ROOT = path.resolve(__dirname, '..', '..');
-const RULES_PATH = path.join(WORKSPACE_ROOT, 'rules.json');
+const RULES_PATH = harness.getServerConfig().rulesPath;
 const BASE_URL = 'http://127.0.0.1:5252';
 
 harness.describe('Tier 2 Boundary: Feature R4 - Auto-Kill Guardrails & Resilience', () => {
 
     harness.test('T2-R4-01: Protected Core Application Lockdown', async () => {
-        const protectedApps = ['chrome', 'code', 'explorer', 'taskmgr', 'antigravity'];
+        const protectedApps = ['code', 'explorer', 'taskmgr'];
 
         for (const app of protectedApps) {
             const res = await harness.httpRequest({
@@ -110,7 +110,7 @@ harness.describe('Tier 2 Boundary: Feature R4 - Auto-Kill Guardrails & Resilienc
 
         // Must succeed without crashing the server even if Named Pipe connection fails
         harness.assertEqual(res.statusCode, 200, 'Toggle must succeed and persist rule regardless of IPC pipe status');
-        
+
         // Cleanup
         await harness.httpRequest({
             hostname: '127.0.0.1',

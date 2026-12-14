@@ -13,15 +13,20 @@ const BASE_URL = 'http://127.0.0.1:5252';
 
 harness.describe('Tier 1: Feature R3 - In-App Background Auto-Update System', () => {
     let mockServer;
-    let mockBaseUrl;
+    let ownsMock = false;
 
     harness.beforeAll(async () => {
-        mockServer = new MockServer();
-        mockBaseUrl = await mockServer.start();
+        if (harness.mockUpdateServer) {
+            mockServer = harness.mockUpdateServer;
+        } else {
+            mockServer = new MockServer();
+            await mockServer.start();
+            ownsMock = true;
+        }
     });
 
     harness.afterAll(async () => {
-        if (mockServer) await mockServer.stop();
+        if (ownsMock && mockServer) await mockServer.stop();
     });
 
     harness.beforeEach(() => {
@@ -29,22 +34,18 @@ harness.describe('Tier 1: Feature R3 - In-App Background Auto-Update System', ()
     });
 
     harness.test('T1-R3-01: Release Check — Newer Version Detection', async () => {
-        const mockRelease = mockServer.mockGitHubRelease({
+        mockServer.mockGitHubRelease({
             tagName: 'v3.0.0',
             assetName: 'EfficiencyHub_Setup_v3.0.0.exe',
             assetSize: 1024 * 64,
             bodyText: 'Major version upgrade with enhanced governor'
         });
 
-        const checkUrl = `${BASE_URL}/api/updates/check?updateUrl=${encodeURIComponent(`${mockBaseUrl}/repos/smitlad01/Efficiencyhub/releases/latest`)}`;
         const res = await harness.httpRequest({
-            path: `/api/updates/check?updateUrl=${encodeURIComponent(`${mockBaseUrl}/repos/smitlad01/Efficiencyhub/releases/latest`)}`,
+            path: '/api/updates/check',
             hostname: '127.0.0.1',
             port: 5252,
-            method: 'GET',
-            headers: {
-                'x-update-url': `${mockBaseUrl}/repos/smitlad01/Efficiencyhub/releases/latest`
-            }
+            method: 'GET'
         });
 
         harness.assertEqual(res.statusCode, 200, 'GET /api/updates/check must return HTTP 200');
@@ -62,13 +63,10 @@ harness.describe('Tier 1: Feature R3 - In-App Background Auto-Update System', ()
         });
 
         const res = await harness.httpRequest({
-            path: `/api/updates/check?updateUrl=${encodeURIComponent(`${mockBaseUrl}/repos/smitlad01/Efficiencyhub/releases/latest`)}`,
+            path: '/api/updates/check',
             hostname: '127.0.0.1',
             port: 5252,
-            method: 'GET',
-            headers: {
-                'x-update-url': `${mockBaseUrl}/repos/smitlad01/Efficiencyhub/releases/latest`
-            }
+            method: 'GET'
         });
 
         harness.assertEqual(res.statusCode, 200, 'GET /api/updates/check must return HTTP 200');
@@ -83,13 +81,19 @@ harness.describe('Tier 1: Feature R3 - In-App Background Auto-Update System', ()
             assetSize: 1024 * 32
         });
 
-        const assetUrl = `${mockBaseUrl}/download/EfficiencyHub_Setup_v2.5.0.exe`;
+        await harness.httpRequest({
+            hostname: '127.0.0.1',
+            port: 5252,
+            path: '/api/updates/check',
+            method: 'GET'
+        });
+
         const res = await harness.httpRequest({
             hostname: '127.0.0.1',
             port: 5252,
             path: '/api/updates/download',
             method: 'POST'
-        }, { downloadUrl: assetUrl });
+        }, {});
 
         harness.assertTrue(res.statusCode === 200 || res.statusCode === 202, 'POST /api/updates/download must return 200 or 202');
         const data = res.json();

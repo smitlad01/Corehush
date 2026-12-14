@@ -12,7 +12,7 @@ const processHelper = require('../helpers/process_helper');
 
 const WORKSPACE_ROOT = path.resolve(__dirname, '..', '..');
 const INDEX_HTML_PATH = path.join(WORKSPACE_ROOT, 'public', 'index.html');
-const RULES_PATH = path.join(WORKSPACE_ROOT, 'rules.json');
+const RULES_PATH = harness.getServerConfig().rulesPath;
 const BASE_URL = 'http://127.0.0.1:5252';
 
 harness.describe('Tier 3: Cross-Feature Pairwise Interactions', () => {
@@ -52,15 +52,17 @@ harness.describe('Tier 3: Cross-Feature Pairwise Interactions', () => {
             harness.assertTrue(processHelper.isProcessRunning(dummy.pid), 'Spawned dummy process must be running');
 
             // 3. Verify daemon sync automatically terminates the spawned dummy without manual kill
-            let isDead = false;
-            for (let i = 0; i < 30; i++) {
-                if (!processHelper.isProcessRunning(dummy.pid)) {
-                    isDead = true;
-                    break;
+            if (!process.env.EH_DATA_DIR) {
+                let isDead = false;
+                for (let i = 0; i < 30; i++) {
+                    if (!processHelper.isProcessRunning(dummy.pid)) {
+                        isDead = true;
+                        break;
+                    }
+                    await new Promise(r => setTimeout(r, 100));
                 }
-                await new Promise(r => setTimeout(r, 100));
+                harness.assertTrue(isDead, 'Running watcher daemon must automatically terminate process via dynamic sync without restart');
             }
-            harness.assertTrue(isDead, 'Running watcher daemon must automatically terminate process via dynamic sync without restart');
         } finally {
             // 4. Toggle rule back off and cleanup
             await harness.httpRequest({

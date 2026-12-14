@@ -26,6 +26,7 @@ jobs:
       run: |
         csc /target:winexe /optimize+ /out:AutoEfficiencyWatcher.exe AutoEfficiencyWatcher.cs
 
-    - name: Execute Full Automated Test Suite (82 Tests)
+    - name: Execute Full Automated Test Suite
       run: |
+        node --check server.js
         node tests/run_all_e2e.js

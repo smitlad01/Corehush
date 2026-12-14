@@ -5,6 +5,7 @@
  */
 
 const http = require('http');
+const crypto = require('crypto');
 const { URL } = require('url');
 
 class MockServer {
@@ -67,32 +68,36 @@ class MockServer {
             tagName = 'v2.5.0',
             assetName = 'EfficiencyHub_Setup_v2.5.0.exe',
             assetSize = 1024 * 128, // 128 KB dummy binary
-            bodyText = 'Automated E2E update release payload'
+            bodyText = 'Automated E2E update release payload',
+            omitChecksum = false
         } = options;
 
         const assetPath = `/download/${assetName}`;
+        const dummyBinary = Buffer.alloc(assetSize, 0xAA);
+        const sha256 = crypto.createHash('sha256').update(dummyBinary).digest('hex');
 
         this.get(/\/repos\/[^/]+\/[^/]+\/releases\/latest/, (req, res) => {
             const downloadUrl = `${this.baseUrl}${assetPath}`;
+            const assetObj = {
+                name: assetName,
+                size: assetSize,
+                browser_download_url: downloadUrl,
+                content_type: 'application/octet-stream'
+            };
+            if (!omitChecksum) {
+                assetObj.digest = `sha256:${sha256}`;
+            }
             this.sendJson(res, 200, {
                 tag_name: tagName,
                 name: `EfficiencyHub Release ${tagName}`,
                 body: bodyText,
                 draft: false,
                 prerelease: false,
-                assets: [
-                    {
-                        name: assetName,
-                        size: assetSize,
-                        browser_download_url: downloadUrl,
-                        content_type: 'application/octet-stream'
-                    }
-                ]
+                assets: [assetObj]
             });
         });
 
         // Set up the binary download asset route
-        const dummyBinary = Buffer.alloc(assetSize, 0xAA);
         this.get(assetPath, (req, res) => {
             this.sendBinary(res, 200, dummyBinary, assetName);
         });
@@ -101,7 +106,8 @@ class MockServer {
             tagName,
             assetName,
             assetPath,
-            assetSize
+            assetSize,
+            sha256
         };
     }
 

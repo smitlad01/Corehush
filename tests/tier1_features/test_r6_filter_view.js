@@ -10,7 +10,7 @@ const DomHelper = require('../helpers/dom_helper');
 
 const WORKSPACE_ROOT = path.resolve(__dirname, '..', '..');
 const INDEX_HTML_PATH = path.join(WORKSPACE_ROOT, 'public', 'index.html');
-const RULES_PATH = path.join(WORKSPACE_ROOT, 'rules.json');
+const RULES_PATH = harness.getServerConfig().rulesPath;
 
 harness.describe('Tier 1: Feature R6 - Persistent Rule Visibility in Filtered Views', () => {
     let indexHtml = '';

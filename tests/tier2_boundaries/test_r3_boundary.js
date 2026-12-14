@@ -10,15 +10,20 @@ const BASE_URL = 'http://127.0.0.1:5252';
 
 harness.describe('Tier 2 Boundary: Feature R3 - Auto-Update Edge Conditions', () => {
     let mockServer;
-    let mockBaseUrl;
+    let ownsMock = false;
 
     harness.beforeAll(async () => {
-        mockServer = new MockServer();
-        mockBaseUrl = await mockServer.start();
+        if (harness.mockUpdateServer) {
+            mockServer = harness.mockUpdateServer;
+        } else {
+            mockServer = new MockServer();
+            await mockServer.start();
+            ownsMock = true;
+        }
     });
 
     harness.afterAll(async () => {
-        if (mockServer) await mockServer.stop();
+        if (ownsMock && mockServer) await mockServer.stop();
     });
 
     harness.beforeEach(() => {
@@ -33,9 +38,8 @@ harness.describe('Tier 2 Boundary: Feature R3 - Auto-Update Edge Conditions', ()
         const res = await harness.httpRequest({
             hostname: '127.0.0.1',
             port: 5252,
-            path: `/api/updates/check?updateUrl=${encodeURIComponent(`${mockBaseUrl}/repos/smitlad01/Efficiencyhub/releases/latest`)}`,
-            method: 'GET',
-            headers: { 'x-update-url': `${mockBaseUrl}/repos/smitlad01/Efficiencyhub/releases/latest` }
+            path: '/api/updates/check',
+            method: 'GET'
         });
 
         harness.assertTrue(res.statusCode === 200 || res.statusCode === 404);
@@ -54,9 +58,8 @@ harness.describe('Tier 2 Boundary: Feature R3 - Auto-Update Edge Conditions', ()
         const res = await harness.httpRequest({
             hostname: '127.0.0.1',
             port: 5252,
-            path: `/api/updates/check?updateUrl=${encodeURIComponent(`${mockBaseUrl}/repos/smitlad01/Efficiencyhub/releases/latest`)}`,
-            method: 'GET',
-            headers: { 'x-update-url': `${mockBaseUrl}/repos/smitlad01/Efficiencyhub/releases/latest` }
+            path: '/api/updates/check',
+            method: 'GET'
         });
 
         harness.assertTrue(res.statusCode === 200 || res.statusCode === 403 || res.statusCode === 429);
@@ -65,16 +68,16 @@ harness.describe('Tier 2 Boundary: Feature R3 - Auto-Update Edge Conditions', ()
     }, { tier: 2, feature: 'r3', id: 'T2-R3-02' });
 
     harness.test('T2-R3-03: Network Unreachable / Connection Timeout', async () => {
-        // Point to closed local port that drops connections
-        const unreachableUrl = 'http://127.0.0.1:59999/releases';
+        mockServer.get(/\/repos\/[^/]+\/[^/]+\/releases\/latest/, (req) => {
+            req.socket.destroy();
+        });
 
         const startTime = Date.now();
         const res = await harness.httpRequest({
             hostname: '127.0.0.1',
             port: 5252,
-            path: `/api/updates/check?updateUrl=${encodeURIComponent(unreachableUrl)}`,
-            method: 'GET',
-            headers: { 'x-update-url': unreachableUrl }
+            path: '/api/updates/check',
+            method: 'GET'
         });
 
         const duration = Date.now() - startTime;
@@ -96,9 +99,8 @@ harness.describe('Tier 2 Boundary: Feature R3 - Auto-Update Edge Conditions', ()
         const res = await harness.httpRequest({
             hostname: '127.0.0.1',
             port: 5252,
-            path: `/api/updates/check?updateUrl=${encodeURIComponent(`${mockBaseUrl}/repos/smitlad01/Efficiencyhub/releases/latest`)}`,
-            method: 'GET',
-            headers: { 'x-update-url': `${mockBaseUrl}/repos/smitlad01/Efficiencyhub/releases/latest` }
+            path: '/api/updates/check',
+            method: 'GET'
         });
 
         harness.assertEqual(res.statusCode, 200);

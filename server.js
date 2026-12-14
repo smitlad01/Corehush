@@ -13,12 +13,15 @@ const EH_TOKEN = process.env.EH_TOKEN || crypto.randomBytes(24).toString('hex');
 const DEFAULT_UPDATE_API_URL = 'https://api.github.com/repos/smitlad01/Efficiencyhub/releases/latest';
 const UPDATE_API_URL = process.env.EH_UPDATE_API_URL || DEFAULT_UPDATE_API_URL;
 const PUBLIC_DIR = path.resolve(__dirname, 'public');
-const RULES_PATH = path.join(__dirname, 'rules.json');
-const APPDATA_RULES_PATH = path.join(
-    process.env.LOCALAPPDATA || path.join(process.env.USERPROFILE || os.homedir(), 'AppData', 'Local'),
-    'AutoEfficiencyWatcher',
-    'rules.json'
-);
+const DATA_DIR = process.env.EH_DATA_DIR ? path.resolve(process.env.EH_DATA_DIR) : null;
+const RULES_PATH = DATA_DIR ? path.join(DATA_DIR, 'rules.json') : path.join(__dirname, 'rules.json');
+const APPDATA_RULES_PATH = DATA_DIR
+    ? path.join(DATA_DIR, 'appdata-rules.json')
+    : path.join(
+        process.env.LOCALAPPDATA || path.join(process.env.USERPROFILE || os.homedir(), 'AppData', 'Local'),
+        'AutoEfficiencyWatcher',
+        'rules.json'
+    );
 
 const MAX_BODY_BYTES = 1024 * 1024; // 1 MB
 const PROCESS_CACHE_TTL_MS = 1500;

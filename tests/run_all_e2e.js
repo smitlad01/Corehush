@@ -13,6 +13,10 @@
 
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
+const net = require('net');
+const crypto = require('crypto');
+const { spawn } = require('child_process');
 const harness = require('./helpers/harness');
 const MockServer = require('./helpers/mock_server');
 const processHelper = require('./helpers/process_helper');
@@ -167,6 +171,29 @@ async function runValidation() {
     process.exit(0);
 }
 
+function getFreePort() {
+    return new Promise((resolve, reject) => {
+        const srv = net.createServer();
+        srv.listen(0, '127.0.0.1', () => {
+            const port = srv.address().port;
+            srv.close(err => (err ? reject(err) : resolve(port)));
+        });
+        srv.on('error', reject);
+    });
+}
+
+async function waitForServerReady(baseUrl, timeoutMs = 8000) {
+    const start = Date.now();
+    while (Date.now() - start < timeoutMs) {
+        try {
+            const res = await harness.httpRequest(`${baseUrl}/api/status`);
+            if (res.statusCode === 200) return;
+        } catch (e) { }
+        await new Promise(r => setTimeout(r, 120));
+    }
+    throw new Error(`Timed out waiting for server at ${baseUrl}`);
+}
+
 async function runTestSuite() {
     if (!jsonOutput) {
         console.log('===========================================================');
@@ -175,39 +202,90 @@ async function runTestSuite() {
         console.log('===========================================================');
     }
 
-    // Load test suites
-    const testFiles = [
-        './tier1_features/test_r1_installer',
-        './tier1_features/test_r2_elevation',
-        './tier1_features/test_r3_autoupdate',
-        './tier1_features/test_r4_autokill',
-        './tier1_features/test_r5_ui_layout',
-        './tier1_features/test_r6_filter_view',
-        './tier1_features/test_r7_opensource',
-        './tier2_boundaries/test_r1_boundary',
-        './tier2_boundaries/test_r2_boundary',
-        './tier2_boundaries/test_r3_boundary',
-        './tier2_boundaries/test_r4_boundary',
-        './tier2_boundaries/test_r5_boundary',
-        './tier2_boundaries/test_r6_boundary',
-        './tier2_boundaries/test_r7_boundary',
-        './tier3_combinations/test_pairwise_interactions',
-        './tier4_realworld/test_realworld_scenarios'
-    ];
+    const repoRoot = path.resolve(__dirname, '..');
+    const port = await getFreePort();
+    const token = crypto.randomBytes(16).toString('hex');
+    const tempDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ehub-e2e-'));
+    const seededRulesPath = path.join(tempDataDir, 'rules.json');
+    fs.writeFileSync(seededRulesPath, JSON.stringify({
+        efficiency: ['notepad'],
+        normal: ['chrome', 'brave'],
+        auto_kill_on_close: ['discord', 'omen'],
+        ban_from_background: [],
+        ram_limits: {}
+    }, null, 2), 'utf8');
 
-    for (const f of testFiles) {
-        try {
-            require(f);
-        } catch (e) {
-            console.error(`Failed to load test suite ${f}: ${e.message}`);
-        }
-    }
+    const mockUpdateServer = new MockServer();
+    const mockUpdateBaseUrl = await mockUpdateServer.start();
+    const updateApiUrl = `${mockUpdateBaseUrl}/repos/smitlad01/Efficiencyhub/releases/latest`;
+    harness.mockUpdateServer = mockUpdateServer;
 
-    const summary = await harness.run({
-        tier: tierFilter,
-        feature: featureFilter,
-        silent: jsonOutput
+    process.env.EH_TEST_PORT = String(port);
+    process.env.EH_TEST_BASE_URL = `http://127.0.0.1:${port}`;
+    process.env.EH_TOKEN = token;
+    process.env.EH_DATA_DIR = tempDataDir;
+    process.env.EH_TEST_RULES_PATH = seededRulesPath;
+    process.env.EH_UPDATE_API_URL = updateApiUrl;
+
+    const serverProc = spawn(process.execPath, [path.join(repoRoot, 'server.js')], {
+        cwd: repoRoot,
+        env: {
+            ...process.env,
+            PORT: String(port),
+            EH_DATA_DIR: tempDataDir,
+            EH_TOKEN: token,
+            EH_UPDATE_API_URL: updateApiUrl
+        },
+        stdio: 'ignore'
     });
+
+    const cleanup = async () => {
+        try { serverProc.kill(); } catch (e) { }
+        try { await mockUpdateServer.stop(); } catch (e) { }
+        try { fs.rmSync(tempDataDir, { recursive: true, force: true }); } catch (e) { }
+    };
+
+    let summary;
+    try {
+        await waitForServerReady(`http://127.0.0.1:${port}`);
+
+        // Load test suites
+        const testFiles = [
+            './tier1_features/test_r1_installer',
+            './tier1_features/test_r2_elevation',
+            './tier1_features/test_r3_autoupdate',
+            './tier1_features/test_r4_autokill',
+            './tier1_features/test_r5_ui_layout',
+            './tier1_features/test_r6_filter_view',
+            './tier1_features/test_r7_opensource',
+            './tier1_features/test_p1_p2_security',
+            './tier2_boundaries/test_r1_boundary',
+            './tier2_boundaries/test_r2_boundary',
+            './tier2_boundaries/test_r3_boundary',
+            './tier2_boundaries/test_r4_boundary',
+            './tier2_boundaries/test_r5_boundary',
+            './tier2_boundaries/test_r6_boundary',
+            './tier2_boundaries/test_r7_boundary',
+            './tier3_combinations/test_pairwise_interactions',
+            './tier4_realworld/test_realworld_scenarios'
+        ];
+
+        for (const f of testFiles) {
+            try {
+                require(f);
+            } catch (e) {
+                console.error(`Failed to load test suite ${f}: ${e.message}`);
+            }
+        }
+
+        summary = await harness.run({
+            tier: tierFilter,
+            feature: featureFilter,
+            silent: jsonOutput
+        });
+    } finally {
+        await cleanup();
+    }
 
     if (jsonOutput) {
         console.log(JSON.stringify(summary, null, 2));
