@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Copyright (c) 2026 Smit Lad. All rights reserved. Proprietary and confidential. See LICENSE. Unauthorized copying, modification or distribution is prohibited.
 /**
  * CoreHush Master E2E Automated Test Runner
  * Executes all 4 tiers of requirement-driven E2E tests with zero external dependencies.

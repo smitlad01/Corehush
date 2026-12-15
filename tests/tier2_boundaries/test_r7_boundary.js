@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Smit Lad. All rights reserved. Proprietary and confidential. See LICENSE. Unauthorized copying, modification or distribution is prohibited.
 /**
  * Tier 2 Boundary Tests: R7 - Repository Hygiene, SemVer & Build Parameters
  * Derived from ORIGINAL_REQUEST.md §R7, PROJECT.md, and Spec Miner 1 report.
@@ -29,7 +30,7 @@ harness.describe('Tier 2 Boundary: Feature R7 - Repository Integrity & Build Par
 
         // Strict SemVer regex
         harness.assertMatches(pkg.version, /^\d+\.\d+\.\d+(-[a-zA-Z0-9.]+)?$/, 'Version must strictly conform to Semantic Versioning (X.Y.Z)');
-        harness.assertEqual(pkg.license, 'MIT', 'License in package.json must be SPDX "MIT"');
+        harness.assertEqual(pkg.license, 'UNLICENSED', 'License in package.json must be "UNLICENSED"');
     }, { tier: 2, feature: 'r7', id: 'T2-R7-02' });
 
     harness.test('T2-R7-03: README.md Section Structure & Code Block Integrity', async () => {

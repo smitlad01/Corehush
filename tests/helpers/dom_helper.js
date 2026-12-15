@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Smit Lad. All rights reserved. Proprietary and confidential. See LICENSE. Unauthorized copying, modification or distribution is prohibited.
 /**
  * CoreHush E2E Test Suite - Lightweight DOM & CSS Helper
  * Inspects HTML structure, CSS rules, and simulates minimal browser DOM environment.

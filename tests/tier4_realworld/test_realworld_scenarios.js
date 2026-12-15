@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Smit Lad. All rights reserved. Proprietary and confidential. See LICENSE. Unauthorized copying, modification or distribution is prohibited.
 /**
  * Tier 4 Real-World Application Scenario Tests: End-to-End Operational Lifecycles
  * Derived from ORIGINAL_REQUEST.md, PROJECT.md, and Explorer 3 report §4.4.

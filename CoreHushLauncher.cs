@@ -1,9 +1,12 @@
+// Copyright (c) 2026 Smit Lad. All rights reserved. Proprietary and confidential. See LICENSE. Unauthorized copying, modification or distribution is prohibited.
 using System;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
 using System.Threading;
 using System.Windows.Forms;
+
+[assembly: System.Reflection.AssemblyCopyright("Copyright © 2026 Smit Lad. All rights reserved.")]
 
 namespace CoreHush
 {

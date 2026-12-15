@@ -5,12 +5,14 @@
 AppName=CoreHush
 AppVersion=2.4.2
 AppPublisher=Smit Lad
+AppCopyright=Copyright (c) 2026 Smit Lad. All rights reserved.
 AppPublisherURL=https://github.com/smitlad01/corehush
 AppSupportURL=https://github.com/smitlad01/corehush
 AppUpdatesURL=https://github.com/smitlad01/corehush
 DefaultDirName={autopf}\CoreHush
 DefaultGroupName=CoreHush
 DisableProgramGroupPage=yes
+LicenseFile=..\LICENSE
 OutputBaseFilename=CoreHush_Setup_v2.4.2
 Compression=lzma
 SolidCompression=yes
@@ -18,9 +20,9 @@ PrivilegesRequired=admin
 ArchitecturesInstallIn64BitMode=x64compatible
 SetupIconFile=..\app.ico
 VersionInfoVersion=2.4.2.0
-VersionInfoCompany=CoreHush Open Source
+VersionInfoCompany=Smit Lad
 VersionInfoDescription=CoreHush System Performance Governor & Task Manager Optimizer
-VersionInfoCopyright=Copyright (c) 2026 Smit Lad & Contributors
+VersionInfoCopyright=Copyright (c) 2026 Smit Lad. All rights reserved.
 VersionInfoProductName=CoreHush
 VersionInfoProductVersion=2.4.2
 

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Smit Lad. All rights reserved. Proprietary and confidential. See LICENSE. Unauthorized copying, modification or distribution is prohibited.
 /**
  * Tier 1 Feature Tests: R5 - UI Simplification & Layout Optimization
  * Derived from ORIGINAL_REQUEST.md §R5, PROJECT.md, and Explorer 3 report.

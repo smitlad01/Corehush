@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Smit Lad. All rights reserved. Proprietary and confidential. See LICENSE. Unauthorized copying, modification or distribution is prohibited.
 'use strict';
 
 const API_BASE = (window.location.protocol === 'file:') ? 'http://127.0.0.1:5252' : '';

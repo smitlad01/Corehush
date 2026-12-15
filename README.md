@@ -1,13 +1,13 @@
 # CoreHush (`smitlad01/CoreHush`)
 
-CoreHush is a free, open-source (MIT) Windows 10/11 process utility (v2.4.2, built with C#/.NET Framework 4.5+ and Node.js 18+) that persistently enables or disables Windows Efficiency Mode (EcoQoS), monitors or trims background RAM/CPU usage, and auto-kills tray apps on window close—without touching Windows Update (`wuauserv`, `tiworker`, `trustedinstaller`) or Windows Defender (`MsMpEng.exe`, `SecurityHealthService.exe`).
+CoreHush is a free-to-use proprietary Windows 10/11 process utility (v2.4.2, built with C#/.NET Framework 4.5+ and Node.js 18+) that persistently enables or disables Windows Efficiency Mode (EcoQoS), monitors or trims background RAM/CPU usage, and auto-kills tray apps on window close—without touching Windows Update (`wuauserv`, `tiworker`, `trustedinstaller`) or Windows Defender (`MsMpEng.exe`, `SecurityHealthService.exe`).
 
 | Feature | CoreHush (`smitlad01/CoreHush`) | Windows Task Manager Efficiency Mode |
 | :--- | :--- | :--- |
 | **Persistence across restarts** | Yes — rules saved in `rules.json` and re-applied automatically | No — resets as soon as the process exits |
 | **Auto-kill on window close** | Yes — terminates lingering tray trees (~500ms window polling) | No — manual End Task only |
 | **Rule-based control** | Yes — EcoQoS, Normal Mode, Auto-Kill, Quarantine, and RAM limits | No — one-off manual toggle per process |
-| **Price & license** | Free, open-source (MIT License) | Built into Windows 11 (proprietary) |
+| **Price & license** | Free for personal use (Proprietary — All Rights Reserved) | Built into Windows 11 (proprietary) |
 
 ![CoreHush Windows 10 and 11 process governor and EcoQoS dashboard preview](https://raw.githubusercontent.com/smitlad01/CoreHush/main/docs/og-preview.png)
 
@@ -15,12 +15,12 @@ CoreHush is a free, open-source (MIT) Windows 10/11 process utility (v2.4.2, bui
 
 ![CoreHush Logo](https://raw.githubusercontent.com/smitlad01/CoreHush/main/docs/icon.png)
 
-### CoreHush (CoreHush) — Open-Source Windows 11 & 10 Process Governor, RAM Trimmer, and Auto-Kill Daemon
+### CoreHush — Windows 11 & 10 Process Governor, RAM Trimmer, and Auto-Kill Daemon
 **Reduce CPU usage and RAM usage, persistently enable or disable Efficiency Mode for any app (Windows EcoQoS), and auto-kill lingering tray processes without breaking your system.**
 
 <sub>Built by **Smit Lad** (`smitlad01`) • `smitlad01 CoreHush` • Official Website: [https://smitlad01.github.io/corehush/](https://smitlad01.github.io/corehush/)</sub>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
 [![Platform: Windows 10 | 11](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6.svg?logo=windows)](SAFETY.md)
 [![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero%20(100%25%20Local)-brightgreen.svg)](PRIVACY.md)
 [![Security Policy](https://img.shields.io/badge/Security-Protected%20Core-emerald.svg)](SECURITY.md)
@@ -78,7 +78,7 @@ Have you ever clicked the `X` button on Discord, Spotify, Steam, or heavy produc
 | **System Process Safety** | Basic warnings | Risky registry edits | **✅ Immutable Protected Core** |
 | **Privacy & Telemetry** | Microsoft telemetry | Often bundled with adware | **✅ Zero Telemetry / 100% Local** |
 | **Kernel Drivers Required** | Built-in | Often unsafe `.sys` drivers | **✅ 100% Userland (No BSODs)** |
-| **License** | Proprietary | Commercial / Closed | **✅ 100% Open Source (MIT)** |
+| **License** | Proprietary | Commercial / Closed | **Proprietary (Free for Personal Use)** |
 
 ---
 
@@ -170,7 +170,7 @@ Verify the integrity of every release binary locally before running (`Get-FileHa
 | `CoreHush_Setup_v2.4.2.exe` | `457A28B36E5E7602C05DB84B5F8A3FF0E8D4D79F42324E68FB004E4AC2B132BA` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/457A28B36E5E7602C05DB84B5F8A3FF0E8D4D79F42324E68FB004E4AC2B132BA) |
 | `CoreHush-v2.4.2-portable.zip` | `68270DACFF23D9843FF9E5CA9FDC4DFD8F5D54750EEDE3FD65FA81F6A1EA5F3F` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/68270DACFF23D9843FF9E5CA9FDC4DFD8F5D54750EEDE3FD65FA81F6A1EA5F3F) |
 
-CoreHush uses documented Win32 APIs (`SetProcessInformation`, `SetPriorityClass`) with zero kernel drivers. Because open-source releases are not signed with a commercial EV certificate, Windows 11 SmartScreen or Smart App Control may prompt on first run—click **More info ➔ Run anyway**, unblock the `.exe` in **Properties**, or use **Option 2 (Portable ZIP)**. Full AV heuristic details and self-compilation instructions are documented in [SAFETY.md](SAFETY.md).
+CoreHush uses documented Win32 APIs (`SetProcessInformation`, `SetPriorityClass`) with zero kernel drivers. Because independent releases are not signed with a commercial EV certificate, Windows 11 SmartScreen or Smart App Control may prompt on first run—click **More info ➔ Run anyway**, unblock the `.exe` in **Properties**, or use **Option 2 (Portable ZIP)**. Full AV heuristic details and self-compilation instructions are documented in [SAFETY.md](SAFETY.md).
 
 ---
 
@@ -282,7 +282,7 @@ Yes. `CoreHush_Setup_v2.4.2.exe` does not bundle Node.js; it checks for **Node.j
 No. CoreHush enforces hardcoded `TerminationExcludes` and `ProtectedCoreApps` lists in `AutoEfficiencyWatcher.cs` and `server.js` that block terminating or quarantining critical Windows OS processes (`explorer`, `taskmgr`, `csrss`, `lsass`, `svchost`, `winlogon`, `wininit`, `smss`, `dwm`, `services`), Windows Update/Defender (`wuauserv`, `usosvc`, `tiworker`, `trustedinstaller`, `msmpeng`, `securityhealthservice`), browsers (`chrome`, `brave`, `msedge`, `firefox`), and editors/tools (`code`, `antigravity`, `agy`, `hp.omen.omencommandcenter`). See [SECURITY.md](SECURITY.md) for the full list.
 
 ### Is CoreHush free and private?
-Yes. CoreHush is 100% open source under the MIT License, runs strictly on `127.0.0.1:5252`, and sends zero telemetry.
+Yes. CoreHush is free to use for personal, non-commercial purposes, runs strictly on `127.0.0.1:5252`, and sends zero telemetry.
 
 ---
 
@@ -296,26 +296,23 @@ Yes. CoreHush is 100% open source under the MIT License, runs strictly on `127.0
 
 ## Contributing
 
-Contributions, bug reports, and feature requests are welcome!
-1. Fork the repository.
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`).
-3. Run the automated test suite to verify all checks pass:
-   ```cmd
-   npm test
-   ```
-4. Commit your changes (`git commit -m 'feat: add amazing feature'`).
-5. Push to the branch (`git push origin feature/AmazingFeature`).
-6. Open a Pull Request.
+External code contributions, pull requests, and forks for redistribution are not accepted. Bug reports and feature requests can be submitted via GitHub Issues. See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
 
 ---
 
 ## License
 
-Distributed under the **MIT License**. See [LICENSE](LICENSE) for more information.
+Copyright (c) 2026 Smit Lad. All rights reserved.
+
+CoreHush is proprietary software. Official releases may be downloaded and used free of charge for personal, non-commercial purposes only. Copying, modification, redistribution, sublicensing, selling, reverse engineering, or reuse of source code or branding assets without prior written permission is prohibited. Versions released up to and including `v2.4.1` remain under the [MIT License](LICENSE-MIT-LEGACY.txt). See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for full terms.
+
+## Copyright & Permissions
+
+For licensing inquiries or written permission, contact: **[PLACEHOLDER: email]**. Unauthorized copying, modification, or distribution will be pursued, including via DMCA takedown notices and applicable legal remedies.
 
 <div align="center">
 
-**[CoreHush (CoreHush) on GitHub](https://github.com/smitlad01/corehush)** • **[Official Website](https://smitlad01.github.io/corehush/)** • **[v2.4.1 Release](https://github.com/smitlad01/corehush/releases/tag/v2.4.1)**<br>
-<sub>Maintained by **Smit Lad (`smitlad01`)** — `smitlad01 CoreHush` • Open-source Windows process governor.</sub>
+**[CoreHush on GitHub](https://github.com/smitlad01/corehush)** • **[Official Website](https://smitlad01.github.io/corehush/)** • **[v2.4.1 Release](https://github.com/smitlad01/corehush/releases/tag/v2.4.1)**<br>
+<sub>Maintained by **Smit Lad (`smitlad01`)** — Proprietary Windows process governor.</sub>
 
 </div>
