@@ -1,6 +1,6 @@
 ---
 name: Bug Report
-about: Create a report to help us improve EfficiencyHub
+about: Create a report to help us improve CoreHush
 title: '[BUG] '
 labels: bug
 assignees: ''
@@ -23,7 +23,7 @@ A clear and concise description of what you expected to happen.
 **Environment Information:**
  - OS Version: [e.g. Windows 11 23H2 (Build 22631)]
  - Node.js Version: [e.g. v20.10.0]
- - EfficiencyHub Version: [e.g. v2.4.0]
+ - CoreHush Version: [e.g. v2.4.0]
  - Running with Administrator Privileges: [Yes / No]
 
 **Additional Context**

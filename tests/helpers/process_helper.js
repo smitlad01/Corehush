@@ -1,5 +1,5 @@
 /**
- * EfficiencyHub E2E Test Suite - Safe Process Helper & Lifecycle Registry
+ * CoreHush E2E Test Suite - Safe Process Helper & Lifecycle Registry
  * Manages test-isolated dummy processes, tracking, and guaranteed cleanup.
  * Zero external npm dependencies.
  */
@@ -108,13 +108,13 @@ class ProcessHelper {
     async spawnDummyProcess(options = {}) {
         const {
             durationSec = 60,
-            name = 'ehub_dummy_app'
+            name = 'corehush_dummy_app'
         } = options;
 
         // Sanitize duration to prevent command injection
         const safeDuration = Math.max(1, parseInt(durationSec, 10) || 60);
         // Normalize name: strip invalid filename chars
-        const safeName = String(name).replace(/[^a-zA-Z0-9_\-]/g, '_') || 'ehub_dummy_app';
+        const safeName = String(name).replace(/[^a-zA-Z0-9_\-]/g, '_') || 'corehush_dummy_app';
 
         this.ensureTemplateExecutable();
 

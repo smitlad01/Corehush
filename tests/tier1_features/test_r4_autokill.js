@@ -160,7 +160,7 @@ harness.describe('Tier 1: Feature R4 - Instant Auto-Kill Rule Enforcement', () =
         const watcherCode = fs.readFileSync(watcherSourcePath, 'utf8');
 
         // Dynamic sync mechanism contract: Named Pipe or AutoResetEvent
-        const hasSyncChannel = /EfficiencyHubSync/i.test(watcherCode) ||
+        const hasSyncChannel = /CoreHushSync/i.test(watcherCode) ||
                                /AutoResetEvent/i.test(watcherCode) ||
                                /FileSystemWatcher/i.test(watcherCode) ||
                                /NamedPipe/i.test(watcherCode);

@@ -1,5 +1,5 @@
 /**
- * EfficiencyHub E2E Test Suite - Core Test Harness & Assertion Engine
+ * CoreHush E2E Test Suite - Core Test Harness & Assertion Engine
  * Zero external npm dependencies. Standard Node.js core library only.
  */
 
@@ -106,7 +106,7 @@ class TestHarness {
         return {
             port,
             baseUrl: process.env.EH_TEST_BASE_URL || `http://127.0.0.1:${port}`,
-            token: process.env.EH_TOKEN || '',
+            token: process.env.CH_TOKEN || '',
             dataDir: process.env.EH_DATA_DIR || path.resolve(__dirname, '..', '..'),
             rulesPath: process.env.EH_TEST_RULES_PATH || path.resolve(__dirname, '..', '..', 'rules.json')
         };
@@ -140,8 +140,8 @@ class TestHarness {
             }
             const headers = Object.assign({}, reqOptions.headers || {});
             const method = (reqOptions.method || 'GET').toUpperCase();
-            if (method === 'POST' && cfg.token && !skipToken && !headers['X-EH-Token'] && !headers['x-eh-token']) {
-                headers['X-EH-Token'] = cfg.token;
+            if (method === 'POST' && cfg.token && !skipToken && !headers['X-CH-Token'] && !headers['x-ch-token']) {
+                headers['X-CH-Token'] = cfg.token;
             }
             reqOptions.headers = headers;
 
@@ -311,7 +311,7 @@ class TestHarness {
         sanityCheckCount++;
         subHarness.assertNotIncludes('hello', 'xyz');
         sanityCheckCount++;
-        subHarness.assertMatches('EfficiencyHub_v2.4.0', /^EfficiencyHub_v\d+\.\d+\.\d+$/);
+        subHarness.assertMatches('CoreHush_v2.4.0', /^CoreHush_v\d+\.\d+\.\d+$/);
         sanityCheckCount++;
         subHarness.assertNotMatches('test.txt', /\.exe$/i);
         sanityCheckCount++;

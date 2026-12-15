@@ -34,7 +34,7 @@ harness.describe('Tier 1: P1/P2 Security & Update Verification', () => {
         harness.assertEqual(res.statusCode, 403, 'Untrusted Host header must return 403');
     }, { tier: 1, feature: 'r2', id: 'T1-P1-02' });
 
-    harness.test('T1-P1-03: POST without X-EH-Token rejected with 403', async () => {
+    harness.test('T1-P1-03: POST without X-CH-Token rejected with 403', async () => {
         const cfg = harness.getServerConfig();
         const res = await harness.httpRequest({
             hostname: '127.0.0.1',
@@ -43,7 +43,7 @@ harness.describe('Tier 1: P1/P2 Security & Update Verification', () => {
             method: 'POST',
             skipToken: true
         }, { target: 'notepad', type: 'efficiency', enabled: true });
-        harness.assertEqual(res.statusCode, 403, 'POST without X-EH-Token must return 403');
+        harness.assertEqual(res.statusCode, 403, 'POST without X-CH-Token must return 403');
     }, { tier: 1, feature: 'r2', id: 'T1-P1-03' });
 
     harness.test('T1-P1-04: Protected apps (firefox, msmpeng, csrss) blocked from auto_kill_on_close and kill', async () => {
@@ -78,8 +78,8 @@ harness.describe('Tier 1: P1/P2 Security & Update Verification', () => {
                 tag_name: 'v9.9.9',
                 assets: [
                     {
-                        name: 'EfficiencyHub_Setup_v9.9.9.exe',
-                        browser_download_url: 'http://127.0.0.1:59999/unreachable/EfficiencyHub_Setup_v9.9.9.exe',
+                        name: 'CoreHush_Setup_v9.9.9.exe',
+                        browser_download_url: 'http://127.0.0.1:59999/unreachable/CoreHush_Setup_v9.9.9.exe',
                         digest: 'sha256:' + 'a'.repeat(64)
                     }
                 ]

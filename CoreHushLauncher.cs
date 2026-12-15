@@ -5,7 +5,7 @@ using System.Net;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace EfficiencyHub
+namespace CoreHush
 {
     class Program
     {
@@ -33,14 +33,14 @@ namespace EfficiencyHub
                 if (string.IsNullOrEmpty(serverScript))
                 {
                     MessageBox.Show(
-                        "Please EXTRACT the ZIP folder before launching EfficiencyHub!\n\n" +
-                        "You opened EfficiencyHub directly from inside 7-Zip, WinRAR, or Windows ZIP preview.\n" +
+                        "Please EXTRACT the ZIP folder before launching CoreHush!\n\n" +
+                        "You opened CoreHush directly from inside 7-Zip, WinRAR, or Windows ZIP preview.\n" +
                         "In preview mode, required server and background components are not extracted.\n\n" +
                         "How to fix this in 10 seconds:\n" +
                         "1. Click the 'Extract' button at the top of 7-Zip / WinRAR (or right-click the .zip file and select 'Extract All').\n" +
                         "2. Open the extracted folder.\n" +
-                        "3. Double-click 'EfficiencyHub.exe' or '1-CLICK-START-HERE.bat'.",
-                        "EfficiencyHub — Extraction Required",
+                        "3. Double-click 'CoreHush.exe' or '1-CLICK-START-HERE.bat'.",
+                        "CoreHush — Extraction Required",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information
                     );
@@ -54,10 +54,10 @@ namespace EfficiencyHub
                 if (!serverStarted)
                 {
                     MessageBox.Show(
-                        "Could not connect to the local EfficiencyHub server.\n\n" +
+                        "Could not connect to the local CoreHush server.\n\n" +
                         "Please verify that Node.js (v18+) is installed and available in PATH (https://nodejs.org).\n" +
-                        "If you prefer an automated setup with all dependencies verified, run 'EfficiencyHub_Setup_v2.4.1.exe'.",
-                        "EfficiencyHub — Startup Notice",
+                        "If you prefer an automated setup with all dependencies verified, run 'CoreHush_Setup_v2.4.1.exe'.",
+                        "CoreHush — Startup Notice",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning
                     );
@@ -76,8 +76,8 @@ namespace EfficiencyHub
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "EfficiencyHub Gateway encountered an unexpected issue:\n" + ex.Message,
-                    "EfficiencyHub",
+                    "CoreHush Gateway encountered an unexpected issue:\n" + ex.Message,
+                    "CoreHush",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning
                 );

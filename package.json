@@ -1,5 +1,5 @@
 {
-  "name": "efficiencyhub",
+  "name": "corehush",
   "version": "2.4.2",
   "description": "Open-source Windows 10/11 utility for persistent EcoQoS Efficiency Mode, background CPU/RAM management, and auto-kill on window close.",
   "main": "server.js",
@@ -12,7 +12,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/smitlad01/Efficiencyhub.git"
+    "url": "https://github.com/smitlad01/corehush.git"
   },
   "keywords": [
     "windows",

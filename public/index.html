@@ -4,17 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="eh-token" content="__EH_TOKEN__">
-    <title>EfficiencyHub</title>
+    <meta name="ch-token" content="__CH_TOKEN__">
+    <title>CoreHush</title>
+    <link rel="icon" type="image/png" href="icon.png">
     <link rel="stylesheet" href="app.css">
 </head>
 
 <body>
     <header class="app-header">
         <div class="identity-lockup">
+            <img src="icon.png" alt="CoreHush Logo" class="brand-logo">
             <div>
                 <div class="title-primary">
-                    EfficiencyHub
+                    CoreHush
                     <span class="tag-ver">v2.4</span>
                 </div>
                 <div class="title-sub">Windows process governor</div>
@@ -41,7 +43,7 @@
     </header>
 
     <div id="offlineGatewayNotice" class="offline-gateway-banner" style="display: none;">
-        <span>Offline gateway: run <strong>EfficiencyHub.exe</strong> for live process telemetry and enforcement.</span>
+        <span>Offline gateway: run <strong>CoreHush.exe</strong> for live process telemetry and enforcement.</span>
         <button class="btn" type="button" data-action="check-gateway">Connect gateway</button>
     </div>
 
@@ -54,7 +56,7 @@
     </div>
 
     <div id="updateNotification" class="update-banner" style="display: none;">
-        <span id="updateText">EfficiencyHub update available.</span>
+        <span id="updateText">CoreHush update available.</span>
         <button id="btnApplyUpdate" class="btn btn-primary" type="button" data-action="apply-update">Restart and apply</button>
     </div>
 

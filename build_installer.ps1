@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds the standalone EfficiencyHub Windows installer executable using Inno Setup.
+    Builds the standalone CoreHush Windows installer executable using Inno Setup.
 .PARAMETER OutputDir
     Optional custom output directory for the compiled installer executable.
 #>
@@ -17,18 +17,18 @@ if (-not $root) { $root = Get-Location }
 if (-not $OutputDir) { $OutputDir = Join-Path $root "dist" }
 
 Write-Host "=============================================" -ForegroundColor Cyan
-Write-Host " EfficiencyHub Standalone Installer Builder  " -ForegroundColor Cyan
+Write-Host " CoreHush Standalone Installer Builder  " -ForegroundColor Cyan
 Write-Host "=============================================" -ForegroundColor Cyan
 
 # 1. Validate required source inputs
 $requiredFiles = @(
-    (Join-Path $root "EfficiencyHub.exe"),
+    (Join-Path $root "CoreHush.exe"),
     (Join-Path $root "app.ico"),
     (Join-Path $root "server.js"),
     (Join-Path $root "AutoEfficiencyWatcher.exe"),
     (Join-Path $root "rules.json"),
     (Join-Path $root "public\index.html"),
-    (Join-Path $root "installer\EfficiencyHubSetup.iss")
+    (Join-Path $root "installer\CoreHushSetup.iss")
 )
 
 foreach ($filePath in $requiredFiles) {
@@ -63,7 +63,7 @@ foreach ($candidate in $isccCandidates) {
     }
 }
 
-$issFile = Join-Path $root "installer\EfficiencyHubSetup.iss"
+$issFile = Join-Path $root "installer\CoreHushSetup.iss"
 
 if ($isccPath) {
     Write-Host "[*] Compiling installer with ISCC: $isccPath" -ForegroundColor Yellow

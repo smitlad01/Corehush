@@ -2,26 +2,26 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 [Setup]
-AppName=EfficiencyHub
+AppName=CoreHush
 AppVersion=2.4.2
 AppPublisher=Smit Lad
-AppPublisherURL=https://github.com/smitlad01/Efficiencyhub
-AppSupportURL=https://github.com/smitlad01/Efficiencyhub
-AppUpdatesURL=https://github.com/smitlad01/Efficiencyhub
-DefaultDirName={autopf}\EfficiencyHub
-DefaultGroupName=EfficiencyHub
+AppPublisherURL=https://github.com/smitlad01/corehush
+AppSupportURL=https://github.com/smitlad01/corehush
+AppUpdatesURL=https://github.com/smitlad01/corehush
+DefaultDirName={autopf}\CoreHush
+DefaultGroupName=CoreHush
 DisableProgramGroupPage=yes
-OutputBaseFilename=EfficiencyHub_Setup_v2.4.2
+OutputBaseFilename=CoreHush_Setup_v2.4.2
 Compression=lzma
 SolidCompression=yes
 PrivilegesRequired=admin
 ArchitecturesInstallIn64BitMode=x64compatible
 SetupIconFile=..\app.ico
 VersionInfoVersion=2.4.2.0
-VersionInfoCompany=EfficiencyHub Open Source
-VersionInfoDescription=EfficiencyHub System Performance Governor & Task Manager Optimizer
+VersionInfoCompany=CoreHush Open Source
+VersionInfoDescription=CoreHush System Performance Governor & Task Manager Optimizer
 VersionInfoCopyright=Copyright (c) 2026 Smit Lad & Contributors
-VersionInfoProductName=EfficiencyHub
+VersionInfoProductName=CoreHush
 VersionInfoProductVersion=2.4.2
 
 [Languages]
@@ -31,7 +31,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "..\EfficiencyHub.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\CoreHush.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\1-CLICK-START-HERE.bat"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README_FIRST.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\app.ico"; DestDir: "{app}"; Flags: ignoreversion
@@ -41,11 +41,11 @@ Source: "..\rules.json"; DestDir: "{app}"; Flags: ignoreversion onlyifdoesntexis
 Source: "..\public\*"; DestDir: "{app}\public"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\EfficiencyHub"; Filename: "{app}\EfficiencyHub.exe"; IconFilename: "{app}\app.ico"
-Name: "{autodesktop}\EfficiencyHub"; Filename: "{app}\EfficiencyHub.exe"; IconFilename: "{app}\app.ico"; Tasks: desktopicon
+Name: "{group}\CoreHush"; Filename: "{app}\CoreHush.exe"; IconFilename: "{app}\app.ico"
+Name: "{autodesktop}\CoreHush"; Filename: "{app}\CoreHush.exe"; IconFilename: "{app}\app.ico"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\EfficiencyHub.exe"; Description: "{cm:LaunchProgram,EfficiencyHub}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\CoreHush.exe"; Description: "{cm:LaunchProgram,CoreHush}"; Flags: nowait postinstall skipifsilent
 
 [Code]
 function ProbeNodeExe(const NodePath: String): Boolean;
@@ -158,7 +158,7 @@ begin
   if not IsAdminLoggedOn() then
   begin
     if not WizardSilent() then
-      MsgBox('Administrator privileges are required to install EfficiencyHub.' + #13#10 +
+      MsgBox('Administrator privileges are required to install CoreHush.' + #13#10 +
              'Please right-click the setup file and select "Run as administrator".',
              mbCriticalError, MB_OK);
     Result := False;
@@ -176,7 +176,7 @@ begin
   if (not regSuccess) or (releaseKey < 378389) then
   begin
     if not WizardSilent() then
-      MsgBox('EfficiencyHub requires Microsoft .NET Framework 4.5 or higher.' + #13#10 +
+      MsgBox('CoreHush requires Microsoft .NET Framework 4.5 or higher.' + #13#10 +
              'Please install .NET Framework 4.5 or later before running this installer.',
              mbCriticalError, MB_OK);
     Result := False;
@@ -187,7 +187,7 @@ begin
   if not HasNodeJs() then
   begin
     if not WizardSilent() then
-      MsgBox('EfficiencyHub requires the Node.js runtime to be installed and available in PATH.' + #13#10 +
+      MsgBox('CoreHush requires the Node.js runtime to be installed and available in PATH.' + #13#10 +
              'Please install Node.js (v18+) from https://nodejs.org before continuing.',
              mbCriticalError, MB_OK);
     Result := False;

@@ -149,7 +149,7 @@ harness.describe('Tier 4: Real-World Operational Workflows', () => {
             // Stage release v2.9.0 on mock server
             mockServer.mockGitHubRelease({
                 tagName: 'v2.9.0',
-                assetName: 'EfficiencyHub_Setup_v2.9.0.exe',
+                assetName: 'CoreHush_Setup_v2.9.0.exe',
                 assetSize: 1024 * 64,
                 bodyText: 'E2E Full Lifecycle Release'
             });

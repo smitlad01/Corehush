@@ -1,6 +1,6 @@
 ---
 name: Feature Request
-about: Suggest an idea or enhancement for EfficiencyHub
+about: Suggest an idea or enhancement for CoreHush
 title: '[FEATURE] '
 labels: enhancement
 assignees: ''

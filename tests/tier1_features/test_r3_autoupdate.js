@@ -36,7 +36,7 @@ harness.describe('Tier 1: Feature R3 - In-App Background Auto-Update System', ()
     harness.test('T1-R3-01: Release Check — Newer Version Detection', async () => {
         mockServer.mockGitHubRelease({
             tagName: 'v3.0.0',
-            assetName: 'EfficiencyHub_Setup_v3.0.0.exe',
+            assetName: 'CoreHush_Setup_v3.0.0.exe',
             assetSize: 1024 * 64,
             bodyText: 'Major version upgrade with enhanced governor'
         });
@@ -59,7 +59,7 @@ harness.describe('Tier 1: Feature R3 - In-App Background Auto-Update System', ()
     harness.test('T1-R3-02: Release Check — Up-to-Date / No Newer Version', async () => {
         mockServer.mockGitHubRelease({
             tagName: 'v1.0.0', // Lower than current 2.4.0
-            assetName: 'EfficiencyHub_Setup_v1.0.0.exe'
+            assetName: 'CoreHush_Setup_v1.0.0.exe'
         });
 
         const res = await harness.httpRequest({
@@ -77,7 +77,7 @@ harness.describe('Tier 1: Feature R3 - In-App Background Auto-Update System', ()
     harness.test('T1-R3-03: Background Update Download Execution (POST /api/updates/download)', async () => {
         mockServer.mockGitHubRelease({
             tagName: 'v2.5.0',
-            assetName: 'EfficiencyHub_Setup_v2.5.0.exe',
+            assetName: 'CoreHush_Setup_v2.5.0.exe',
             assetSize: 1024 * 32
         });
 

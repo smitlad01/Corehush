@@ -1,5 +1,5 @@
 /**
- * EfficiencyHub E2E Test Suite - Dynamic Mock HTTP Server
+ * CoreHush E2E Test Suite - Dynamic Mock HTTP Server
  * Used for simulating GitHub Releases, background asset downloads, and backend mock endpoints.
  * Zero external npm dependencies.
  */
@@ -66,7 +66,7 @@ class MockServer {
     mockGitHubRelease(options = {}) {
         const {
             tagName = 'v2.5.0',
-            assetName = 'EfficiencyHub_Setup_v2.5.0.exe',
+            assetName = 'CoreHush_Setup_v2.5.0.exe',
             assetSize = 1024 * 128, // 128 KB dummy binary
             bodyText = 'Automated E2E update release payload',
             omitChecksum = false
@@ -89,7 +89,7 @@ class MockServer {
             }
             this.sendJson(res, 200, {
                 tag_name: tagName,
-                name: `EfficiencyHub Release ${tagName}`,
+                name: `CoreHush Release ${tagName}`,
                 body: bodyText,
                 draft: false,
                 prerelease: false,

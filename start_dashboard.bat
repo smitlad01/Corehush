@@ -1,16 +1,16 @@
 @echo off
-:: Launcher for EfficiencyHub Dashboard
+:: Launcher for CoreHush Dashboard
 
 cd /d "%~dp0"
 
 :: Check if server is already responding
 powershell -Command "try { (Invoke-WebRequest -Uri 'http://127.0.0.1:5252/api/rules' -UseBasicParsing -TimeoutSec 1).StatusCode } catch { exit 1 }" >nul 2>&1
 if %errorLevel% neq 0 (
-    echo Starting EfficiencyHub Server on http://localhost:5252 ...
+    echo Starting CoreHush Server on http://localhost:5252 ...
     powershell -NoProfile -Command "Start-Process -FilePath 'node' -ArgumentList 'server.js' -WorkingDirectory '%~dp0' -WindowStyle Hidden"
     timeout /t 2 /nobreak >nul
 ) else (
-    echo EfficiencyHub Server is already running.
+    echo CoreHush Server is already running.
 )
 
 :: Try opening as an app window in Chrome, otherwise default browser

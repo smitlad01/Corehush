@@ -9,8 +9,8 @@ const { exec, execSync, execFile, spawn } = require('child_process');
 
 const PORT = Number(process.env.PORT) || 5252;
 const VERSION = '2.4.2';
-const EH_TOKEN = process.env.EH_TOKEN || crypto.randomBytes(24).toString('hex');
-const DEFAULT_UPDATE_API_URL = 'https://api.github.com/repos/smitlad01/Efficiencyhub/releases/latest';
+const CH_TOKEN = process.env.CH_TOKEN || crypto.randomBytes(24).toString('hex');
+const DEFAULT_UPDATE_API_URL = 'https://api.github.com/repos/smitlad01/CoreHush/releases/latest';
 const UPDATE_API_URL = process.env.EH_UPDATE_API_URL || DEFAULT_UPDATE_API_URL;
 const PUBLIC_DIR = path.resolve(__dirname, 'public');
 const DATA_DIR = process.env.EH_DATA_DIR ? path.resolve(process.env.EH_DATA_DIR) : null;
@@ -190,7 +190,7 @@ function compareSemVer(v1, v2) {
 
 function signalWatcher(cmd = 'RELOAD') {
     try {
-        const client = net.connect('\\\\.\\pipe\\EfficiencyHubSync', () => {
+        const client = net.connect('\\\\.\\pipe\\CoreHushSync', () => {
             client.write(cmd + '\n');
             client.end();
         });
@@ -292,7 +292,7 @@ function writeFileAtomicSync(filePath, data) {
 
 function saveRules(rules) {
     if (lastRulesReadFailed) {
-        console.error('[EfficiencyHub] Refusing to overwrite rules.json because the last read/parse failed.');
+        console.error('[CoreHush] Refusing to overwrite rules.json because the last read/parse failed.');
         return false;
     }
     const normalized = normalizeRulesShape(rules);
@@ -552,11 +552,11 @@ function stripMatching(arr, t) {
 }
 
 const applyEcoScript = `
-$target = ($env:EHUB_TARGET + '').ToLowerInvariant().Trim() -replace '\\.exe$', ''
-$enableEco = ($env:EHUB_ECO -eq '1')
+$target = ($env:COREHUSH_TARGET + '').ToLowerInvariant().Trim() -replace '\\.exe$', ''
+$enableEco = ($env:COREHUSH_ECO -eq '1')
 $extraPids = @{}
-if ($env:EHUB_PIDS) {
-    foreach ($part in ($env:EHUB_PIDS -split ',')) {
+if ($env:COREHUSH_PIDS) {
+    foreach ($part in ($env:COREHUSH_PIDS -split ',')) {
         $p = 0
         if ([int]::TryParse($part.Trim(), [ref]$p) -and $p -gt 0) { $extraPids[$p] = $true }
     }
@@ -636,7 +636,7 @@ function applyEcoQoSToProcess(target, enableEco) {
             'powershell.exe',
             ['-NoProfile', '-EncodedCommand', applyEcoEncoded],
             {
-                env: { ...process.env, EHUB_TARGET: target, EHUB_ECO: enableEco ? '1' : '0', EHUB_PIDS: svcPids.join(',') },
+                env: { ...process.env, COREHUSH_TARGET: target, COREHUSH_ECO: enableEco ? '1' : '0', COREHUSH_PIDS: svcPids.join(',') },
                 timeout: 5000
             },
             (err, stdout) => {
@@ -695,7 +695,7 @@ function downloadWithRedirects(targetUrl, tempFile, maxRedirects = 5) {
         const client = parsed.protocol === 'https:' ? https : http;
         const reqDl = client.get(
             targetUrl,
-            { headers: { 'User-Agent': `EfficiencyHub-Updater/${VERSION}` }, timeout: 15000 },
+            { headers: { 'User-Agent': `CoreHush-Updater/${VERSION}` }, timeout: 15000 },
             resp => {
                 if (resp.statusCode >= 300 && resp.statusCode < 400 && resp.headers.location) {
                     resp.resume();
@@ -763,7 +763,7 @@ function fetchTextWithRedirects(targetUrl, maxRedirects = 5) {
         const client = parsed.protocol === 'https:' ? https : http;
         const reqGet = client.get(
             targetUrl,
-            { headers: { 'User-Agent': `EfficiencyHub-Updater/${VERSION}` }, timeout: 10000 },
+            { headers: { 'User-Agent': `CoreHush-Updater/${VERSION}` }, timeout: 10000 },
             resp => {
                 if (resp.statusCode >= 300 && resp.statusCode < 400 && resp.headers.location) {
                     resp.resume();
@@ -829,9 +829,9 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST') {
-        const token = String(req.headers['x-eh-token'] || '');
-        if (!token || token !== EH_TOKEN) {
-            sendJson(res, 403, { error: 'Forbidden: Invalid or missing X-EH-Token' });
+        const token = String(req.headers['x-ch-token'] || '');
+        if (!token || token !== CH_TOKEN) {
+            sendJson(res, 403, { error: 'Forbidden: Invalid or missing X-CH-Token' });
             return;
         }
     }
@@ -958,7 +958,7 @@ const server = http.createServer(async (req, res) => {
             path: parsedTarget.pathname + (parsedTarget.search || ''),
             method: 'GET',
             headers: {
-                'User-Agent': `EfficiencyHub-Updater/${VERSION}`,
+                'User-Agent': `CoreHush-Updater/${VERSION}`,
                 'Accept': 'application/vnd.github.v3+json'
             },
             timeout: 3500
@@ -983,7 +983,7 @@ const server = http.createServer(async (req, res) => {
                     const latestVer = match[1];
                     const isNewer = compareSemVer(latestVer, VERSION) > 0;
                     const assets = Array.isArray(release.assets) ? release.assets : [];
-                    const setupAsset = assets.find(a => /EfficiencyHub_Setup.*\.exe$/i.test(String((a && a.name) || '')));
+                    const setupAsset = assets.find(a => /CoreHush_Setup.*\.exe$/i.test(String((a && a.name) || '')));
                     const assetUrl = setupAsset ? (setupAsset.browser_download_url || setupAsset.url || '') : '';
                     const validAssetUrl = assetUrl && isAllowedUpdateUrl(assetUrl) ? assetUrl : '';
                     const directSha = setupAsset ? parseSha256Hex(setupAsset.digest) : null;
@@ -1042,7 +1042,7 @@ const server = http.createServer(async (req, res) => {
             } catch (e) { }
 
             const downloadUrl = updateState.downloadUrl;
-            const tempFile = path.join(os.tmpdir(), 'EfficiencyHub_Setup_Latest.exe');
+            const tempFile = path.join(os.tmpdir(), 'CoreHush_Setup_Latest.exe');
             updateState.file = tempFile;
             updateState.verified = false;
             updateState.status = 'downloading';
@@ -1567,7 +1567,7 @@ const server = http.createServer(async (req, res) => {
         } else {
             res.writeHead(200, { 'Content-Type': contentType });
             if (relPath === 'index.html') {
-                res.end(content.toString('utf8').replace('__EH_TOKEN__', EH_TOKEN));
+                res.end(content.toString('utf8').replace('__CH_TOKEN__', CH_TOKEN));
             } else {
                 res.end(content);
             }
@@ -1584,12 +1584,12 @@ server.on('error', err => {
         }, 250);
         return;
     }
-    console.error(`[EfficiencyHub] Server listen error:`, err);
+    console.error(`[CoreHush] Server listen error:`, err);
     process.exit(1);
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-    console.log(`[EfficiencyHub] Server running on http://127.0.0.1:${PORT}`);
+    console.log(`[CoreHush] Server running on http://127.0.0.1:${PORT}`);
     // If server started elevated, ensure AutoEfficiencyWatcher is also running elevated
     if (isElevatedCache) {
         const watcherExe = path.join(__dirname, 'AutoEfficiencyWatcher.exe');

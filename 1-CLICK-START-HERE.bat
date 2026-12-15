@@ -1,7 +1,7 @@
 @echo off
-title EfficiencyHub Gateway
+title CoreHush Gateway
 echo =======================================================
-echo          Starting EfficiencyHub Performance Optimizer
+echo          Starting CoreHush Performance Optimizer
 echo =======================================================
 cd /d "%~dp0"
 
@@ -13,5 +13,5 @@ if not exist "%~dp0server.js" (
     exit /b 1
 )
 
-start "" "%~dp0EfficiencyHub.exe"
+start "" "%~dp0CoreHush.exe"
 exit /b 0

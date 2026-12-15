@@ -1,17 +1,17 @@
 'use strict';
 
 const API_BASE = (window.location.protocol === 'file:') ? 'http://127.0.0.1:5252' : '';
-const EH_TOKEN = (function () {
-    const meta = typeof document.querySelector === 'function' ? document.querySelector('meta[name="eh-token"]') : null;
+const CH_TOKEN = (function () {
+    const meta = typeof document.querySelector === 'function' ? document.querySelector('meta[name="ch-token"]') : null;
     const val = meta && meta.content ? meta.content : '';
-    return val === '__EH_TOKEN__' ? '' : val;
+    return val === '__CH_TOKEN__' ? '' : val;
 })();
 
 function apiFetch(pathOrUrl, options = {}) {
     const opts = { ...options };
     const headers = Object.assign({}, opts.headers || {});
-    if ((opts.method || 'GET').toUpperCase() === 'POST' && EH_TOKEN) {
-        headers['X-EH-Token'] = EH_TOKEN;
+    if ((opts.method || 'GET').toUpperCase() === 'POST' && CH_TOKEN) {
+        headers['X-CH-Token'] = CH_TOKEN;
     }
     opts.headers = headers;
     const target = /^https?:\/\//i.test(pathOrUrl) ? pathOrUrl : (API_BASE + pathOrUrl);
@@ -1231,11 +1231,11 @@ async function checkGatewayConnection() {
 
 let elevationPollInterval = null;
 let isElevatedState = false;
-let elevationDismissed = sessionStorage.getItem('ehub_elev_dismissed') === '1';
+let elevationDismissed = sessionStorage.getItem('corehush_elev_dismissed') === '1';
 
 function dismissElevationBanner() {
     elevationDismissed = true;
-    sessionStorage.setItem('ehub_elev_dismissed', '1');
+    sessionStorage.setItem('corehush_elev_dismissed', '1');
     const banner = document.getElementById('elevationPrompt');
     if (banner) banner.style.display = 'none';
 }
@@ -1351,7 +1351,7 @@ async function checkForUpdates() {
         const banner = document.getElementById('updateNotification');
         if (data.updateAvailable && banner) {
             const txt = document.getElementById('updateText');
-            if (txt) txt.textContent = `EfficiencyHub v${data.latestVersion} is available.`;
+            if (txt) txt.textContent = `CoreHush v${data.latestVersion} is available.`;
             banner.style.display = 'flex';
         }
     } catch (e) {

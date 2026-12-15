@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CoreHush vs Task Manager Efficiency Mode — Comparison</title>
+  <meta name="description" content="Factual comparison between CoreHush (smitlad01/CoreHush) and Windows 11 Task Manager Efficiency mode: persistence, auto-kill, rules, and licensing." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://smitlad01.github.io/corehush/corehush-vs-task-manager-efficiency-mode.html" />
+  <link rel="icon" type="image/png" href="https://smitlad01.github.io/corehush/icon.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "CoreHush vs Task Manager Efficiency Mode",
+    "description": "Comparison of Windows 11 Task Manager Efficiency mode and CoreHush across persistence, auto-kill on close, rule-based management, and open-source licensing.",
+    "dateModified": "2026-12-14",
+    "author": {
+      "@type": "Person",
+      "name": "Smit Lad",
+      "alternateName": "smitlad01",
+      "url": "https://github.com/smitlad01"
+    },
+    "about": {
+      "@type": "SoftwareApplication",
+      "name": "CoreHush",
+      "operatingSystem": "Windows 10, Windows 11",
+      "applicationCategory": "UtilitiesApplication",
+      "url": "https://smitlad01.github.io/corehush/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --muted: #8b949e; --link: #58a6ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 860px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 0.75rem; }
+    h2 { font-size: 1.35rem; margin: 2rem 0 0.75rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.95rem; }
+    th, td { border: 1px solid var(--border); padding: 0.65rem 0.8rem; text-align: left; }
+    th { background: var(--surface); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #21262d; padding: 0.15rem 0.35rem; border-radius: 4px; font-size: 0.9em; }
+    footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <p><a href="https://smitlad01.github.io/corehush/">← Back to CoreHush</a></p>
+    <h1>CoreHush vs Task Manager Efficiency Mode</h1>
+    <p>Windows 11 includes Efficiency mode inside Task Manager, while <strong>CoreHush</strong> (<code>smitlad01/CoreHush</code>) is an open-source desktop utility built on the same documented Win32 EcoQoS APIs. Here is how they differ in day-to-day use.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Capability</th>
+          <th>CoreHush (<code>smitlad01/CoreHush</code>)</th>
+          <th>Windows Task Manager Efficiency Mode</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Persistence across restarts</strong></td>
+          <td>Yes — rules are saved in <code>rules.json</code> and re-applied automatically on launch</td>
+          <td>No — resets as soon as the process exits or restarts</td>
+        </tr>
+        <tr>
+          <td><strong>Auto-kill on window close</strong></td>
+          <td>Yes — terminates lingering tray process trees (~500ms window polling)</td>
+          <td>No — requires manual End Task</td>
+        </tr>
+        <tr>
+          <td><strong>Rule-based control</strong></td>
+          <td>Yes — per-app EcoQoS, Normal Mode, Auto-Kill, Quarantine, and advisory/opt-in RAM limits</td>
+          <td>No — manual per-PID toggle only</td>
+        </tr>
+        <tr>
+          <td><strong>Price &amp; license</strong></td>
+          <td>Free, open-source (MIT License)</td>
+          <td>Built into Windows 11 (proprietary)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>When Task Manager Is Enough</h2>
+    <p>If you only want to throttle a runaway process once during a single session, Task Manager requires zero extra software.</p>
+
+    <h2>When CoreHush Helps</h2>
+    <p>If you want Electron apps, game launchers, or background updaters to stay in Efficiency Mode every time they start—or close completely when you click <code>X</code>—CoreHush automates those rules locally on <code>127.0.0.1:5252</code> without kernel drivers or telemetry, while protecting Windows Update and Windows Defender via hardcoded exclude lists.</p>
+
+    <footer>
+      <p>
+        <a href="https://smitlad01.github.io/corehush/">CoreHush Home</a> •
+        <a href="https://smitlad01.github.io/corehush/keep-efficiency-mode-on-permanently-windows-11.html">Keep Efficiency Mode on Permanently</a> •
+        <a href="https://github.com/smitlad01/corehush">GitHub (smitlad01/CoreHush)</a>
+      </p>
+    </footer>
+  </main>
+</body>
+</html>

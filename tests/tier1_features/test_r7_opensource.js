@@ -28,7 +28,7 @@ harness.describe('Tier 1: Feature R7 - Open Source Repository & Release Preparat
         harness.assertTrue(fs.existsSync(PACKAGE_JSON_PATH), 'package.json must exist');
         const pkg = JSON.parse(fs.readFileSync(PACKAGE_JSON_PATH, 'utf8'));
 
-        harness.assertEqual(pkg.name.toLowerCase(), 'efficiencyhub', 'Package name must be efficiencyhub');
+        harness.assertEqual(pkg.name.toLowerCase(), 'corehush', 'Package name must be corehush');
         harness.assertTrue(Boolean(pkg.version), 'Package version must be defined');
         harness.assertTrue(Boolean(pkg.scripts), 'Package scripts object must be defined');
 
@@ -53,7 +53,7 @@ harness.describe('Tier 1: Feature R7 - Open Source Repository & Release Preparat
         const readme = fs.readFileSync(README_PATH, 'utf8');
 
         // Verify required sections per acceptance criteria
-        harness.assertMatches(readme, /#\s+EfficiencyHub/i, 'README must have EfficiencyHub main title');
+        harness.assertMatches(readme, /#\s+CoreHush/i, 'README must have CoreHush main title');
         harness.assertMatches(readme, /##\s+Features/i, 'README must have Features section');
         harness.assertMatches(readme, /##\s+Prerequisites/i, 'README must have Prerequisites section');
         harness.assertMatches(readme, /##\s+Installation/i, 'README must have Installation section');
@@ -66,9 +66,9 @@ harness.describe('Tier 1: Feature R7 - Open Source Repository & Release Preparat
         const readme = fs.existsSync(README_PATH) ? fs.readFileSync(README_PATH, 'utf8') : '';
         const pkg = fs.existsSync(PACKAGE_JSON_PATH) ? fs.readFileSync(PACKAGE_JSON_PATH, 'utf8') : '';
 
-        const referencesRepo = /github\.com\/smitlad01\/Efficiencyhub/i.test(readme) ||
-                               /github\.com\/smitlad01\/Efficiencyhub/i.test(pkg);
-        harness.assertTrue(referencesRepo, 'Project documentation or package.json must reference canonical repo https://github.com/smitlad01/Efficiencyhub.git');
+        const referencesRepo = /github\.com\/smitlad01\/CoreHush/i.test(readme) ||
+                               /github\.com\/smitlad01\/CoreHush/i.test(pkg);
+        harness.assertTrue(referencesRepo, 'Project documentation or package.json must reference canonical repo https://github.com/smitlad01/corehush.git');
     }, { tier: 1, feature: 'r7', id: 'T1-R7-05' });
 
 });

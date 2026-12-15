@@ -8,14 +8,14 @@ const path = require('path');
 const harness = require('../helpers/harness');
 
 const WORKSPACE_ROOT = path.resolve(__dirname, '..', '..');
-const ISS_PATH = path.join(WORKSPACE_ROOT, 'installer', 'EfficiencyHubSetup.iss');
+const ISS_PATH = path.join(WORKSPACE_ROOT, 'installer', 'CoreHushSetup.iss');
 const BUILD_SCRIPT_PATH = path.join(WORKSPACE_ROOT, 'build_installer.ps1');
 
 function readSetupScript() {
     if (fs.existsSync(ISS_PATH)) {
         return fs.readFileSync(ISS_PATH, 'utf8');
     }
-    const rootIss = path.join(WORKSPACE_ROOT, 'EfficiencyHubSetup.iss');
+    const rootIss = path.join(WORKSPACE_ROOT, 'CoreHushSetup.iss');
     if (fs.existsSync(rootIss)) {
         return fs.readFileSync(rootIss, 'utf8');
     }
@@ -65,7 +65,7 @@ harness.describe('Tier 2 Boundary: Feature R1 - Installer & Pre-flight Errors', 
         harness.assertTrue(issContent !== null, 'Inno Setup script must exist');
 
         // Validate that default directory uses proper Inno Setup macros
-        harness.assertMatches(issContent, /DefaultDirName\s*=\s*\{auto(pf|pf32|pf64)\}\\EfficiencyHub/i, 'DefaultDirName must target {autopf}\\EfficiencyHub');
+        harness.assertMatches(issContent, /DefaultDirName\s*=\s*\{auto(pf|pf32|pf64)\}\\CoreHush/i, 'DefaultDirName must target {autopf}\\CoreHush');
     }, { tier: 2, feature: 'r1', id: 'T2-R1-05' });
 
 });

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    PowerShell Wrapper for EfficiencyHub E2E Test Suite.
+    PowerShell Wrapper for CoreHush E2E Test Suite.
 .DESCRIPTION
     Executes automated opaque-box requirement verification tests across Tiers 1-4.
 .PARAMETER Tier

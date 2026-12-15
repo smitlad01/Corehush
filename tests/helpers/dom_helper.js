@@ -1,5 +1,5 @@
 /**
- * EfficiencyHub E2E Test Suite - Lightweight DOM & CSS Helper
+ * CoreHush E2E Test Suite - Lightweight DOM & CSS Helper
  * Inspects HTML structure, CSS rules, and simulates minimal browser DOM environment.
  * Zero external npm dependencies.
  */

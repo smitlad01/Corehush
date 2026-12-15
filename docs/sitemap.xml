@@ -1,15 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://smitlad01.github.io/Efficiencyhub/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://smitlad01.github.io/corehush/</loc>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://smitlad01.github.io/Efficiencyhub/llms.txt</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://smitlad01.github.io/corehush/llms.txt</loc>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://smitlad01.github.io/corehush/keep-efficiency-mode-on-permanently-windows-11.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://smitlad01.github.io/corehush/corehush-vs-task-manager-efficiency-mode.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 </urlset>

@@ -1,4 +1,4 @@
-name: EfficiencyHub CI
+name: CoreHush CI
 
 on:
   push:

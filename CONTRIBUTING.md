@@ -1,6 +1,6 @@
-# Contributing to EfficiencyHub
+# Contributing to CoreHush
 
-Thank you for your interest in contributing to EfficiencyHub! We welcome contributions to make Windows cleaner, faster, and more energy-efficient for everyone.
+Thank you for your interest in contributing to CoreHush! We welcome contributions to make Windows cleaner, faster, and more energy-efficient for everyone.
 
 ---
 
@@ -14,8 +14,8 @@ We are committed to providing a welcoming and harassment-free environment for al
 
 1. **Clone the repository**:
    ```cmd
-   git clone https://github.com/smitlad01/Efficiencyhub.git
-   cd Efficiencyhub
+   git clone https://github.com/smitlad01/corehush.git
+   cd CoreHush
    ```
 
 2. **Install dependencies**:
@@ -42,7 +42,7 @@ We are committed to providing a welcoming and harassment-free environment for al
 
 ## Testing Guidelines
 
-EfficiencyHub maintains an automated End-to-End test suite across four tiers:
+CoreHush maintains an automated End-to-End test suite across four tiers:
 - **Tier 1**: Feature specification contracts (R1–R7)
 - **Tier 2**: Boundary conditions and error defense
 - **Tier 3**: Pairwise cross-feature interactions

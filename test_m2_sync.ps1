@@ -9,8 +9,8 @@ Write-Host "AutoEfficiencyWatcher running with PID: $initialPid"
 
 $pipes = [System.IO.Directory]::GetFiles("\\.\\pipe\\") | Where-Object { $_ -like "*Efficiency*" }
 Write-Host "Found Named Pipes: $($pipes -join ', ')"
-if (-not ($pipes -match "EfficiencyHubSync")) {
-    Write-Error "Pipe EfficiencyHubSync not found!"
+if (-not ($pipes -match "CoreHushSync")) {
+    Write-Error "Pipe CoreHushSync not found!"
     exit 1
 }
 

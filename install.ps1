@@ -1,5 +1,5 @@
-﻿# EfficiencyHub Automated Windows Installer & Gateway Script
-# Downloads from a pinned release tag, verifies SHA-256, unblocks Mark-of-the-Web, and launches EfficiencyHub
+# CoreHush Automated Windows Installer & Gateway Script
+# Downloads from a pinned release tag, verifies SHA-256, unblocks Mark-of-the-Web, and launches CoreHush
 
 [CmdletBinding()]
 param(
@@ -22,20 +22,20 @@ function Assert-Sha256 {
 }
 
 Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host "   EfficiencyHub Automated Installation & Gateway Script  " -ForegroundColor Cyan
+Write-Host "   CoreHush Automated Installation & Gateway Script  " -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 
-$tempDir = [System.IO.Path]::Combine([System.IO.Path]::GetTempPath(), "EfficiencyHubInstall")
+$tempDir = [System.IO.Path]::Combine([System.IO.Path]::GetTempPath(), "CoreHushInstall")
 if (-not (Test-Path $tempDir)) {
     New-Item -ItemType Directory -Path $tempDir -Force | Out-Null
 }
 
 if ($Portable) {
-    $zipUrl = "https://github.com/smitlad01/Efficiencyhub/releases/download/$ReleaseTag/EfficiencyHub-$ReleaseTag-portable.zip"
-    $zipFile = Join-Path $tempDir "EfficiencyHub-portable.zip"
-    $installDir = Join-Path $env:LOCALAPPDATA "Programs\EfficiencyHub"
+    $zipUrl = "https://github.com/smitlad01/corehush/releases/download/$ReleaseTag/CoreHush-$ReleaseTag-portable.zip"
+    $zipFile = Join-Path $tempDir "CoreHush-portable.zip"
+    $installDir = Join-Path $env:LOCALAPPDATA "Programs\CoreHush"
 
-    Write-Host "[*] Downloading EfficiencyHub Portable ($ReleaseTag)..." -ForegroundColor Cyan
+    Write-Host "[*] Downloading CoreHush Portable ($ReleaseTag)..." -ForegroundColor Cyan
     Invoke-WebRequest -Uri $zipUrl -OutFile $zipFile -UseBasicParsing
 
     Write-Host "[*] Verifying SHA-256 checksum..." -ForegroundColor Cyan
@@ -48,17 +48,17 @@ if ($Portable) {
     if (Test-Path $installDir) { Remove-Item $installDir -Recurse -Force }
     Expand-Archive -Path $zipFile -DestinationPath (Split-Path $installDir -Parent) -Force
 
-    $exePath = Join-Path $installDir "EfficiencyHub.exe"
+    $exePath = Join-Path $installDir "CoreHush.exe"
     if (Test-Path $exePath) {
         Unblock-File -Path $exePath
-        Write-Host "[✓] SHA-256 verified. Launching EfficiencyHub..." -ForegroundColor Green
+        Write-Host "[✓] SHA-256 verified. Launching CoreHush..." -ForegroundColor Green
         Start-Process $exePath
     }
 } else {
-    $setupUrl = "https://github.com/smitlad01/Efficiencyhub/releases/download/$ReleaseTag/EfficiencyHub_Setup_$ReleaseTag.exe"
-    $setupFile = Join-Path $tempDir "EfficiencyHub_Setup_$ReleaseTag.exe"
+    $setupUrl = "https://github.com/smitlad01/corehush/releases/download/$ReleaseTag/CoreHush_Setup_$ReleaseTag.exe"
+    $setupFile = Join-Path $tempDir "CoreHush_Setup_$ReleaseTag.exe"
 
-    Write-Host "[*] Downloading EfficiencyHub Setup ($ReleaseTag)..." -ForegroundColor Cyan
+    Write-Host "[*] Downloading CoreHush Setup ($ReleaseTag)..." -ForegroundColor Cyan
     Invoke-WebRequest -Uri $setupUrl -OutFile $setupFile -UseBasicParsing
 
     Write-Host "[*] Verifying SHA-256 checksum..." -ForegroundColor Cyan

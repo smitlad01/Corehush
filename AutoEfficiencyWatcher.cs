@@ -194,7 +194,7 @@ namespace AutoEfficiency {
             } catch {
                 try {
                     string baseDir = AppDomain.CurrentDomain.BaseDirectory;
-                    string launcher = Path.Combine(baseDir, "EfficiencyHub.exe");
+                    string launcher = Path.Combine(baseDir, "CoreHush.exe");
                     if (File.Exists(launcher)) {
                         ProcessStartInfo psi = new ProcessStartInfo();
                         psi.FileName = launcher;
@@ -323,7 +323,7 @@ namespace AutoEfficiency {
         }
 
         static void NamedPipeServerLoop() {
-            Log("NamedPipeServerLoop started (listening on EfficiencyHubSync)");
+            Log("NamedPipeServerLoop started (listening on CoreHushSync)");
             while (true) {
                 try {
                     PipeSecurity pipeSecurity = new PipeSecurity();
@@ -331,7 +331,7 @@ namespace AutoEfficiency {
                     pipeSecurity.AddAccessRule(new PipeAccessRule(worldSid, PipeAccessRights.ReadWrite, AccessControlType.Allow));
 
                     using (NamedPipeServerStream pipeServer = new NamedPipeServerStream(
-                        "EfficiencyHubSync",
+                        "CoreHushSync",
                         PipeDirection.InOut,
                         NamedPipeServerStream.MaxAllowedServerInstances,
                         PipeTransmissionMode.Byte,

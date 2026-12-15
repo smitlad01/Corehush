@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * EfficiencyHub Master E2E Automated Test Runner
+ * CoreHush Master E2E Automated Test Runner
  * Executes all 4 tiers of requirement-driven E2E tests with zero external dependencies.
  *
  * Usage:
@@ -41,7 +41,7 @@ for (let i = 0; i < args.length; i++) {
         validateMode = true;
     } else if (arg === '--help' || arg === '-h') {
         console.log(`
-EfficiencyHub Automated E2E Test Suite Runner
+CoreHush Automated E2E Test Suite Runner
 
 Options:
   --tier <1-4>       Filter tests by test pyramid tier
@@ -57,7 +57,7 @@ Options:
 async function runValidation() {
     if (!jsonOutput) {
         console.log('===========================================================');
-        console.log(' EfficiencyHub E2E Test Infrastructure Validation Mode');
+        console.log(' CoreHush E2E Test Infrastructure Validation Mode');
         console.log('===========================================================');
     }
 
@@ -83,7 +83,7 @@ async function runValidation() {
     const mock = new MockServer();
     const mockUrl = await mock.start();
     mock.mockGitHubRelease({ tagName: 'v9.9.9' });
-    const res = await harness.httpRequest(`${mockUrl}/repos/smitlad01/Efficiencyhub/releases/latest`);
+    const res = await harness.httpRequest(`${mockUrl}/repos/smitlad01/corehush/releases/latest`);
     const releaseData = res.json();
     if (releaseData.tag_name !== 'v9.9.9') {
         throw new Error('MockServer failed to return staged release payload');
@@ -197,7 +197,7 @@ async function waitForServerReady(baseUrl, timeoutMs = 8000) {
 async function runTestSuite() {
     if (!jsonOutput) {
         console.log('===========================================================');
-        console.log(' EfficiencyHub Automated E2E Test Suite');
+        console.log(' CoreHush Automated E2E Test Suite');
         console.log(` Filters: Tier=${tierFilter || 'ALL'} | Feature=${featureFilter || 'ALL'}`);
         console.log('===========================================================');
     }
@@ -205,7 +205,7 @@ async function runTestSuite() {
     const repoRoot = path.resolve(__dirname, '..');
     const port = await getFreePort();
     const token = crypto.randomBytes(16).toString('hex');
-    const tempDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ehub-e2e-'));
+    const tempDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'corehush-e2e-'));
     const seededRulesPath = path.join(tempDataDir, 'rules.json');
     fs.writeFileSync(seededRulesPath, JSON.stringify({
         efficiency: ['notepad'],
@@ -217,12 +217,12 @@ async function runTestSuite() {
 
     const mockUpdateServer = new MockServer();
     const mockUpdateBaseUrl = await mockUpdateServer.start();
-    const updateApiUrl = `${mockUpdateBaseUrl}/repos/smitlad01/Efficiencyhub/releases/latest`;
+    const updateApiUrl = `${mockUpdateBaseUrl}/repos/smitlad01/corehush/releases/latest`;
     harness.mockUpdateServer = mockUpdateServer;
 
     process.env.EH_TEST_PORT = String(port);
     process.env.EH_TEST_BASE_URL = `http://127.0.0.1:${port}`;
-    process.env.EH_TOKEN = token;
+    process.env.CH_TOKEN = token;
     process.env.EH_DATA_DIR = tempDataDir;
     process.env.EH_TEST_RULES_PATH = seededRulesPath;
     process.env.EH_UPDATE_API_URL = updateApiUrl;
@@ -233,7 +233,7 @@ async function runTestSuite() {
             ...process.env,
             PORT: String(port),
             EH_DATA_DIR: tempDataDir,
-            EH_TOKEN: token,
+            CH_TOKEN: token,
             EH_UPDATE_API_URL: updateApiUrl
         },
         stdio: 'ignore'

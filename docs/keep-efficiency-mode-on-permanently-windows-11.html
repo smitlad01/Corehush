@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Keep Efficiency Mode on Permanently (Windows 11) — CoreHush</title>
+  <meta name="description" content="How to keep Windows 11 Efficiency Mode (EcoQoS) enabled permanently across app restarts using CoreHush (smitlad01/CoreHush), without manual Task Manager toggles." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://smitlad01.github.io/corehush/keep-efficiency-mode-on-permanently-windows-11.html" />
+  <link rel="icon" type="image/png" href="https://smitlad01.github.io/corehush/icon.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Keep Efficiency Mode on Permanently (Windows 11)",
+    "description": "Why Windows 11 Task Manager resets Efficiency Mode on restart and how CoreHush persists EcoQoS rules per executable.",
+    "dateModified": "2026-12-14",
+    "author": {
+      "@type": "Person",
+      "name": "Smit Lad",
+      "alternateName": "smitlad01",
+      "url": "https://github.com/smitlad01"
+    },
+    "about": {
+      "@type": "SoftwareApplication",
+      "name": "CoreHush",
+      "operatingSystem": "Windows 10, Windows 11",
+      "applicationCategory": "UtilitiesApplication",
+      "url": "https://smitlad01.github.io/corehush/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --muted: #8b949e; --link: #58a6ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 860px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 0.75rem; }
+    h2 { font-size: 1.35rem; margin: 2rem 0 0.75rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #21262d; padding: 0.15rem 0.35rem; border-radius: 4px; font-size: 0.9em; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.15rem; margin: 1rem 0; }
+    footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <p><a href="https://smitlad01.github.io/corehush/">← Back to CoreHush</a></p>
+    <h1>Keep Efficiency Mode on Permanently in Windows 11</h1>
+    <p>Windows 11's built-in Task Manager lets you toggle <strong>Efficiency mode</strong> on a running process, but that setting is stored only for the lifetime of the current PID. As soon as you close and reopen the app—or reboot—Windows resets it.</p>
+
+    <h2>Why Task Manager Doesn't Save Efficiency Mode</h2>
+    <p>Task Manager calls <code>SetProcessInformation(ProcessPowerThrottling)</code> on the active process handle without writing a persistent per-executable policy. Multi-process apps (such as Discord, Spotify, Slack, Steam, or Chromium helpers) also spawn new child PIDs that do not inherit manual toggles.</p>
+
+    <h2>How CoreHush Persists EcoQoS Rules</h2>
+    <div class="card">
+      <p><strong>CoreHush</strong> (<code>smitlad01/CoreHush</code>) stores your rule per executable name in <code>rules.json</code> and runs a userland C# daemon (<code>AutoEfficiencyWatcher.exe</code>) that watches for matching processes and applies:</p>
+      <ul>
+        <li><code>SetProcessInformation</code> with <code>ProcessPowerThrottling</code> (<code>PROCESS_POWER_THROTTLING_EXECUTION_SPEED | PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION</code>)</li>
+        <li><code>SetPriorityClass</code> with <code>IDLE_PRIORITY_CLASS</code> (or <code>NORMAL_PRIORITY_CLASS</code> when set to Normal Mode)</li>
+      </ul>
+    </div>
+
+    <h2>Steps to Enable Persistent Efficiency Mode</h2>
+    <ol>
+      <li>Install or extract <a href="https://github.com/smitlad01/corehush/releases/latest">CoreHush</a> (requires Windows 10/11 64-bit, .NET Framework 4.5+, and Node.js 18+).</li>
+      <li>Launch <code>CoreHush.exe</code> to open the local dashboard at <code>http://127.0.0.1:5252</code>.</li>
+      <li>Find the target app (or enter its executable name, e.g. <code>discord</code> or <code>spotify</code>) and enable <strong>EcoQoS</strong>.</li>
+      <li>Changes sync immediately over the local named pipe <code>\\.\pipe\CoreHushSync</code> and re-apply automatically whenever the app launches again.</li>
+    </ol>
+
+    <h2>How to Permanently Disable Efficiency Mode for an App</h2>
+    <p>If Windows or another tool throttles an app you want at full speed, set that executable to <strong>Normal Mode</strong> in CoreHush. The watcher clears the <code>ProcessPowerThrottling</code> flags and restores <code>NORMAL_PRIORITY_CLASS</code> whenever it runs.</p>
+
+    <footer>
+      <p>
+        <a href="https://smitlad01.github.io/corehush/">CoreHush Home</a> •
+        <a href="https://smitlad01.github.io/corehush/corehush-vs-task-manager-efficiency-mode.html">CoreHush vs Task Manager</a> •
+        <a href="https://github.com/smitlad01/corehush">GitHub (smitlad01/CoreHush)</a>
+      </p>
+    </footer>
+  </main>
+</body>
+</html>
