@@ -65,4 +65,4 @@ Any attempt to toggle `auto_kill_on_close` / `ban_from_background` or invoke `/a
 
 ## 4. Verification and Source Auditing
 
-CoreHush is open-source under the MIT License. All C# source (`AutoEfficiencyWatcher.cs`, `CoreHushLauncher.cs`) and Node.js server code (`server.js`) are human-readable and can be rebuilt from source (`npm run build`). Pre-compiled binaries (`AutoEfficiencyWatcher.exe`, `CoreHush.exe`) and release installers are also provided for convenience.
+CoreHush is proprietary software (All Rights Reserved; see [LICENSE](LICENSE)). All C# source (`AutoEfficiencyWatcher.cs`, `CoreHushLauncher.cs`) and Node.js server code (`server.js`) are inspectable on GitHub under GitHub's Terms of Service. Pre-compiled binaries (`AutoEfficiencyWatcher.exe`, `CoreHush.exe`) and release installers are provided for personal, non-commercial use.

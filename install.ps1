@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Smit Lad. All rights reserved. Proprietary and confidential. See LICENSE. Unauthorized copying, modification or distribution is prohibited.
 # CoreHush Automated Windows Installer & Gateway Script
 # Downloads from a pinned release tag, verifies SHA-256, unblocks Mark-of-the-Web, and launches CoreHush
 

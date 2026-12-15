@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Smit Lad. All rights reserved. Proprietary and confidential. See LICENSE. Unauthorized copying, modification or distribution is prohibited.
 /**
  * Tier 2 Boundary Tests: R6 - Persistent Filter Views Edge Cases & Normalization
  * Derived from ORIGINAL_REQUEST.md §R6, PROJECT.md, and Explorer 3 report.

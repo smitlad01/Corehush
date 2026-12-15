@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Smit Lad. All rights reserved. Proprietary and confidential. See LICENSE. Unauthorized copying, modification or distribution is prohibited.
 /**
  * CoreHush E2E Test Suite - Core Test Harness & Assertion Engine
  * Zero external npm dependencies. Standard Node.js core library only.

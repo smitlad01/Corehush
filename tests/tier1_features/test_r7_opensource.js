@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Smit Lad. All rights reserved. Proprietary and confidential. See LICENSE. Unauthorized copying, modification or distribution is prohibited.
 /**
  * Tier 1 Feature Tests: R7 - Open Source Repository & Release Preparation
  * Derived from ORIGINAL_REQUEST.md §R7, PROJECT.md, and Spec Miner 1 report.
@@ -39,12 +40,12 @@ harness.describe('Tier 1: Feature R7 - Open Source Repository & Release Preparat
         harness.assertTrue(Boolean(pkg.scripts['build:installer'] || pkg.scripts['installer:build']), 'Build script for installer must be defined');
     }, { tier: 1, feature: 'r7', id: 'T1-R7-02' });
 
-    harness.test('T1-R7-03: Open Source MIT License Verification', async () => {
+    harness.test('T1-R7-03: Proprietary License Verification', async () => {
         harness.assertTrue(fs.existsSync(LICENSE_PATH), 'LICENSE must exist');
         const license = fs.readFileSync(LICENSE_PATH, 'utf8');
 
-        harness.assertMatches(license, /MIT\s+License/i, 'LICENSE must be the MIT License');
-        harness.assertMatches(license, /Permission is hereby granted, free of charge/i, 'LICENSE must contain standard MIT permission text');
+        harness.assertMatches(license, /Proprietary\s+License/i, 'LICENSE must be the Proprietary License');
+        harness.assertMatches(license, /All\s+rights\s+reserved/i, 'LICENSE must state All rights reserved');
         harness.assertMatches(license, /Copyright\s*\(c\)/i, 'LICENSE must contain copyright notice');
     }, { tier: 1, feature: 'r7', id: 'T1-R7-03' });
 

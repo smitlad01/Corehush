@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Smit Lad. All rights reserved. Proprietary and confidential. See LICENSE. Unauthorized copying, modification or distribution is prohibited.
 /**
  * CoreHush E2E Test Suite - Dynamic Mock HTTP Server
  * Used for simulating GitHub Releases, background asset downloads, and backend mock endpoints.

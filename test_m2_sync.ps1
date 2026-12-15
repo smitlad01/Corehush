@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Smit Lad. All rights reserved. Proprietary and confidential. See LICENSE. Unauthorized copying, modification or distribution is prohibited.
 Write-Host "=== TEST 1: Watcher PID & Named Pipe Verification ==="
 $watcherProc = Get-Process -Name "AutoEfficiencyWatcher" -ErrorAction SilentlyContinue
 if (-not $watcherProc) {

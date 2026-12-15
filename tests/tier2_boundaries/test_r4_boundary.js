@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Smit Lad. All rights reserved. Proprietary and confidential. See LICENSE. Unauthorized copying, modification or distribution is prohibited.
 /**
  * Tier 2 Boundary Tests: R4 - Auto-Kill Safety, Schema Variations & IPC Resilience
  * Derived from ORIGINAL_REQUEST.md §R4, PROJECT.md, and Spec Miner 2 report.

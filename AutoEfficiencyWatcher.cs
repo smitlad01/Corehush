@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Smit Lad. All rights reserved. Proprietary and confidential. See LICENSE. Unauthorized copying, modification or distribution is prohibited.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -15,6 +16,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Net;
 using System.Web.Script.Serialization;
+
+[assembly: System.Reflection.AssemblyCopyright("Copyright © 2026 Smit Lad. All rights reserved.")]
 
 namespace AutoEfficiency {
     static class Program {

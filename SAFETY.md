@@ -33,7 +33,7 @@ When running or analyzing `CoreHush_Setup_v2.4.2.exe`, users may encounter alert
 1. **Windows 11 Smart App Control (SAC)**:
    - Smart App Control is a strict cloud-reputation gate in Windows 11.
    - Any executable downloaded from a web browser automatically receives the Windows **Mark of the Web** (`Zone.Identifier` stream).
-   - If an open-source project does not purchase an expensive commercial Extended Validation (EV) certificate ($400+/year), SAC blocks execution with: *"Smart App Control blocked an app that may be unsafe because we could not verify its publisher"*.
+   - If an independent project does not purchase an expensive commercial Extended Validation (EV) certificate ($400+/year), SAC blocks execution with: *"Smart App Control blocked an app that may be unsafe because we could not verify its publisher"*.
    
 2. **Generic Heuristic / ML Flags on Unsigned Installers**:
    - Generic static machine-learning scanners may flag unfamiliar unsigned Inno Setup installer stubs heuristically.

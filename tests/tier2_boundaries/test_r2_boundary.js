@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Smit Lad. All rights reserved. Proprietary and confidential. See LICENSE. Unauthorized copying, modification or distribution is prohibited.
 /**
  * Tier 2 Boundary Tests: R2 - Permission Verification & Elevation Stress/Defenses
  * Derived from ORIGINAL_REQUEST.md §R2, PROJECT.md, and Spec Miner 1 report.

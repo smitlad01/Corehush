@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Smit Lad. All rights reserved. Proprietary and confidential. See LICENSE. Unauthorized copying, modification or distribution is prohibited.
 /**
  * Tier 1 Feature Tests: R6 - Persistent Rule Visibility in Filtered Views
  * Derived from ORIGINAL_REQUEST.md §R6, PROJECT.md, and Explorer 3 report.

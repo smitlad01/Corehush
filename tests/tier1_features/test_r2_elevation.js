@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Smit Lad. All rights reserved. Proprietary and confidential. See LICENSE. Unauthorized copying, modification or distribution is prohibited.
 /**
  * Tier 1 Feature Tests: R2 - Pre-launch Permission Verification & One-Click Elevation
  * Derived from ORIGINAL_REQUEST.md §R2, PROJECT.md, and Spec Miner 1 report.

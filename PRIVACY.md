@@ -46,6 +46,6 @@ CoreHush performs only **one** optional external outbound HTTP connection:
 
 ## 5. Independent Auditability
 
-Because CoreHush is 100% open source under the MIT License, you can independently verify these privacy guarantees:
+You can independently verify these privacy guarantees locally:
 1. Review network socket creation in `server.js` (confirming `127.0.0.1` binding).
 2. Monitor process network traffic using tools like **Wireshark**, **Fiddler**, or **Sysinternals TCPView** to verify that zero external network packets are emitted during process management.
