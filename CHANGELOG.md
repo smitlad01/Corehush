@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.5.0] - 2026-12-23
+
+### Added
+- **Native Windows Desktop App (`native\`, promoted to `CoreHush.exe`)**: Standalone C#/WPF desktop app (.NET Framework 4.5+, ~136–157 MB RAM, dark & light themes, live CPU sparkline, docked/overlay process inspector, keyboard navigation, and zero external dependencies).
+- **On-Device Continuous Usage Learner (`UsageLearner.cs`)**: Zero-dependency streaming backend learner (Welford online RAM mean/variance, online P95 + peak RAM headroom estimation, active focus vs unfocused vs background ghost-close tracking, debounced window-close detection, 512-app capped atomic persistence in `usage-model.json`).
+  - Automatically suppresses throttling/kill recommendations for heavily used or currently focused apps.
+  - Protects critical private/custom apps (VPNs, password managers, backup/sync tools, databases, audio routers) as well as Windows Services and OS core.
+  - Estimates generous, advisory-only sufficient RAM limits for apps (including > 250 MB / spiky workloads) once 30+ samples are observed.
+  - Keeps lightweight observation running every 3s when minimized and pauses idle accrual during screen lock / UAC secure desktop.
+- **Smart Priority Recommendation Engine (`Recommendations.cs`)**: Combines curated apps (verified on disk via `File.Exists` — never recommends uninstalled apps) with live-detected windowless background helpers, priority tiers (`Background · E-cores`, `Utility · Throttled`, `Tray · Auto-kill`, `Maintenance · Idle`), and `ImpactScore` ranking. Uses `QueryFullProcessImageName` for elevated path resolution while strictly excluding Windows OS paths, Defender, and `nvcontainer`.
+- **Native Test Suite (`native\CoreHush.Tests.exe`)**: 16 deterministic automated tests covering protected apps parity, rule matching, atomic persistence, WCAG contrast, view pipeline, hysteresis, update verification, policy enforcement, priority recommendations, and usage learning.
+
+### Fixed
+- **Safety & Concurrency**: Added `>= 4` substring guard to `RuleMatcher.StripMatching` so short targets cannot strip unrelated rules; serialized `PolicyEnforcer.ToggleRule` snapshot/persist/apply under `_toggleSync`; added mirror write warning, temp-file cleanup, and `.bak` rollback in `RulesStore.WriteAtomic`; added `ProbeUnknown` sentinel in `EcoQosProbeCache` to stop false `"Blocked by Windows"` flashes; allowed cross-integrity restore messages via `ChangeWindowMessageFilterEx`.
+- **Interactions & Accessibility**: Added `"Status (Z–A)"` sorting without double rebuild; scoped `OnPreviewKeyDown` shortcuts to list focus; added modal tab-cycling and focus restore; added row right-click and `Shift+F10` / `Apps` context menu with dark separators; closed stale inspector after process exit/group kill; fixed dark-mode contrast (`BorderControl`, switch knob ON, scrollbar thumb, sparkline) and control focus/pressed/disabled states; added full untruncated `PolicyTooltip`.
+- **Visual Layout Polish**: Moved filter chips to a dedicated full-width toolbar row so narrow `960x600` windows stay single-row; widened row action buttons (`122px` / `174px` column) so `Remove auto-kill` / `Remove quarantine` never clip and match the active tab; aligned `Name` column headers, group rows, and single-process rows on one vertical gutter; centered `CheckBox` and `⋯` overflow dots; shifted toasts clear of the Inspector; hid empty memory bar tracks on stopped rows; fixed `Private bytes` span and System-tab footer text; standardized user-facing wording on **Efficiency mode**.
+
+---
+
 ## [2.4.2] - 2026-12-14
 
 ### Added

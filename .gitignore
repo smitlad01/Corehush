@@ -1,5 +1,13 @@
 node_modules/
 dist/
+installer/Output/
 *.log
+*.log.*
 *.tmp
+*.bak
+usage-model.json
 .agents/
+.gravitas/
+docs/superpowers/
+growth/
+native/legacy/

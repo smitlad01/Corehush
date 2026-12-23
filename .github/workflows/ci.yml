@@ -26,6 +26,11 @@ jobs:
       run: |
         csc /target:winexe /optimize+ /r:System.Web.Extensions.dll /out:AutoEfficiencyWatcher.exe AutoEfficiencyWatcher.cs
 
+    - name: Build Native WPF App & Run Native Tests
+      run: |
+        powershell -ExecutionPolicy Bypass -File native\build_native.ps1
+        .\native\CoreHush.Tests.exe
+
     - name: Execute Full Automated Test Suite
       run: |
         node --check server.js
