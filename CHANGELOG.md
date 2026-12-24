@@ -7,24 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [2.5.2] - 2026-12-24
+## [2.5.1] - 2026-12-24
 
 ### Removed
 - **Legacy Browser / Web Console Removed**: Removed `server.js`, `public/`, `start_dashboard.bat`, `CoreHushLauncher.cs`, and `package.json`. CoreHush is now exclusively the standalone native C#/WPF Windows app (`CoreHush.exe`) + `AutoEfficiencyWatcher.exe`.
 - **Node.js Requirement Removed**: Dropped the `HasNodeJs()` pre-flight check from `installer/CoreHushSetup.iss` and removed `server.js` / `public/` from both the installer and portable ZIP. Fresh installs now require only Windows 10/11 and .NET Framework 4.5+ (built in).
 
 ### Changed
+- **Trimmed Protected Core to Windows OS & Defender Only**: Removed 8 third-party/optional apps (`chrome`, `brave`, `msedge`, `firefox`, `code`, `antigravity`, `agy`, `hp.omen.omencommandcenter`) from hardcoded `ProtectedCoreApps` and `GuiAppsNormalPriority`, leaving only 12 essential Windows OS/Defender processes and 7 exact-only `TerminationExcludes`.
+- **Browser Quarantine-Only Guard**: Desktop browsers (`chrome`, `brave`, `msedge`, `firefox`, `opera`, `vivaldi`, `chromium`, `arc`, `zen`, `waterfox`, `librewolf`) are removed from Protected Core and only block enabling **Quarantine** (`ban_from_background`). Efficiency mode, Normal, Auto-kill on close, Kill, and disabling an existing quarantine rule remain enabled. Exact matching keeps updaters and WebView2 (`msedgewebview2`, `braveupdate`, `edgeupdate`, `googleupdate`) unblocked.
+- **Full Control for Third-Party Apps**: Apps like Antigravity, VS Code, and OEM utilities now have all policy options unlocked.
 - **Native-Only Watcher Launch Check**: `AutoEfficiencyWatcher.cs` now checks for the running `CoreHush` process directly instead of pinging `http://127.0.0.1:5252/api/status`.
 - **Pure-Native CI**: Removed Node.js and legacy web E2E steps from `.github/workflows/ci.yml` and removed `TestServerJsProtectedParity` from `native\CoreHush.Tests.exe` (15/15 native tests).
-
----
-
-## [2.5.1] - 2026-12-24
-
-### Changed
-- **Trimmed Protected Core to Windows OS & Defender Only**: Removed 8 third-party/optional apps (`chrome`, `brave`, `msedge`, `firefox`, `code`, `antigravity`, `agy`, `hp.omen.omencommandcenter`) from hardcoded `ProtectedCoreApps` / `PROTECTED_CORE_APPS` and `GuiAppsNormalPriority`, leaving only 12 essential Windows OS/Defender processes and 7 exact-only `TerminationExcludes`.
-- **Browser Quarantine-Only Guard**: Desktop browsers (`chrome`, `brave`, `msedge`, `firefox`, `opera`, `vivaldi`, `chromium`, `arc`, `zen`, `waterfox`, `librewolf`) are removed from Protected Core and only block enabling **Quarantine** (`ban_from_background`). Efficiency mode, Normal, Auto-kill on close, Kill, and disabling an existing quarantine rule remain enabled. Exact matching keeps updaters and WebView2 (`msedgewebview2`, `braveupdate`, `edgeupdate`, `googleupdate`) unblocked.
-- **Full Control for Third-Party Apps**: Apps like Antigravity, VS Code, and OEM utilities now have all policy options unlocked in both the native WPF app and the legacy web console.
 
 ---
 
