@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /Corehush/superpowers/
 
 Sitemap: https://smitlad01.github.io/Corehush/sitemap.xml

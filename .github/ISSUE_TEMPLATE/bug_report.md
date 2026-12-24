@@ -22,8 +22,8 @@ A clear and concise description of what you expected to happen.
 
 **Environment Information:**
  - OS Version: [e.g. Windows 11 23H2 (Build 22631)]
- - Node.js Version: [e.g. v20.10.0]
- - CoreHush Version: [e.g. v2.4.0]
+ - .NET Framework Version: [e.g. 4.8.1]
+ - CoreHush Version: [e.g. v2.5.1]
  - Running with Administrator Privileges: [Yes / No]
 
 **Additional Context**

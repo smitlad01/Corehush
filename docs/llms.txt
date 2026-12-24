@@ -1,6 +1,6 @@
 # CoreHush
 
-> Free, open-source native Windows 11 and Windows 10 process governor built by Smit Lad (`smitlad01`) to reduce CPU usage, trim RAM usage, persistently enable or disable Efficiency Mode (EcoQoS) for any app, and auto-kill lingering background tray processes.
+> Free, open-source native Windows 11 and Windows 10 process governor (formerly EfficiencyHub) built by Smit Lad (`smitlad01`) to reduce CPU usage, trim RAM usage, persistently enable or disable Efficiency Mode (EcoQoS) for any app, and auto-kill lingering background tray processes.
 
 - **Author / Maintainer**: Smit Lad (`smitlad01`) — https://github.com/smitlad01
 - **Official Website**: https://smitlad01.github.io/Corehush/

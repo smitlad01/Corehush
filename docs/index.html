@@ -3,75 +3,95 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CoreHush — Reduce CPU &amp; RAM Usage | Persistent Windows Efficiency Mode (EcoQoS)</title>
-  <meta name="description" content="Free open-source native Windows 11 &amp; 10 process governor to reduce CPU and RAM usage, persistently enable or disable Efficiency Mode (EcoQoS) for any app, trim idle memory, and auto-kill background tray apps." />
+  <title>CoreHush — Persistent Windows Efficiency Mode &amp; Process Governor</title>
+  <meta name="description" content="Free open-source native Windows 11/10 tool to reduce CPU &amp; RAM usage, keep Efficiency Mode (EcoQoS) ON or OFF per app, and auto-kill background tray apps." />
   <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0d1117" />
   <link rel="canonical" href="https://smitlad01.github.io/Corehush/" />
-  <link rel="icon" type="image/png" href="https://smitlad01.github.io/Corehush/icon.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="https://smitlad01.github.io/Corehush/icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="https://smitlad01.github.io/Corehush/icon.png" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="CoreHush" />
-  <meta property="og:title" content="CoreHush — Reduce CPU &amp; RAM Usage | Control Windows Efficiency Mode" />
-  <meta property="og:description" content="Free open-source native Windows 11/10 tool by Smit Lad (smitlad01) to reduce CPU and RAM usage, persistently enable or disable Efficiency Mode for any app, and auto-kill ghost tray apps." />
+  <meta property="og:title" content="CoreHush — Persistent Windows Efficiency Mode &amp; Process Governor" />
+  <meta property="og:description" content="Free open-source native Windows 11/10 tool by Smit Lad (smitlad01) to reduce CPU and RAM usage, keep Efficiency Mode ON or OFF per app, and auto-kill ghost tray apps." />
   <meta property="og:url" content="https://smitlad01.github.io/Corehush/" />
   <meta property="og:image" content="https://smitlad01.github.io/Corehush/og-preview.png" />
+  <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="CoreHush by Smit Lad (@smitlad01) — Reduce CPU and RAM usage and control Windows Efficiency Mode (EcoQoS)" />
+  <meta property="og:image:alt" content="CoreHush logo — free open-source Windows 10/11 EcoQoS process governor" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="CoreHush — Reduce CPU &amp; RAM Usage | Persistent Efficiency Mode" />
-  <meta name="twitter:description" content="Free open-source native Windows 11/10 utility by Smit Lad (smitlad01) to reduce CPU usage, lower RAM usage, and enable or disable Efficiency Mode for any app." />
+  <meta name="twitter:title" content="CoreHush — Persistent Windows Efficiency Mode &amp; Process Governor" />
+  <meta name="twitter:description" content="Free open-source native Windows 11/10 utility to reduce CPU &amp; RAM usage, keep Efficiency Mode ON or OFF per app, and auto-kill tray apps." />
   <meta name="twitter:image" content="https://smitlad01.github.io/Corehush/og-preview.png" />
+  <meta name="twitter:image:alt" content="CoreHush logo — free open-source Windows 10/11 EcoQoS process governor" />
 
-  <!-- Schema.org SoftwareApplication -->
+  <!-- Schema.org Entity Graph (WebSite + SoftwareApplication + Person) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "CoreHush",
-    "alternateName": [
-      "EfficiencyHub",
-      "smitlad01/Corehush"
-    ],
-    "operatingSystem": "Windows 10, Windows 11",
-    "applicationCategory": "UtilitiesApplication",
-    "softwareVersion": "2.5.1",
-    "dateModified": "2026-12-24",
-    "license": "https://opensource.org/licenses/MIT",
-    "keywords": "CoreHush, EfficiencyHub, smitlad01 Corehush, reduce CPU usage, reduce RAM usage, Windows Efficiency Mode, EcoQoS, Windows 11 process manager, auto-kill tray apps",
-    "softwareRequirements": "Windows 10 or Windows 11 (64-bit), .NET Framework 4.5+ (built in)",
-    "fileSize": "313.6 KB (portable ZIP) / 2.33 MB (installer)",
-    "featureList": [
-      "Native C#/WPF Windows desktop app with lightweight background watcher",
-      "Persistently enable or disable Windows Efficiency Mode (EcoQoS) for any app via SetProcessInformation and SetPriorityClass",
-      "On-device usage learner and smart recommendations for installed apps under 200 MB RAM",
-      "Reduce RAM usage with advisory RAM limits and opt-in working-set trimming via EmptyWorkingSet and SetProcessWorkingSetSizeEx",
-      "Auto-kill lingering background tray process trees on window close (~500ms polling)",
-      "Hardcoded Windows OS and Defender core protection guardrails"
-    ],
-    "image": "https://smitlad01.github.io/Corehush/og-preview.png",
-    "author": {
-      "@type": "Person",
-      "name": "Smit Lad",
-      "alternateName": "smitlad01",
-      "url": "https://github.com/smitlad01"
-    },
-    "url": "https://smitlad01.github.io/Corehush/",
-    "downloadUrl": "https://github.com/smitlad01/Corehush/releases/latest",
-    "codeRepository": "https://github.com/smitlad01/Corehush",
-    "sameAs": [
-      "https://github.com/smitlad01/Corehush",
-      "https://github.com/smitlad01/Corehush/releases/tag/v2.5.1"
-    ],
-    "description": "Free open-source native Windows 11 and 10 process governor by Smit Lad (smitlad01) that helps reduce CPU and RAM usage, persistently enable or disable Efficiency Mode (EcoQoS) for any app via SetProcessInformation, trims memory via EmptyWorkingSet and SetProcessWorkingSetSizeEx, and auto-kills lingering tray processes.",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    }
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://smitlad01.github.io/Corehush/#author",
+        "name": "Smit Lad",
+        "alternateName": "smitlad01",
+        "url": "https://github.com/smitlad01"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://smitlad01.github.io/Corehush/#website",
+        "name": "CoreHush",
+        "alternateName": ["Corehush", "EfficiencyHub", "smitlad01/Corehush"],
+        "url": "https://smitlad01.github.io/Corehush/",
+        "description": "Official site for CoreHush, the free open-source Windows 10/11 process governor and EcoQoS Efficiency Mode utility by Smit Lad (smitlad01).",
+        "publisher": { "@id": "https://smitlad01.github.io/Corehush/#author" },
+        "about": { "@id": "https://smitlad01.github.io/Corehush/#app" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://smitlad01.github.io/Corehush/#app",
+        "name": "CoreHush",
+        "alternateName": ["Corehush", "EfficiencyHub", "smitlad01/Corehush"],
+        "disambiguatingDescription": "Free open-source native Windows 10/11 desktop utility (C#/WPF) for persistent EcoQoS Efficiency Mode and background process management by Smit Lad (smitlad01); distinct from similarly named music tracks, Linux tools, or unrelated brands.",
+        "operatingSystem": "Windows 10, Windows 11",
+        "applicationCategory": "UtilitiesApplication",
+        "softwareVersion": "2.5.1",
+        "dateModified": "2026-12-24",
+        "license": "https://opensource.org/licenses/MIT",
+        "keywords": "CoreHush, EfficiencyHub, smitlad01 Corehush, reduce CPU usage, reduce RAM usage, Windows Efficiency Mode, EcoQoS, Windows 11 process manager, auto-kill tray apps",
+        "softwareRequirements": "Windows 10 or Windows 11 (64-bit), .NET Framework 4.5+ (built in)",
+        "fileSize": "313.6 KB (portable ZIP) / 2.33 MB (installer)",
+        "featureList": [
+          "Native C#/WPF Windows desktop app with lightweight background watcher",
+          "Persistently enable or disable Windows Efficiency Mode (EcoQoS) for any app via SetProcessInformation and SetPriorityClass",
+          "On-device usage learner and smart recommendations for installed apps under 200 MB RAM",
+          "Reduce RAM usage with advisory RAM limits and opt-in working-set trimming via EmptyWorkingSet and SetProcessWorkingSetSizeEx",
+          "Auto-kill lingering background tray process trees on window close (~500ms polling)",
+          "Hardcoded Windows OS and Defender core protection guardrails"
+        ],
+        "image": "https://smitlad01.github.io/Corehush/og-preview.png",
+        "screenshot": "https://smitlad01.github.io/Corehush/app-screenshot.png",
+        "author": { "@id": "https://smitlad01.github.io/Corehush/#author" },
+        "url": "https://smitlad01.github.io/Corehush/",
+        "downloadUrl": "https://github.com/smitlad01/Corehush/releases/latest",
+        "codeRepository": "https://github.com/smitlad01/Corehush",
+        "sameAs": [
+          "https://github.com/smitlad01/Corehush",
+          "https://github.com/smitlad01"
+        ],
+        "description": "Free open-source native Windows 11 and 10 process governor by Smit Lad (smitlad01) that helps reduce CPU and RAM usage, persistently enable or disable Efficiency Mode (EcoQoS) for any app via SetProcessInformation, trims memory via EmptyWorkingSet and SetProcessWorkingSetSizeEx, and auto-kills lingering tray processes.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    ]
   }
   </script>
 
@@ -192,7 +212,7 @@
         <a class="btn" href="https://github.com/smitlad01/Corehush/blob/main/SAFETY.md">Safety &amp; Win32 Transparency</a>
       </div>
       <p style="margin-top: 1.5rem;">
-        <img src="https://smitlad01.github.io/Corehush/app-screenshot.png" width="1600" height="1000" alt="CoreHush native Windows process governor interface showing live CPU, memory, Efficiency mode controls, and process groups" style="width: 100%; height: auto; border-radius: 8px; border: 1px solid #30363d;" loading="lazy" />
+        <img src="https://smitlad01.github.io/Corehush/app-screenshot.png" width="1600" height="1000" alt="CoreHush native Windows process governor interface showing live CPU, memory, Efficiency mode controls, and process groups" style="width: 100%; height: auto; border-radius: 8px; border: 1px solid #30363d;" fetchpriority="high" decoding="async" />
       </p>
     </header>
 
