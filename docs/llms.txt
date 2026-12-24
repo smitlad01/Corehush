@@ -1,33 +1,34 @@
-# CoreHush (CoreHush)
+# CoreHush
 
-> Open-source Windows 11 and Windows 10 process governor built by Smit Lad (`smitlad01`) to reduce CPU usage, trim RAM usage, persistently enable or disable Efficiency Mode (EcoQoS) for any app, and auto-kill lingering background tray processes.
+> Free, open-source native Windows 11 and Windows 10 process governor built by Smit Lad (`smitlad01`) to reduce CPU usage, trim RAM usage, persistently enable or disable Efficiency Mode (EcoQoS) for any app, and auto-kill lingering background tray processes.
 
 - **Author / Maintainer**: Smit Lad (`smitlad01`) — https://github.com/smitlad01
-- **Official Website**: https://smitlad01.github.io/corehush/
-- **GitHub Repository**: https://github.com/smitlad01/corehush
-- **Latest Release (v2.4.1)**: https://github.com/smitlad01/corehush/releases/tag/v2.4.1
-- **License**: MIT License (100% open-source, zero telemetry, 100% local on `127.0.0.1:5252`)
+- **Official Website**: https://smitlad01.github.io/Corehush/
+- **GitHub Repository**: https://github.com/smitlad01/Corehush
+- **Latest Release (v2.5.1)**: https://github.com/smitlad01/Corehush/releases/tag/v2.5.1
+- **License**: MIT License (100% open-source, zero telemetry, 100% local)
 
 ## Core Capabilities
-- **Enable or Disable Efficiency Mode for Any App**: Persistently applies or clears Windows EcoQoS (`SetProcessInformation` with `ProcessPowerThrottling` / `PROCESS_POWER_THROTTLING_EXECUTION_SPEED | PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION`) and `SetPriorityClass` (`IDLE_PRIORITY_CLASS` / `NORMAL_PRIORITY_CLASS`) whenever target `.exe` processes launch. Unlike Windows Task Manager, rules survive app restarts.
-- **Reduce CPU Usage & RAM Usage**: Routes background Electron, Chromium, launcher, and updater tasks to low-power efficiency cores, monitors RAM limits (advisory by default), and with opt-in trimming reclaims unused memory pages via Win32 `EmptyWorkingSet` (`psapi.dll`) and `SetProcessWorkingSetSizeEx` (`kernel32.dll`).
-- **Auto-Kill on Window Close**: Monitors `WinSta0\Default` desktop window visibility in `AutoEfficiencyWatcher.cs` (~500ms polling) and terminates lingering tray process trees when the main window closes, while protecting core Windows processes (`TerminationExcludes` & `ProtectedCoreApps`).
-- **Real-Time Named Pipe IPC**: Synchronizes rules between `server.js` (`http://127.0.0.1:5252`) and `AutoEfficiencyWatcher.exe` over `\\.\pipe\CoreHushSync` without restarting.
+- **Native Windows Desktop App**: Standalone C#/WPF desktop app (`CoreHush.exe`) + lightweight C# background watcher (`AutoEfficiencyWatcher.exe`). Requires only Windows 10/11 (64-bit) and .NET Framework 4.5+ (built in).
+- **Enable or Disable Efficiency Mode for Any App**: Persistently applies or clears Windows EcoQoS (`SetProcessInformation` with `ProcessPowerThrottling`) and `SetPriorityClass` (`IDLE_PRIORITY_CLASS` / `NORMAL_PRIORITY_CLASS`) whenever target `.exe` processes launch. Unlike Windows Task Manager, rules survive app restarts.
+- **On-Device Usage Learner & Smart Recommendations**: Continuously observes foreground vs background usage locally under 200 MB RAM and recommends safe optimizations only for apps actually installed on the PC.
+- **Reduce CPU Usage & RAM Usage**: Routes background Electron, Chromium, launcher, and updater tasks to low-power efficiency cores, monitors advisory RAM limits, and with opt-in trimming reclaims unused memory pages via Win32 `EmptyWorkingSet` and `SetProcessWorkingSetSizeEx`.
+- **Auto-Kill on Window Close**: Monitors `WinSta0\Default` desktop window visibility (~500ms polling) and terminates lingering tray process trees when the main window closes, while protecting core Windows OS and Defender processes.
+- **Real-Time Named Pipe IPC**: Synchronizes rules between `CoreHush.exe` and `AutoEfficiencyWatcher.exe` over `\\.\pipe\CoreHushSync` without restarting.
 
 ## Prerequisites
 - **OS**: Windows 10 or Windows 11 (64-bit)
 - **Runtime**: Microsoft .NET Framework 4.5 or higher (built into Windows 10/11)
-- **Node.js**: **v18.0.0 or higher** (required for `server.js` and the local web console; not bundled in the installer)
 
 ## Installation & Verification
-- **Windows Installer (`CoreHush_Setup_v2.4.1.exe`)**: https://github.com/smitlad01/corehush/releases/latest/download/CoreHush_Setup_v2.4.1.exe (SHA-256: `E93CCDF4392BD2BEA62CD3A5708C9FDD4B91EEC8B695EB03B03B974F320DD704`)
-- **Portable ZIP (`CoreHush-v2.4.1-portable.zip`)**: https://github.com/smitlad01/corehush/releases/latest/download/CoreHush-v2.4.1-portable.zip (SHA-256: `09836C268C59FA41F2434BE4FEB41A97011670265CE30D6739BA63FE6AFFE1C2`)
-- **Winget (Package ID `SmitLad.CoreHush`)**: `winget install SmitLad.CoreHush` (pending `microsoft/winget-pkgs` PR `#493747`: https://github.com/microsoft/winget-pkgs/pull/493747)
-- **From Source**: `git clone https://github.com/smitlad01/corehush && cd CoreHush && npm install && node server.js`
+- **Windows Installer (`CoreHush_Setup_v2.5.1.exe`)**: https://github.com/smitlad01/Corehush/releases/latest/download/CoreHush_Setup_v2.5.1.exe (SHA-256: `06013CA096F5CCB1231458E69A17490C686CDA4FEBE27241DB6D0460A4AF4919`)
+- **Portable ZIP (`CoreHush-v2.5.1-portable.zip`)**: https://github.com/smitlad01/Corehush/releases/latest/download/CoreHush-v2.5.1-portable.zip (SHA-256: `CA6236253A126830473BEA09FDDB1C914050893C710B39A944B817899A783569`)
+- **Winget (Package ID `SmitLad.CoreHush`)**: `winget install SmitLad.CoreHush`
+- **From Source**: `git clone https://github.com/smitlad01/Corehush && cd Corehush && powershell -ExecutionPolicy Bypass -File native\build_native.ps1`
 
 ## Documentation & Policies
-- [Keep Efficiency Mode on Permanently (Windows 11)](https://smitlad01.github.io/corehush/keep-efficiency-mode-on-permanently-windows-11.html)
-- [CoreHush vs Task Manager Efficiency Mode](https://smitlad01.github.io/corehush/corehush-vs-task-manager-efficiency-mode.html)
-- [Safety & Antivirus Transparency (SAFETY.md)](https://github.com/smitlad01/corehush/blob/main/SAFETY.md)
-- [Security Policy (SECURITY.md)](https://github.com/smitlad01/corehush/blob/main/SECURITY.md)
-- [Privacy Policy (PRIVACY.md)](https://github.com/smitlad01/corehush/blob/main/PRIVACY.md)
+- [Keep Efficiency Mode on Permanently (Windows 11)](https://smitlad01.github.io/Corehush/keep-efficiency-mode-on-permanently-windows-11.html)
+- [CoreHush vs Task Manager Efficiency Mode](https://smitlad01.github.io/Corehush/corehush-vs-task-manager-efficiency-mode.html)
+- [Safety & Antivirus Transparency (SAFETY.md)](https://github.com/smitlad01/Corehush/blob/main/SAFETY.md)
+- [Security Policy (SECURITY.md)](https://github.com/smitlad01/Corehush/blob/main/SECURITY.md)
+- [Privacy Policy (PRIVACY.md)](https://github.com/smitlad01/Corehush/blob/main/PRIVACY.md)

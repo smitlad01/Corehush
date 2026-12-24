@@ -56,8 +56,8 @@ Any attempt to toggle `auto_kill_on_close` / `ban_from_background` or invoke `/a
 
 | Version | Supported          | Security Updates |
 | ------- | ------------------ | ---------------- |
-| 2.4.x   | :white_check_mark: | Active           |
-| < 2.4.0 | :x:                | Deprecated       |
+| 2.5.x   | :white_check_mark: | Active           |
+| < 2.5.0 | :x:                | Deprecated       |
 
 ---
 

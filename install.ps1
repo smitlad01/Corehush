@@ -1,4 +1,4 @@
-# CoreHush Automated Windows Installer & Gateway Script
+﻿# CoreHush Automated Windows Installer & Gateway Script
 # Downloads from a pinned release tag, verifies SHA-256, unblocks Mark-of-the-Web, and launches CoreHush
 
 [CmdletBinding()]
@@ -8,9 +8,9 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$ReleaseTag = "v2.4.2"
-$ExpectedSetupSha256 = "457A28B36E5E7602C05DB84B5F8A3FF0E8D4D79F42324E68FB004E4AC2B132BA"
-$ExpectedZipSha256 = "68270DACFF23D9843FF9E5CA9FDC4DFD8F5D54750EEDE3FD65FA81F6A1EA5F3F"
+$ReleaseTag = "v2.5.1"
+$ExpectedSetupSha256 = "06013CA096F5CCB1231458E69A17490C686CDA4FEBE27241DB6D0460A4AF4919"
+$ExpectedZipSha256 = "CA6236253A126830473BEA09FDDB1C914050893C710B39A944B817899A783569"
 
 function Assert-Sha256 {
     param([string]$FilePath, [string]$ExpectedHash)

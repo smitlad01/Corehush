@@ -2,12 +2,12 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
     <id>corehush</id>
-    <version>2.4.1</version>
+    <version>2.5.1</version>
     <title>CoreHush</title>
     <authors>Smit Lad</authors>
-    <projectUrl>https://smitlad01.github.io/corehush/</projectUrl>
-    <projectSourceUrl>https://github.com/smitlad01/corehush</projectSourceUrl>
-    <licenseUrl>https://github.com/smitlad01/corehush/blob/main/LICENSE</licenseUrl>
+    <projectUrl>https://smitlad01.github.io/Corehush/</projectUrl>
+    <projectSourceUrl>https://github.com/smitlad01/Corehush</projectSourceUrl>
+    <licenseUrl>https://github.com/smitlad01/Corehush/blob/main/LICENSE</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <tags>windows ecoqos efficiency-mode process-manager cpu ram</tags>
     <summary>Open-source Windows 10/11 tool to persistently enable or disable Efficiency Mode (EcoQoS) and manage background CPU/RAM usage.</summary>

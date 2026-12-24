@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://smitlad01.github.io/corehush/sitemap.xml
+Sitemap: https://smitlad01.github.io/Corehush/sitemap.xml

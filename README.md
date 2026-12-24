@@ -15,17 +15,17 @@ CoreHush is a free, open-source (MIT) native Windows 10/11 process utility (v2.5
 
 ![CoreHush Logo](https://raw.githubusercontent.com/smitlad01/CoreHush/main/docs/icon.png)
 
-### CoreHush (CoreHush) — Open-Source Windows 11 & 10 Process Governor, RAM Trimmer, and Auto-Kill Daemon
-**Reduce CPU usage and RAM usage, persistently enable or disable Efficiency Mode for any app (Windows EcoQoS), and auto-kill lingering tray processes without breaking your system.**
+### CoreHush — Open-Source Native Windows 11 & 10 Process Governor, RAM Trimmer, and Auto-Kill Daemon
+**Reduce CPU and RAM usage, persistently enable or disable Efficiency Mode for any app (Windows EcoQoS), learn usage patterns locally, and auto-kill lingering tray processes without breaking your system.**
 
-<sub>Built by **Smit Lad** (`smitlad01`) • `smitlad01 CoreHush` • Official Website: [https://smitlad01.github.io/corehush/](https://smitlad01.github.io/corehush/)</sub>
+<sub>Built by **Smit Lad** (`smitlad01`) • Official Website: [https://smitlad01.github.io/Corehush/](https://smitlad01.github.io/Corehush/)</sub>
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform: Windows 10 | 11](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6.svg?logo=windows)](SAFETY.md)
 [![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero%20(100%25%20Local)-brightgreen.svg)](PRIVACY.md)
 [![Security Policy](https://img.shields.io/badge/Security-Protected%20Core-emerald.svg)](SECURITY.md)
-[![CoreHush CI](https://github.com/smitlad01/corehush/actions/workflows/ci.yml/badge.svg)](https://github.com/smitlad01/corehush/actions/workflows/ci.yml)
-[![GitHub Stars](https://img.shields.io/github/stars/smitlad01/CoreHush?style=social)](https://github.com/smitlad01/corehush)
+[![CoreHush CI](https://github.com/smitlad01/Corehush/actions/workflows/ci.yml/badge.svg)](https://github.com/smitlad01/Corehush/actions/workflows/ci.yml)
+[![GitHub Stars](https://img.shields.io/github/stars/smitlad01/Corehush?style=social)](https://github.com/smitlad01/Corehush)
 
 <p align="center">
   <a href="https://github.com/smitlad01/corehush/releases/latest/download/CoreHush_Setup_v2.5.1.exe">
@@ -34,7 +34,7 @@ CoreHush is a free, open-source (MIT) native Windows 10/11 process utility (v2.5
 </p>
 <p align="center">
   <b><a href="https://github.com/smitlad01/corehush/releases/latest">⚡ Download CoreHush v2.5.1 from GitHub Releases (Installer .exe & Portable .zip)</a></b><br>
-  <sub>Standard Windows Setup • Pre-flight Permission Checks • Zero Telemetry • 1-Click Install • <a href="https://smitlad01.github.io/corehush/">Project Website</a></sub>
+  <sub>Standard Windows Setup • Pre-flight Permission Checks • Zero Telemetry • 1-Click Install • <a href="https://smitlad01.github.io/Corehush/">Project Website</a></sub>
 </p>
 
 [Features](#features) • [Efficiency Mode Guide](#how-to-enable-or-disable-efficiency-mode-ecoqos-for-any-app) • [Reduce CPU & RAM](#how-to-reduce-background-cpu--ram-usage) • [Installation](#installation) • [How It Works](#how-it-works) • [FAQ](#faq) • [API](#api)
@@ -201,8 +201,8 @@ Traditional RAM cleaners call `EmptyWorkingSet` globally on all processes, forci
 
 ## Guides & Comparisons
 
-- [Keep Efficiency Mode on permanently (Windows 11)](https://smitlad01.github.io/corehush/keep-efficiency-mode-on-permanently-windows-11.html)
-- [CoreHush vs Task Manager Efficiency mode](https://smitlad01.github.io/corehush/corehush-vs-task-manager-efficiency-mode.html)
+- [Keep Efficiency Mode on permanently (Windows 11)](https://smitlad01.github.io/Corehush/keep-efficiency-mode-on-permanently-windows-11.html)
+- [CoreHush vs Task Manager Efficiency mode](https://smitlad01.github.io/Corehush/corehush-vs-task-manager-efficiency-mode.html)
 
 ---
 
@@ -228,33 +228,20 @@ Simply double-click the **CoreHush** shortcut on your Desktop or `CoreHush.exe` 
 
 ### Compiling the C# Watcher Daemon
 ```cmd
-csc /target:winexe /optimize+ /out:AutoEfficiencyWatcher.exe AutoEfficiencyWatcher.cs
+csc /target:winexe /optimize+ /r:System.Web.Extensions.dll /out:AutoEfficiencyWatcher.exe AutoEfficiencyWatcher.cs
+```
+
+### Compiling the Native WPF App & Tests
+```powershell
+powershell -ExecutionPolicy Bypass -File native\build_native.ps1
+.\native\CoreHush.Tests.exe
 ```
 
 ### Packaging the Standalone Installer
-Make sure [Inno Setup 6](https://jrsoftware.org/isdl.php) is installed, then run:
+Make sure [Inno Setup 6/7](https://jrsoftware.org/isdl.php) is installed, then run:
 ```powershell
 powershell -ExecutionPolicy Bypass -File build_installer.ps1
 ```
-
----
-
-## API
-
-CoreHush provides a localhost-only REST API bound to `127.0.0.1:5252`:
-
-| Endpoint | Method | Description |
-| :--- | :---: | :--- |
-| `/api/status` | `GET` | Returns OS privilege level (`elevated: true/false`), daemon state, and version. |
-| `/api/elevate` | `POST` | Dispatches sanitized one-click UAC elevation and gracefully hands off port 5252. |
-| `/api/rules` | `GET` | Returns active efficiency, normal, auto-kill, and quarantine rule arrays. |
-| `/api/rules/toggle` | `POST` | Toggles or registers a policy rule with zero-latency daemon IPC sync. |
-| `/api/processes` | `GET` | Returns live running processes, RAM working set (MB), CPU time, and priority class. |
-| `/api/process/kill` | `POST` | Terminates a specific PID or entire process tree (`closeAll: true`). |
-| `/api/system` | `GET` | Returns system-wide memory telemetry (Total, Free, Used GB). |
-| `/api/updates/check` | `GET` | Queries GitHub Releases API for newer version tags. |
-| `/api/updates/download`| `POST`| Downloads official update executable in the background. |
-| `/api/updates/apply` | `POST` | Stages and verifies downloaded release assets for installation. |
 
 ---
 
@@ -307,7 +294,7 @@ Distributed under the **MIT License**. See [LICENSE](LICENSE) for more informati
 
 <div align="center">
 
-**[CoreHush (CoreHush) on GitHub](https://github.com/smitlad01/corehush)** • **[Official Website](https://smitlad01.github.io/corehush/)** • **[v2.4.1 Release](https://github.com/smitlad01/corehush/releases/tag/v2.4.1)**<br>
-<sub>Maintained by **Smit Lad (`smitlad01`)** — `smitlad01 CoreHush` • Open-source Windows process governor.</sub>
+**[CoreHush on GitHub](https://github.com/smitlad01/Corehush)** • **[Official Website](https://smitlad01.github.io/Corehush/)** • **[v2.5.1 Release](https://github.com/smitlad01/Corehush/releases/tag/v2.5.1)**<br>
+<sub>Maintained by **Smit Lad (`smitlad01`)** • Open-source native Windows process governor.</sub>
 
 </div>

@@ -28,7 +28,7 @@ CoreHush does **not** inject DLLs, patch system binaries, hook kernel tables, or
 ## 2. Antivirus Scanners, False Positives & Smart App Control
 
 ### Understanding Windows 11 Smart App Control & Heuristic Flags
-When running or analyzing `CoreHush_Setup_v2.4.2.exe`, users may encounter alerts from **Windows 11 Smart App Control** or generic static machine-learning models (such as *CrowdStrike ML / Hybrid Analysis* flagging with "bottom confidence"):
+When running or analyzing `CoreHush_Setup_v2.5.1.exe`, users may encounter alerts from **Windows 11 Smart App Control** or generic static machine-learning models (such as *CrowdStrike ML / Hybrid Analysis* flagging with "bottom confidence"):
 
 1. **Windows 11 Smart App Control (SAC)**:
    - Smart App Control is a strict cloud-reputation gate in Windows 11.
@@ -46,7 +46,7 @@ When running or analyzing `CoreHush_Setup_v2.4.2.exe`, users may encounter alert
 
 ### Option A: Unblock Mark of the Web (Fastest)
 1. In Windows Explorer, navigate to your `Downloads` folder.
-2. Right-click **`CoreHush_Setup_v2.4.2.exe`** and select **Properties**.
+2. Right-click **`CoreHush_Setup_v2.5.1.exe`** and select **Properties**.
 3. At the bottom of the **General** tab, check the **Unblock** box.
 4. Click **Apply** and **OK**.
 5. Run the installer normally.
@@ -59,7 +59,7 @@ irm https://raw.githubusercontent.com/smitlad01/CoreHush/main/install.ps1 | iex
 
 ### Option C: Download Portable Zero-Install ZIP
 If you prefer not to run an installer `.exe`:
-1. Download **`CoreHush-v2.4.2-portable.zip`**.
+1. Download **`CoreHush-v2.5.1-portable.zip`**.
 2. Extract the folder anywhere on your PC.
 3. Double-click **`CoreHush.exe`** to launch the gateway in 100% working mode.
 
