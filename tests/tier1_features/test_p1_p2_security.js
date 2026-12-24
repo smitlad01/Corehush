@@ -46,9 +46,9 @@ harness.describe('Tier 1: P1/P2 Security & Update Verification', () => {
         harness.assertEqual(res.statusCode, 403, 'POST without X-CH-Token must return 403');
     }, { tier: 1, feature: 'r2', id: 'T1-P1-03' });
 
-    harness.test('T1-P1-04: Protected apps (firefox, msmpeng, csrss) blocked from auto_kill_on_close and kill', async () => {
+    harness.test('T1-P1-04: Protected apps (explorer, msmpeng, csrss) blocked from auto_kill_on_close and kill', async () => {
         const cfg = harness.getServerConfig();
-        for (const target of ['firefox', 'msmpeng', 'csrss']) {
+        for (const target of ['explorer', 'msmpeng', 'csrss']) {
             const res = await harness.httpRequest({
                 hostname: '127.0.0.1',
                 port: cfg.port,

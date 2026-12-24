@@ -259,21 +259,19 @@ namespace AutoEfficiency {
 
         static readonly string[] TerminationExcludes = new string[] {
             "wuauserv", "usosvc", "tiworker", "trustedinstaller", "svchost",
-            "system", "idle", "registry", "chrome", "brave", "msedge", "firefox",
-            "code", "antigravity", "agy", "explorer", "taskmgr",
-            "hp.omen.omencommandcenter", "msmpeng", "securityhealthservice",
+            "system", "idle", "registry", "explorer", "taskmgr",
+            "msmpeng", "securityhealthservice",
             "csrss", "lsass", "winlogon", "wininit", "smss", "services", "dwm"
         };
 
-        // These UI executables must run at full Normal speed so their DirectX / WebView2 GUI renders immediately
+        // Core Windows UI executables kept at Normal speed so shell stays responsive
         static readonly string[] GuiAppsNormalPriority = new string[] {
-            "hp.omen.omencommandcenter", "chrome", "brave", "msedge", "antigravity", "code", "taskmgr", "explorer"
+            "taskmgr", "explorer"
         };
 
         static readonly string[] ProtectedCoreApps = new string[] {
-            "chrome", "brave", "msedge", "firefox", "code", "antigravity", "agy",
-            "explorer", "taskmgr", "hp.omen.omencommandcenter", "msmpeng",
-            "securityhealthservice", "csrss", "lsass", "winlogon", "wininit",
+            "explorer", "taskmgr", "msmpeng", "securityhealthservice",
+            "csrss", "lsass", "winlogon", "wininit",
             "smss", "services", "svchost", "dwm"
         };
 

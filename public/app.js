@@ -727,9 +727,8 @@ function inspectProcessByPid(pid) {
 }
 
 const PROTECTED_CORE = [
-    'chrome', 'brave', 'msedge', 'firefox', 'code', 'antigravity', 'agy',
-    'explorer', 'taskmgr', 'hp.omen.omencommandcenter', 'msmpeng',
-    'securityhealthservice', 'csrss', 'lsass', 'winlogon', 'wininit',
+    'explorer', 'taskmgr', 'msmpeng', 'securityhealthservice',
+    'csrss', 'lsass', 'winlogon', 'wininit',
     'smss', 'services', 'svchost', 'dwm'
 ];
 

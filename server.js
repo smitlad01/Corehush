@@ -27,9 +27,8 @@ const MAX_BODY_BYTES = 1024 * 1024; // 1 MB
 const PROCESS_CACHE_TTL_MS = 1500;
 const VALID_RULE_MODES = new Set(['efficiency', 'normal', 'auto_kill_on_close', 'ban_from_background']);
 const PROTECTED_CORE_APPS = [
-    'chrome', 'brave', 'msedge', 'firefox', 'code', 'antigravity', 'agy',
-    'explorer', 'taskmgr', 'hp.omen.omencommandcenter', 'msmpeng',
-    'securityhealthservice', 'csrss', 'lsass', 'winlogon', 'wininit',
+    'explorer', 'taskmgr', 'msmpeng', 'securityhealthservice',
+    'csrss', 'lsass', 'winlogon', 'wininit',
     'smss', 'services', 'svchost', 'dwm'
 ];
 

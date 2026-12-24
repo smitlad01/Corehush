@@ -20,7 +20,7 @@ namespace CoreHush.Tests
 
             try
             {
-                Run("ProtectedApps: 20 core apps + 7 exact-only excludes", TestProtectedApps);
+                Run("ProtectedApps: 12 OS/Defender core apps + 7 exact-only excludes", TestProtectedApps);
                 Run("ProtectedApps: server.js parity", TestServerJsProtectedParity);
                 Run("ProtectedApps: ExtractExeNameForKill sanitization", TestExtractExeName);
                 Run("RuleMatcher: normalize, match, strip, svchost key", TestRuleMatcher);
@@ -75,12 +75,16 @@ namespace CoreHush.Tests
 
         private static void TestProtectedApps()
         {
-            Assert(ProtectedApps.ProtectedCoreApps.Length == 20, "Must have 20 PROTECTED_CORE_APPS");
+            Assert(ProtectedApps.ProtectedCoreApps.Length == 12, "Must have 12 PROTECTED_CORE_APPS");
             Assert(ProtectedApps.TerminationExcludes.Length == 7, "Must have 7 TerminationExcludes");
-            Assert(ProtectedApps.IsProtectedApp("chrome.exe"), "chrome must be protected");
+            Assert(ProtectedApps.IsProtectedApp("explorer.exe"), "explorer must be protected");
             Assert(ProtectedApps.IsProtectedApp("MsMpEng"), "msmpeng must be protected");
-            Assert(ProtectedApps.IsProtectedApp("hp.omen.omencommandcenter"), "omen command center must be protected");
-            Assert(ProtectedApps.IsProtectedApp("my_firefox_helper"), "substring >= 4 must protect firefox helper");
+            Assert(ProtectedApps.IsProtectedApp("securityhealthservice"), "securityhealthservice must be protected");
+            Assert(ProtectedApps.IsProtectedApp("my_winlogon_helper"), "substring >= 4 must protect winlogon helper");
+            Assert(!ProtectedApps.IsProtectedApp("chrome.exe"), "3rd-party chrome must NOT be hardcoded protected");
+            Assert(!ProtectedApps.IsProtectedApp("firefox.exe"), "3rd-party firefox must NOT be hardcoded protected");
+            Assert(!ProtectedApps.IsProtectedApp("code.exe"), "3rd-party code must NOT be hardcoded protected");
+            Assert(!ProtectedApps.IsProtectedApp("hp.omen.omencommandcenter"), "3rd-party OEM app must NOT be hardcoded protected");
 
             // Exact-only TerminationExcludes: must NOT block SystemSettings.exe!
             Assert(ProtectedApps.IsTerminationExcluded("system"), "system must be exact-excluded");
@@ -319,8 +323,8 @@ namespace CoreHush.Tests
             PolicyEnforcer enforcer = new PolicyEnforcer(store, new EcoQosProbeCache(), myPid);
 
             RuleSet prev;
-            ActionResult r1 = enforcer.ToggleRule("firefox", "auto_kill_on_close", true, null, null, out prev);
-            Assert(!r1.Success && r1.BlockedByProtection, "firefox auto-kill blocked");
+            ActionResult r1 = enforcer.ToggleRule("msmpeng", "auto_kill_on_close", true, null, null, out prev);
+            Assert(!r1.Success && r1.BlockedByProtection, "msmpeng auto-kill blocked");
             ActionResult r2 = enforcer.ToggleRule("system", "ban_from_background", true, null, null, out prev);
             Assert(!r2.Success && r2.BlockedByProtection, "system quarantine blocked");
             ActionResult r3 = enforcer.KillProcess(myPid, "CoreHush.Tests", false, null);

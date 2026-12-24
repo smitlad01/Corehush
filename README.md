@@ -59,7 +59,7 @@ Have you ever clicked the `X` button on Discord, Spotify, Steam, or heavy produc
 
 - ⚡ **Auto-Kill on Window Close**: When you close a configured application by clicking its `X`, its lingering process tree is terminated on the next watcher cycle (~500ms polling). No more ghost tray apps running in the background.
 - 🍃 **Hardware EcoQoS Throttling**: Automatically clamps designated background processes to Microsoft Windows EcoQoS (Efficiency Mode) and idle CPU scheduling, down-clocking execution to low-power efficiency cores.
-- 🛡️ **Immutable Protected Core**: Built-in, hardcoded guardrails (`TerminationExcludes` & `ProtectedCoreApps`) prevent terminating or quarantining essential Windows OS processes (`explorer`, `taskmgr`, `csrss`, `lsass`, `svchost`, `winlogon`, `wininit`, `smss`, `dwm`, `services`), Windows Update/Defender (`wuauserv`, `usosvc`, `tiworker`, `trustedinstaller`, `msmpeng`, `securityhealthservice`), browsers (`chrome`, `brave`, `msedge`, `firefox`), and editors/tools (`code`, `antigravity`, `agy`, `hp.omen.omencommandcenter`).
+- 🛡️ **Immutable Protected Core**: Built-in, hardcoded guardrails (`TerminationExcludes` & `ProtectedCoreApps`) prevent terminating or quarantining essential Windows OS processes (`explorer`, `taskmgr`, `csrss`, `lsass`, `svchost`, `winlogon`, `wininit`, `smss`, `dwm`, `services`) and Windows Update/Defender (`wuauserv`, `usosvc`, `tiworker`, `trustedinstaller`, `msmpeng`, `securityhealthservice`) — without locking out third-party browsers, editors, or user apps.
 - 🚀 **Zero-Restart Policy Sync**: Add, toggle, or remove process rules from the dashboard; changes sync to the daemon via a Windows Named Pipe IPC (`\\.\pipe\CoreHushSync`) without restarting the app or daemon.
 - 📊 **Unified Process Ledger**: Persistent visibility over all active and stopped applications. Configure rules even when the target app is closed, with live status indicators and instant toggles.
 - 🔑 **One-Click UAC Elevation**: Smart permission verification detects whether administrative privileges are present and provides a single-click button to elevate via native Windows UAC.
@@ -194,7 +194,7 @@ Traditional RAM cleaners call `EmptyWorkingSet` globally on all processes, forci
 
 ## Safety, Backups, and Uninstall
 
-- **Protected core**: `PROTECTED_CORE_APPS` and `TerminationExcludes` block killing or quarantining Windows Update, Windows Defender, core OS processes, browsers, and editors (see [SECURITY.md](SECURITY.md)).
+- **Protected core**: `PROTECTED_CORE_APPS` and `TerminationExcludes` block killing or quarantining Windows Update, Windows Defender, and core Windows OS processes (see [SECURITY.md](SECURITY.md)).
 - **Corrupt-config protection**: If `rules.json` becomes unreadable or corrupt, CoreHush backs it up rather than overwriting your rules.
 - **Clean uninstall**: Run the standard Windows uninstaller (`unins000.exe`) or delete the portable folder. CoreHush installs no kernel drivers (`.sys`) and no persistent Windows services.
 
@@ -278,7 +278,7 @@ CoreHush reduces CPU usage by shifting background apps to `IDLE_PRIORITY_CLASS` 
 The standalone native WPF app (`CoreHush.exe`) does **not** require Node.js — only .NET Framework 4.5+ (built into Windows 10/11). `CoreHush_Setup_v2.5.0.exe` still checks for **Node.js v18+** because it also bundles the optional `server.js` web console.
 
 ### Can CoreHush accidentally kill critical Windows system processes?
-No. CoreHush enforces hardcoded `TerminationExcludes` and `ProtectedCoreApps` lists in `AutoEfficiencyWatcher.cs` and `server.js` that block terminating or quarantining critical Windows OS processes (`explorer`, `taskmgr`, `csrss`, `lsass`, `svchost`, `winlogon`, `wininit`, `smss`, `dwm`, `services`), Windows Update/Defender (`wuauserv`, `usosvc`, `tiworker`, `trustedinstaller`, `msmpeng`, `securityhealthservice`), browsers (`chrome`, `brave`, `msedge`, `firefox`), and editors/tools (`code`, `antigravity`, `agy`, `hp.omen.omencommandcenter`). See [SECURITY.md](SECURITY.md) for the full list.
+No. CoreHush enforces hardcoded `TerminationExcludes` and `ProtectedCoreApps` lists in `AutoEfficiencyWatcher.cs`, `server.js`, and `ProtectedApps.cs` that block terminating or quarantining critical Windows OS processes (`explorer`, `taskmgr`, `csrss`, `lsass`, `svchost`, `winlogon`, `wininit`, `smss`, `dwm`, `services`) and Windows Update/Defender (`wuauserv`, `usosvc`, `tiworker`, `trustedinstaller`, `msmpeng`, `securityhealthservice`). Third-party apps, browsers, and editors are not hardcoded into Protected Core so you stay in full control. See [SECURITY.md](SECURITY.md) for the full list.
 
 ### Is CoreHush free and private?
 Yes. CoreHush is 100% open source under the MIT License, runs strictly on `127.0.0.1:5252`, and sends zero telemetry.

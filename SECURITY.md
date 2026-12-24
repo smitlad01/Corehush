@@ -43,8 +43,8 @@ To prevent system lockups, boot failures, or user productivity loss, CoreHush en
   - Additional daemon `TerminationExcludes`: `wuauserv`, `usosvc`, `tiworker`, `trustedinstaller`, `system`, `idle`, `registry`
 - **Security & Antivirus Services**:
   - `msmpeng` (`MsMpEng.exe`), `securityhealthservice` (`SecurityHealthService.exe`)
-- **Web Browsers, Developer Workspaces & Hardware Control**:
-  - `chrome`, `brave`, `msedge`, `firefox`, `code`, `antigravity`, `agy`, `hp.omen.omencommandcenter`
+
+Third-party apps, browsers, editors, and OEM utilities are **not** hardcoded into Protected Core so users remain in full control.
 
 Any attempt to toggle `auto_kill_on_close` / `ban_from_background` or invoke `/api/process/kill` (by name or PID) against a protected target is rejected with HTTP 400 Bad Request and ignored by the daemon.
 

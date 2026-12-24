@@ -5,12 +5,11 @@ namespace CoreHush.Core
 {
     public static class ProtectedApps
     {
-        // Exact 20 PROTECTED_CORE_APPS from server.js (lines 29-34)
+        // Exact 12 PROTECTED_CORE_APPS (Windows OS & Defender core only; synced with server.js)
         public static readonly string[] ProtectedCoreApps = new string[]
         {
-            "chrome", "brave", "msedge", "firefox", "code", "antigravity", "agy",
-            "explorer", "taskmgr", "hp.omen.omencommandcenter", "msmpeng",
-            "securityhealthservice", "csrss", "lsass", "winlogon", "wininit",
+            "explorer", "taskmgr", "msmpeng", "securityhealthservice",
+            "csrss", "lsass", "winlogon", "wininit",
             "smss", "services", "svchost", "dwm"
         };
 

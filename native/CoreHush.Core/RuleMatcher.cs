@@ -7,7 +7,7 @@ namespace CoreHush.Core
     {
         public static readonly string[] GuiAppsNormalPriority = new string[]
         {
-            "hp.omen.omencommandcenter", "chrome", "brave", "msedge", "antigravity", "code", "taskmgr", "explorer"
+            "taskmgr", "explorer"
         };
 
         public static string NormalizeRuleTarget(string raw)

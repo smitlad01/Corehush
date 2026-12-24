@@ -90,7 +90,7 @@ CoreHush is engineered with failure-safe design principles:
 1. **Non-Destructive Execution**:
    - EcoQoS throttling only deprioritizes CPU cycles; it never terminates processes or alters application files on disk.
 2. **Immutable Protected System Whitelist**:
-   - Hardcoded protections (`TerminationExcludes` and `ProtectedCoreApps`) prevent essential Windows OS processes (`explorer`, `taskmgr`, `csrss`, `lsass`, `svchost`, `winlogon`, `wininit`, `smss`, `dwm`, `services`), Windows Update/Defender (`wuauserv`, `usosvc`, `tiworker`, `trustedinstaller`, `msmpeng`, `securityhealthservice`), browsers (`chrome`, `brave`, `msedge`, `firefox`), and editors/tools (`code`, `antigravity`, `agy`, `hp.omen.omencommandcenter`) from being quarantined or killed. See [SECURITY.md](SECURITY.md) for details.
+   - Hardcoded protections (`TerminationExcludes` and `ProtectedCoreApps`) prevent essential Windows OS processes (`explorer`, `taskmgr`, `csrss`, `lsass`, `svchost`, `winlogon`, `wininit`, `smss`, `dwm`, `services`) and Windows Update/Defender (`wuauserv`, `usosvc`, `tiworker`, `trustedinstaller`, `msmpeng`, `securityhealthservice`) from being quarantined or killed. Third-party apps, browsers, and editors are not hardcoded into Protected Core. See [SECURITY.md](SECURITY.md) for details.
 3. **Graceful Degradation**:
    - If an operation fails due to insufficient permissions or access denied errors (e.g., protected anti-cheat game services), CoreHush gracefully logs the exception without crashing or disrupting the running application.
 4. **Clean Removal**:
