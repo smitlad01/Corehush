@@ -82,6 +82,35 @@ Have you ever clicked the `X` button on Discord, Spotify, Steam, or heavy produc
 
 ---
 
+## Measured Footprint & Reproducible Benchmarks
+
+CoreHush is **pure native C# (`97.77%`)** with **zero JavaScript (`0` B), zero Node.js, and zero Electron**. All figures below were measured directly on a single machine at commit `71a4a7b` (`2026-12-24 17:47:45 +05:30`) with no processes killed or restarted — full reproduction commands are published at **[smitlad01.github.io/Corehush/benchmarks.html](https://smitlad01.github.io/Corehush/benchmarks.html)**.
+
+| Metric | Exact Measured Value | Notes |
+| :--- | :--- | :--- |
+| **Source languages (GitHub Languages API, `625,916` B total)** | **C# `611,945` B (`97.77%`)** · PowerShell `10,619` B (`1.70%`) · Inno Setup `2,921` B (`0.47%`) · Batchfile `431` B (`0.07%`) | **JavaScript / Node.js / Electron: `0` B (`0.00%`)** (rounded % sums to `100.01%`) |
+| **`AutoEfficiencyWatcher.exe` binary size** | `30,720` B (`30.00 KB` / `0.029 MiB` / `0.031 MB`) | Background Win32 daemon (`KB` = 1,024 B, `MiB` = 1,024² B) |
+| **`CoreHush.exe` binary size** | `361,472` B (`353.00 KB` / `0.345 MiB` / `0.361 MB`) | Native C#/WPF desktop app |
+| **`CoreHush-v2.5.1-portable.zip`** | `321,123` B (`313.60 KB` / `0.306 MiB` / `0.321 MB`) | Portable release asset |
+| **`CoreHush_Setup_v2.5.1.exe`** | `2,441,285` B (`2,384.07 KB` / `2.328 MiB` / `2.441 MB`) | Standalone Inno Setup installer |
+| **Daemon live footprint (`AutoEfficiencyWatcher.exe`, PID `15208`)** | WorkingSet `45,203,456` B (`43.11 MiB`) · Private `32,329,728` B (`30.83 MiB`) · CPU `165.50 s` | Sampled at ~54 min uptime (2nd read: `43.10` / `30.80 MiB`) |
+| **Optional UI live footprint (`CoreHush.exe`, PID `7816`)** | WorkingSet `251,211,776` B (`239.57 MiB`) · Private `222,236,672` B (`211.94 MiB`) · CPU `45.61 s` | Sampled while WPF window was open (2nd read: `240.79` / `213.12 MiB`); closing the UI leaves only the daemon |
+| **NT process snapshot & test suite (`CoreHush.Tests.exe`, `156,160` B)** | `182` procs in **`13.46 ms`** · **`Passed: 15  Failed: 0`** (exit `0`) | `NT offset self-test passed.` |
+
+> **Measurement caveat:** Single-machine measurement on **Microsoft Windows 11 Home Single Language (64-bit, Version `10.0.26300`, Build `26300`)**, **`Intel(R) Core(TM) i5-14450HX`** (10 cores, 16 logical processors, MaxClockSpeed `2400` MHz), **`24,788,948 KB` (`23.64 GiB`) RAM** (`13,511,544 KB` / `12.89 GiB` free at sample). Hardware and background workloads vary; zero fabricated comparisons. Note that while the background daemon stays well under 50 MiB, the optional open WPF UI window exceeds 200 MiB while open (`239.57`–`240.79 MiB` working set).
+
+---
+
+## Default Safety (Opt-In Only)
+
+> **Auto-kill on close and Quarantine are OFF by default (100% opt-in per app).** CoreHush never terminates or quarantines any application until you explicitly enable a rule for it.
+>
+> - **12 protected Windows OS & Defender apps** (hardcoded in `ProtectedCoreApps` / `AutoEfficiencyWatcher.cs`): `explorer`, `taskmgr`, `csrss`, `lsass`, `winlogon`, `wininit`, `smss`, `services`, `svchost`, `dwm`, `msmpeng`, `securityhealthservice`.
+> - **7 exact-only `TerminationExcludes`**: `wuauserv`, `usosvc`, `tiworker`, `trustedinstaller`, `system`, `idle`, `registry`.
+> - **Browser Quarantine-only guard**: Desktop browsers (`chrome`, `brave`, `msedge`, `firefox`, `opera`, `vivaldi`, `chromium`, `arc`, `zen`, `waterfox`, `librewolf`) block **Quarantine** only — Efficiency mode, Normal, Auto-kill on close, and Kill remain available. Third-party apps (e.g., Antigravity, VS Code) allow every option.
+
+---
+
 ## How to Enable or Disable Efficiency Mode (EcoQoS) for Any App
 
 Unlike Windows Task Manager—which resets Efficiency Mode every time an application restarts—CoreHush lets you persistently **enable or disable Windows Efficiency Mode (EcoQoS)** for any `.exe` on Windows 11 and Windows 10:
@@ -201,6 +230,7 @@ Traditional RAM cleaners call `EmptyWorkingSet` globally on all processes, forci
 
 ## Guides & Comparisons
 
+- [Measured Footprint & Reproducible Benchmarks](https://smitlad01.github.io/Corehush/benchmarks.html)
 - [Keep Efficiency Mode on permanently (Windows 11)](https://smitlad01.github.io/Corehush/keep-efficiency-mode-on-permanently-windows-11.html)
 - [Auto-kill background & tray apps on close (Windows 11)](https://smitlad01.github.io/Corehush/auto-kill-background-apps-on-close-windows-11.html)
 - [CoreHush vs Process Lasso vs EnergyStarX](https://smitlad01.github.io/Corehush/corehush-vs-process-lasso-vs-energystarx.html)
@@ -268,6 +298,7 @@ Yes. CoreHush is 100% open source under the MIT License, runs strictly locally w
 
 ## Documentation
 
+- 📊 **[Measured Footprint & Reproducible Benchmarks](https://smitlad01.github.io/Corehush/benchmarks.html)**: Exact live RAM/CPU samples, binary sizes, NT snapshot timing, GitHub language breakdown, and reproduction commands.
 - 🛡️ **[Security Policy & Protected Core (SECURITY.md)](SECURITY.md)**: Threat model, zero kernel driver guarantees, and protected process lists.
 - 🔒 **[Privacy Policy & Zero-Telemetry Guarantee (PRIVACY.md)](PRIVACY.md)**: Details on localhost isolation, no tracking SDKs, and local JSON storage.
 - 📖 **[Antivirus, Transparency & Safety Guide (SAFETY.md)](SAFETY.md)**: Explanation of Win32 APIs, heuristic false positive prevention, and audit steps.

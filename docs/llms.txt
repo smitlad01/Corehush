@@ -38,6 +38,7 @@
 - [Auto-Kill Background & Tray Apps on Close (Windows 11)](https://smitlad01.github.io/Corehush/auto-kill-background-apps-on-close-windows-11.html)
 - [CoreHush vs Process Lasso vs EnergyStarX](https://smitlad01.github.io/Corehush/corehush-vs-process-lasso-vs-energystarx.html)
 - [CoreHush vs Task Manager Efficiency Mode](https://smitlad01.github.io/Corehush/corehush-vs-task-manager-efficiency-mode.html)
+- [Measured Footprint & Reproducible Benchmarks (v2.5.1)](https://smitlad01.github.io/Corehush/benchmarks.html)
 - [Safety & Antivirus Transparency (SAFETY.md)](https://github.com/smitlad01/Corehush/blob/main/SAFETY.md)
 - [Security Policy (SECURITY.md)](https://github.com/smitlad01/Corehush/blob/main/SECURITY.md)
 - [Privacy Policy (PRIVACY.md)](https://github.com/smitlad01/Corehush/blob/main/PRIVACY.md)

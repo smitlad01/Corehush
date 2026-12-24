@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: SmitLad.CoreHush
+PackageVersion: 2.5.1
+PackageLocale: en-US
+Publisher: Smit Lad
+PublisherUrl: https://github.com/smitlad01
+PublisherSupportUrl: https://github.com/smitlad01/Corehush/issues
+Author: Smit Lad
+PackageName: CoreHush
+PackageUrl: https://smitlad01.github.io/Corehush/
+License: MIT
+LicenseUrl: https://github.com/smitlad01/Corehush/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Smit Lad
+ShortDescription: Native Windows 10/11 utility to persistently manage Efficiency Mode (EcoQoS), background CPU/RAM usage, and opt-in auto-kill on window close.
+Description: |-
+  CoreHush is an open-source (MIT) native Windows 10/11 desktop app and background daemon built with C#/WPF (no Node.js or Electron required). It persistently enables or disables Windows Efficiency Mode (EcoQoS), learns per-app foreground and background usage locally, recommends safe optimizations, and provides opt-in auto-kill on window close and quarantine rules.
+
+  Auto-kill on close and quarantine are off by default and strictly opt-in per app. Protected Core guards prevent touching essential Windows OS, Windows Update, and Windows Defender processes, and desktop browsers restrict quarantine only. Zero telemetry; all configuration and usage data remain local.
+Moniker: corehush
+Tags:
+- cpu
+- ecoqos
+- efficiency-mode
+- open-source
+- process-manager
+- ram
+- system-utility
+- task-manager
+- windows
+ReleaseNotes: |-
+  - Ships exclusively as a standalone native C#/WPF Windows app (CoreHush.exe) and AutoEfficiencyWatcher.exe with no Node.js required.
+  - Trimmed hardcoded Protected Core to essential Windows OS and Defender processes (12 apps, 7 exact-only termination exclusions).
+  - Added browser Quarantine-only guard while leaving Efficiency Mode, Normal, Auto-kill on close, and Kill available for browsers.
+  - Unlocked all policy options for third-party apps such as Antigravity, VS Code, and OEM utilities.
+  - Updated AutoEfficiencyWatcher process detection for smoother startup and sync.
+ReleaseNotesUrl: https://github.com/smitlad01/Corehush/releases/tag/v2.5.1
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

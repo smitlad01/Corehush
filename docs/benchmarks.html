@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CoreHush Benchmarks: Measured Footprint &amp; Overhead (v2.5.1)</title>
+  <meta name="description" content="Reproducible CoreHush v2.5.1 benchmarks on Windows 11: exact binary sizes, live RAM/CPU footprint, 13.46 ms NT snapshot timing, 15/15 passing tests, and 0% JS." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0d1117" />
+  <link rel="canonical" href="https://smitlad01.github.io/Corehush/benchmarks.html" />
+  <link rel="icon" type="image/png" sizes="512x512" href="https://smitlad01.github.io/Corehush/icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="https://smitlad01.github.io/Corehush/icon.png" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="CoreHush" />
+  <meta property="og:title" content="CoreHush Benchmarks: Measured Footprint &amp; Overhead (v2.5.1)" />
+  <meta property="og:description" content="Real, reproducible read-only measurements of CoreHush v2.5.1: exact binary sizes, live process RAM/CPU, NT snapshot latency, native test results, and GitHub language breakdown (0 bytes JavaScript)." />
+  <meta property="og:url" content="https://smitlad01.github.io/Corehush/benchmarks.html" />
+  <meta property="og:image" content="https://smitlad01.github.io/Corehush/og-preview.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="CoreHush logo — free open-source Windows 10/11 EcoQoS process governor" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CoreHush Benchmarks: Measured Footprint &amp; Overhead (v2.5.1)" />
+  <meta name="twitter:description" content="Reproducible read-only measurements for CoreHush v2.5.1: 313.6 KB portable ZIP, 43.11 MB live watcher WS, 13.46 ms NT snapshot (182 procs), 15/15 tests passed, 97.77% C# (0% JS)." />
+  <meta name="twitter:image" content="https://smitlad01.github.io/Corehush/og-preview.png" />
+  <meta name="twitter:image:alt" content="CoreHush logo — free open-source Windows 10/11 EcoQoS process governor" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "CoreHush v2.5.1 Benchmarks: Measured Footprint, NT Snapshot Timing & Zero-JS Verification",
+    "description": "Reproducible single-machine, read-only measurements of CoreHush v2.5.1 covering hardware specs, exact binary sizes, live running process memory and CPU usage, CoreHush.Tests.exe NT snapshot timing, and GitHub Languages byte breakdown.",
+    "datePublished": "2026-12-24",
+    "dateModified": "2026-12-24",
+    "image": "https://smitlad01.github.io/Corehush/og-preview.png",
+    "mainEntityOfPage": "https://smitlad01.github.io/Corehush/benchmarks.html",
+    "author": { "@type": "Person", "name": "Smit Lad", "alternateName": "smitlad01", "url": "https://github.com/smitlad01" },
+    "publisher": { "@type": "Person", "name": "Smit Lad", "alternateName": "smitlad01", "url": "https://github.com/smitlad01" },
+    "about": { "@id": "https://smitlad01.github.io/Corehush/#app", "@type": "SoftwareApplication", "name": "CoreHush", "url": "https://smitlad01.github.io/Corehush/" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "CoreHush", "item": "https://smitlad01.github.io/Corehush/" },
+      { "@type": "ListItem", "position": 2, "name": "Benchmarks & Measured Footprint", "item": "https://smitlad01.github.io/Corehush/benchmarks.html" }
+    ]
+  }
+  </script>
+
+  <style>
+    :root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --muted: #8b949e; --link: #58a6ff; --accent: #3fb950; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 860px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 0.75rem; }
+    h2 { font-size: 1.35rem; margin: 2.1rem 0 0.75rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+    h3 { font-size: 1.05rem; margin: 1.35rem 0 0.45rem; color: var(--text); }
+    p { margin: 0.75rem 0; }
+    ul, ol { margin: 0.65rem 0 1rem; padding-left: 1.35rem; }
+    li { margin: 0.4rem 0; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #21262d; padding: 0.15rem 0.35rem; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+    pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; }
+    pre code { background: transparent; padding: 0; overflow-wrap: normal; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.15rem; margin: 1rem 0; }
+    .callout { border-left: 3px solid var(--accent); }
+    .lead { font-size: 1.04rem; color: var(--text); }
+    .muted { color: var(--muted); font-size: 0.93rem; }
+    .pass { color: var(--accent); font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.92rem; }
+    th, td { border: 1px solid var(--border); padding: 0.58rem 0.72rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface); }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+    footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <p><a href="https://smitlad01.github.io/Corehush/">← Back to CoreHush</a></p>
+    <h1>CoreHush v2.5.1 Benchmarks: Measured Footprint &amp; Overhead</h1>
+    <p class="lead">This page publishes real, read-only measurements collected directly from a live Windows 11 development machine running <a href="https://smitlad01.github.io/Corehush/">CoreHush</a> v2.5.1 (commit <code>71a4a7b</code>) on <code>2026-12-24</code>. Every figure below comes verbatim from PowerShell, <code>CoreHush.Tests.exe</code>, and the GitHub Languages API — directly addressing claims about missing benchmarks or JavaScript runtime overhead.</p>
+
+    <div class="card callout">
+      <p style="margin: 0;"><strong>Methodology &amp; honest caveats:</strong> Single-machine measurement; hardware and background workloads vary; zero fabricated comparisons. No processes were killed, restarted, or synthetically stressed during collection. We do not publish estimated or invented comparisons against third-party apps.</p>
+    </div>
+
+    <h2>1. Test Environment</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th>Measured Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Operating System</td>
+            <td>Microsoft Windows 11 Home Single Language (64-bit)</td>
+          </tr>
+          <tr>
+            <td>OS Version / Build</td>
+            <td><code>10.0.26300</code> (Build <code>26300</code>)</td>
+          </tr>
+          <tr>
+            <td>CPU</td>
+            <td><code>Intel(R) Core(TM) i5-14450HX</code></td>
+          </tr>
+          <tr>
+            <td>Cores / Logical Processors</td>
+            <td class="num">10 cores / 16 logical processors (MaxClockSpeed: 2400 MHz)</td>
+          </tr>
+          <tr>
+            <td>Total Visible RAM</td>
+            <td class="num"><code>24,788,948 KB</code> (<code>23.64 GiB</code>)</td>
+          </tr>
+          <tr>
+            <td>Free Physical RAM (at sample)</td>
+            <td class="num"><code>13,511,544 KB</code> (<code>12.89 GiB</code>)</td>
+          </tr>
+          <tr>
+            <td>Source Revision &amp; Timestamp</td>
+            <td>Commit <code>71a4a7b</code> — <code>2026-12-24 17:47:45 +05:30</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>2. Binary &amp; Release Asset Sizes</h2>
+    <p>Exact on-disk sizes measured via <code>Get-Item</code> on the v2.5.1 build artifacts (KB = 1,024 bytes; MiB = 1,048,576 bytes; MB<sub>1000</sub> = 1,000,000 bytes):</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Artifact</th>
+            <th>Exact Bytes</th>
+            <th>KB (1,024)</th>
+            <th>MiB (1,024²)</th>
+            <th>MB (1,000²)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>CoreHush.exe</code></td>
+            <td class="num">361,472</td>
+            <td class="num">353.00 KB</td>
+            <td class="num">0.345 MiB</td>
+            <td class="num">0.361 MB</td>
+          </tr>
+          <tr>
+            <td><code>AutoEfficiencyWatcher.exe</code></td>
+            <td class="num">30,720</td>
+            <td class="num">30.00 KB</td>
+            <td class="num">0.029 MiB</td>
+            <td class="num">0.031 MB</td>
+          </tr>
+          <tr>
+            <td><code>dist\CoreHush-v2.5.1-portable.zip</code></td>
+            <td class="num">321,123</td>
+            <td class="num">313.60 KB</td>
+            <td class="num">0.306 MiB</td>
+            <td class="num">0.321 MB</td>
+          </tr>
+          <tr>
+            <td><code>dist\CoreHush_Setup_v2.5.1.exe</code></td>
+            <td class="num">2,441,285</td>
+            <td class="num">2,384.07 KB</td>
+            <td class="num">2.328 MiB</td>
+            <td class="num">2.441 MB</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Live Running Process Footprint</h2>
+    <p>Sampled directly from the live running user session via <code>Get-Process</code> (neither process was killed or restarted). Both processes started at <code>2026-12-24 16:53:34</code> (~54 minutes uptime at the time of capture):</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Process</th>
+            <th>PID (live)</th>
+            <th>WorkingSet64</th>
+            <th>PrivateMemorySize64</th>
+            <th>Cumulative CPU</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>AutoEfficiencyWatcher.exe</code> (background daemon)</td>
+            <td class="num">15208</td>
+            <td class="num"><code>45,203,456 B</code> (<code>43.11 MiB</code>)</td>
+            <td class="num"><code>32,329,728 B</code> (<code>30.83 MiB</code>)</td>
+            <td class="num">165.50 s</td>
+          </tr>
+          <tr>
+            <td><code>CoreHush.exe</code> (open WPF UI)</td>
+            <td class="num">7816</td>
+            <td class="num"><code>251,211,776 B</code> (<code>239.57 MiB</code>)</td>
+            <td class="num"><code>222,236,672 B</code> (<code>211.94 MiB</code>)</td>
+            <td class="num">45.61 s</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted"><strong>Honest reading note:</strong> <code>AutoEfficiencyWatcher.exe</code> stays lightweight at <code>43.11 MiB</code> working set (<code>30.83 MiB</code> private) while monitoring and enforcing rules. <code>CoreHush.exe</code> is the optional WPF desktop UI — in this live session with the window open and live telemetry active, it measured <code>239.57 MiB</code> working set / <code>211.94 MiB</code> private (above the <code>&lt; 200 MB</code> RAM figure quoted for the standalone on-device usage learner). A second read moments later showed minor normal fluctuation (<code>43.10 MiB</code> / <code>30.80 MiB</code> for the watcher; <code>240.79 MiB</code> / <code>213.12 MiB</code> for the UI). Closing the UI window leaves only <code>AutoEfficiencyWatcher.exe</code> running.</p>
+
+    <h2>4. Native Telemetry Timing &amp; Test Suite</h2>
+    <p>Output from running <code>.\native\CoreHush.Tests.exe</code> (<code>156,160 bytes</code>, built <code>12/24/2026 4:54:51 PM</code>), exit code <code>0</code>:</p>
+    <ul>
+      <li><strong>Live NT snapshot timing:</strong> <code>182 procs in 13.46 ms, NT offset self-test passed.</code></li>
+      <li><strong>Suite summary:</strong> <span class="pass">Passed: 15  Failed: 0</span></li>
+    </ul>
+    <pre><code>[PASS] ProtectedApps: 12 OS/Defender core apps + 7 exact-only excludes
+[PASS] ProtectedApps: ExtractExeNameForKill sanitization
+[PASS] RuleMatcher: normalize, match, strip, svchost key
+[PASS] RulesStore: atomic save, unknown fields, .bak, corrupt read-only
+[PASS] Formatting: memory, hysteresis, cpu, uptime, truncate
+[PASS] Design Tokens: WCAG contrast ratios (dark &amp; light)
+[PASS] ProcessViewPipeline: filter, counts, group, stopped synth, sort
+[PASS] RowOrderState: 3-tick hysteresis &amp; hover freeze
+[PASS] UpdateService: allowlist, semver, sha256
+[PASS] PolicyEnforcer: blocks protected &amp; self &amp; &lt;64MB limit
+[PASS] Recommendations: safe catalog, advantages/disadvantages, batch apply &amp; undo
+  (NT snapshot: 182 procs in 13.46 ms, NT offset self-test passed.)
+[PASS] Telemetry: live NT snapshot self-test &amp; perf budget
+[PASS] Micro-interactions: strip guard, probe sentinel, tooltip, NaN, contrast, freeze
+[PASS] Recommendations priority: dynamic background, exact attribution, safety &amp; ranking
+[PASS] UsageLearner: Welford RAM, heavy-use suppression, ghost close, private apps, cap &amp; persist
+--------------------------------------------------
+Passed: 15  Failed: 0</code></pre>
+
+    <h2>5. Zero JavaScript Verification (GitHub Languages API)</h2>
+    <p>Queried live from <code>https://api.github.com/repos/smitlad01/Corehush/languages</code> — total counted source bytes: <code>625,916</code>:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Language</th>
+            <th>Bytes</th>
+            <th>Share of Repo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>C#</strong></td>
+            <td class="num">611,945</td>
+            <td class="num">97.77%</td>
+          </tr>
+          <tr>
+            <td>PowerShell (build &amp; packaging scripts)</td>
+            <td class="num">10,619</td>
+            <td class="num">1.70%</td>
+          </tr>
+          <tr>
+            <td>Inno Setup (installer script)</td>
+            <td class="num">2,921</td>
+            <td class="num">0.47%</td>
+          </tr>
+          <tr>
+            <td>Batchfile</td>
+            <td class="num">431</td>
+            <td class="num">0.07%</td>
+          </tr>
+          <tr>
+            <td><strong>JavaScript / TypeScript / Node.js / Electron</strong></td>
+            <td class="num"><strong>0</strong></td>
+            <td class="num"><strong>0.00%</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Individual rounded percentages sum to <code>100.01%</code> due to two-decimal rounding; exact byte counts sum to <code>625,916</code> bytes (100%).</p>
+
+    <h2>6. Reproduce These Measurements Locally</h2>
+    <p>All commands are read-only and require only Windows PowerShell and a local checkout of CoreHush:</p>
+    <pre><code># 1. Hardware &amp; OS specs
+Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,BuildNumber,OSArchitecture,TotalVisibleMemorySize,FreePhysicalMemory
+Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed
+
+# 2. Exact binary &amp; release archive sizes
+Get-Item CoreHush.exe,AutoEfficiencyWatcher.exe,dist\CoreHush-v2.5.1-portable.zip,dist\CoreHush_Setup_v2.5.1.exe |
+  Select-Object Name,Length,@{n='KB';e={[math]::Round($_.Length/1KB,2)}},@{n='MiB';e={[math]::Round($_.Length/1MB,3)}}
+
+# 3. Live process memory &amp; CPU (if running)
+Get-Process -Name CoreHush,AutoEfficiencyWatcher -ErrorAction SilentlyContinue |
+  Select-Object ProcessName,Id,StartTime,WorkingSet64,PrivateMemorySize64,CPU
+
+# 4. Run native test suite &amp; NT snapshot timing
+.\native\CoreHush.Tests.exe
+
+# 5. Verify zero JavaScript in GitHub Languages
+Invoke-RestMethod -Uri "https://api.github.com/repos/smitlad01/Corehush/languages"</code></pre>
+
+    <footer>
+      <p>
+        <a href="https://smitlad01.github.io/Corehush/">CoreHush Home</a> •
+        <a href="https://smitlad01.github.io/Corehush/keep-efficiency-mode-on-permanently-windows-11.html">Keep Efficiency Mode on Permanently</a> •
+        <a href="https://smitlad01.github.io/Corehush/windows-10-optimization-reduce-cpu-ram.html">Windows 10 CPU &amp; RAM Guide</a> •
+        <a href="https://smitlad01.github.io/Corehush/auto-kill-background-apps-on-close-windows-11.html">Auto-Kill Background Apps on Close</a> •
+        <a href="https://smitlad01.github.io/Corehush/corehush-vs-process-lasso-vs-energystarx.html">vs Process Lasso &amp; EnergyStarX</a> •
+        <a href="https://smitlad01.github.io/Corehush/corehush-vs-task-manager-efficiency-mode.html">vs Task Manager</a> •
+        <a href="https://github.com/smitlad01/Corehush">GitHub</a>
+      </p>
+    </footer>
+  </main>
+</body>
+</html>
