@@ -9,11 +9,12 @@
 - **License**: MIT License (100% open-source, zero telemetry, 100% local)
 
 ## Core Capabilities
-- **Native Windows Desktop App**: Standalone C#/WPF desktop app (`CoreHush.exe`) + lightweight C# background watcher (`AutoEfficiencyWatcher.exe`). Requires only Windows 10/11 (64-bit) and .NET Framework 4.5+ (built in).
-- **Enable or Disable Efficiency Mode for Any App**: Persistently applies or clears Windows EcoQoS (`SetProcessInformation` with `ProcessPowerThrottling`) and `SetPriorityClass` (`IDLE_PRIORITY_CLASS` / `NORMAL_PRIORITY_CLASS`) whenever target `.exe` processes launch. Unlike Windows Task Manager, rules survive app restarts.
+- **Native C#/WPF Desktop App (Zero JavaScript / Zero Electron / Zero Node.js)**: Standalone native C#/WPF Windows app (`CoreHush.exe`) + lightweight C# background watcher (`AutoEfficiencyWatcher.exe`). Supports **both Windows 10 and Windows 11 (64-bit)** using built-in .NET Framework 4.5+. Portable ZIP is **`313.6 KB`**.
+- **Strictly Opt-In Safety (Never Kills Apps Unexpectedly)**: Efficiency Mode throttling, Auto-kill on close, and Quarantine are **100% opt-in per app**. CoreHush never terminates any process unless explicitly enabled by the user, and hardcoded guardrails protect Windows OS/Defender processes (plus browsers block Quarantine).
+- **Enable or Disable Efficiency Mode for Any App**: Persistently applies or clears Windows EcoQoS (`SetProcessInformation` with `ProcessPowerThrottling`) and `SetPriorityClass` (`IDLE_PRIORITY_CLASS` / `NORMAL_PRIORITY_CLASS`) whenever target `.exe` processes launch. Unlike Windows Task Manager, rules survive app restarts; unlike EnergyStarX, CoreHush supports Windows 10 as well as Windows 11 and explicitly locks apps to Normal mode too.
 - **On-Device Usage Learner & Smart Recommendations**: Continuously observes foreground vs background usage locally under 200 MB RAM and recommends safe optimizations only for apps actually installed on the PC.
 - **Reduce CPU Usage & RAM Usage**: Routes background Electron, Chromium, launcher, and updater tasks to low-power efficiency cores, monitors advisory RAM limits, and with opt-in trimming reclaims unused memory pages via Win32 `EmptyWorkingSet` and `SetProcessWorkingSetSizeEx`.
-- **Auto-Kill on Window Close**: Monitors `WinSta0\Default` desktop window visibility (~500ms polling) and terminates lingering tray process trees when the main window closes, while protecting core Windows OS and Defender processes.
+- **Auto-Kill on Window Close (Opt-In)**: Monitors `WinSta0\Default` desktop window visibility (~500ms polling) and terminates lingering tray process trees only for user-selected apps when their main window closes.
 - **Real-Time Named Pipe IPC**: Synchronizes rules between `CoreHush.exe` and `AutoEfficiencyWatcher.exe` over `\\.\pipe\CoreHushSync` without restarting.
 
 ## Prerequisites

@@ -57,8 +57,8 @@ Have you ever clicked the `X` button on Discord, Spotify, Steam, or heavy produc
 
 ## Features
 
-- ⚡ **Auto-Kill on Window Close**: When you close a configured application by clicking its `X`, its lingering process tree is terminated on the next watcher cycle (~500ms polling). No more ghost tray apps running in the background.
-- 🍃 **Hardware EcoQoS Throttling**: Automatically clamps designated background processes to Microsoft Windows EcoQoS (Efficiency Mode) and idle CPU scheduling, down-clocking execution to low-power efficiency cores.
+- ⚡ **Opt-In Auto-Kill on Window Close**: Strictly opt-in per app — CoreHush never kills background apps unless you enable a rule. When you close a configured app by clicking its `X`, its lingering tray process tree is terminated on the next watcher cycle (~500ms polling).
+- 🍃 **Hardware EcoQoS Throttling**: Automatically clamps designated background processes to Microsoft Windows EcoQoS (Efficiency Mode) and idle CPU scheduling — or locks performance apps to Normal — on both **Windows 10 and Windows 11**.
 - 🛡️ **Immutable Protected Core**: Built-in, hardcoded guardrails (`TerminationExcludes` & `ProtectedCoreApps`) prevent terminating or quarantining essential Windows OS processes (`explorer`, `taskmgr`, `csrss`, `lsass`, `svchost`, `winlogon`, `wininit`, `smss`, `dwm`, `services`) and Windows Update/Defender (`wuauserv`, `usosvc`, `tiworker`, `trustedinstaller`, `msmpeng`, `securityhealthservice`). Desktop browsers (`chrome`, `brave`, `msedge`, `firefox`, `opera`, `vivaldi`, `chromium`, `arc`, `zen`, `waterfox`, `librewolf`) are not in Protected Core — only **Quarantine** is disabled for them, while third-party apps (such as Antigravity and VS Code) allow every option.
 - 🚀 **Zero-Restart Policy Sync**: Add, toggle, or remove process rules from the dashboard; changes sync to the daemon via a Windows Named Pipe IPC (`\\.\pipe\CoreHushSync`) without restarting the app or daemon.
 - 📊 **Unified Process Ledger**: Persistent visibility over all active and stopped applications. Configure rules even when the target app is closed, with live status indicators and instant toggles.

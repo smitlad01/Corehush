@@ -86,6 +86,20 @@
       </thead>
       <tbody>
         <tr>
+          <td><strong>Stack / UI</strong></td>
+          <td>Native C# / WPF (.NET 4.5+, 313.6 KB ZIP)</td>
+          <td>C# / WinUI 3 tray app</td>
+          <td>C++ / Windows GUI (closed source)</td>
+          <td>Built into Windows</td>
+        </tr>
+        <tr>
+          <td><strong>OS Support</strong></td>
+          <td>Windows 10 &amp; Windows 11 (64-bit)</td>
+          <td>Windows 11 (21H2+) only</td>
+          <td>Windows 10 &amp; 11</td>
+          <td>Windows 11 (full EcoQoS UI)</td>
+        </tr>
+        <tr>
           <td><strong>Price &amp; License</strong></td>
           <td>Free, MIT Open Source</td>
           <td>Free, Open Source</td>
@@ -108,7 +122,7 @@
         </tr>
         <tr>
           <td><strong>Auto-kill lingering tray apps on close</strong></td>
-          <td>Yes (~500ms window check)</td>
+          <td>Yes — strictly opt-in per app (~500ms check)</td>
           <td>No</td>
           <td>No</td>
           <td>No</td>
@@ -137,11 +151,14 @@
       </tbody>
     </table>
 
+    <h2>Why CoreHush Never Kills Apps Unexpectedly</h2>
+    <p><strong>Auto-kill on close</strong> and <strong>Quarantine</strong> are <strong>100% opt-in per app</strong> — CoreHush never terminates any process you haven't explicitly enabled a rule for. Essential Windows OS and Defender processes are locked behind hardcoded protection lists, and desktop browsers block Quarantine while keeping Efficiency mode and Auto-kill available.</p>
+
     <h2>Which Tool Should You Pick?</h2>
     <ul>
-      <li><strong>CoreHush</strong>: Best if you want one lightweight, free open-source Windows app that keeps Efficiency Mode persistently ON or OFF per app, auto-kills tray apps on close, and recommends safe rules based on your actual usage.</li>
-      <li><strong>EnergyStarX</strong>: Best if you only want automatic battery-saving throttling with minimal setup.</li>
-      <li><strong>Process Lasso</strong>: Best if you need deep power-user CPU affinity graphs, ProBalance algorithms, and enterprise fleet licensing.</li>
+      <li><strong>CoreHush</strong>: Best all-in-one free, native C#/WPF app if you run <strong>Windows 10 or 11</strong>, want Efficiency Mode persistently <strong>ON or OFF</strong> per app, want on-device usage recommendations for installed apps, and want optional opt-in auto-kill on close without touching anything else.</li>
+      <li><strong>EnergyStarX</strong>: Simple battery-saving WinUI 3 tray app if you only run Windows 11 (21H2+) and only want automatic background throttling.</li>
+      <li><strong>Process Lasso</strong>: Best if you need enterprise fleet licensing and deep CPU affinity graphs (paid Pro for full features).</li>
     </ul>
 
     <p><a href="https://github.com/smitlad01/Corehush/releases/latest">Download CoreHush v2.5.1 (Installer or 313.6 KB Portable ZIP) →</a></p>
