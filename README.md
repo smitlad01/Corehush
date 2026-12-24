@@ -202,6 +202,8 @@ Traditional RAM cleaners call `EmptyWorkingSet` globally on all processes, forci
 ## Guides & Comparisons
 
 - [Keep Efficiency Mode on permanently (Windows 11)](https://smitlad01.github.io/Corehush/keep-efficiency-mode-on-permanently-windows-11.html)
+- [Auto-kill background & tray apps on close (Windows 11)](https://smitlad01.github.io/Corehush/auto-kill-background-apps-on-close-windows-11.html)
+- [CoreHush vs Process Lasso vs EnergyStarX](https://smitlad01.github.io/Corehush/corehush-vs-process-lasso-vs-energystarx.html)
 - [CoreHush vs Task Manager Efficiency mode](https://smitlad01.github.io/Corehush/corehush-vs-task-manager-efficiency-mode.html)
 
 ---

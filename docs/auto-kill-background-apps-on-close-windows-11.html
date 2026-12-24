@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How to Auto-Kill Background &amp; Tray Apps on Close in Windows 11 — CoreHush</title>
+  <meta name="description" content="Stop Discord, Spotify, Steam, and Electron apps from hiding in the Windows 11 system tray after you click X. Free open-source automatic process cleanup with CoreHush." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://smitlad01.github.io/Corehush/auto-kill-background-apps-on-close-windows-11.html" />
+  <link rel="icon" type="image/png" href="https://smitlad01.github.io/Corehush/icon.png" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="CoreHush" />
+  <meta property="og:title" content="How to Auto-Kill Background &amp; Tray Apps on Close in Windows 11" />
+  <meta property="og:description" content="Automatically end lingering Discord, Spotify, Steam, and helper processes when you close their window in Windows 10/11 using CoreHush." />
+  <meta property="og:url" content="https://smitlad01.github.io/Corehush/auto-kill-background-apps-on-close-windows-11.html" />
+  <meta property="og:image" content="https://smitlad01.github.io/Corehush/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Auto-Kill Background &amp; Tray Apps on Close in Windows 11" />
+  <meta name="twitter:description" content="Stop apps from eating RAM after clicking X. Free MIT Windows 11/10 tool with hardcoded OS protection." />
+  <meta name="twitter:image" content="https://smitlad01.github.io/Corehush/og-preview.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "How to Auto-Kill Background and System Tray Apps on Close in Windows 11",
+    "description": "Guide to automatically ending lingering Discord, Spotify, Steam, and Electron background processes when their main window closes on Windows 10 and 11.",
+    "datePublished": "2026-12-24",
+    "dateModified": "2026-12-24",
+    "author": { "@type": "Person", "name": "Smit Lad", "alternateName": "smitlad01", "url": "https://github.com/smitlad01" },
+    "about": { "@type": "SoftwareApplication", "name": "CoreHush", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "url": "https://smitlad01.github.io/Corehush/" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "CoreHush", "item": "https://smitlad01.github.io/Corehush/" },
+      { "@type": "ListItem", "position": 2, "name": "Auto-Kill Background Apps on Close", "item": "https://smitlad01.github.io/Corehush/auto-kill-background-apps-on-close-windows-11.html" }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --muted: #8b949e; --link: #58a6ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 860px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 0.75rem; }
+    h2 { font-size: 1.35rem; margin: 2rem 0 0.75rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #21262d; padding: 0.15rem 0.35rem; border-radius: 4px; font-size: 0.9em; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.15rem; margin: 1rem 0; }
+    footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <p><a href="https://smitlad01.github.io/Corehush/">← Back to CoreHush</a></p>
+    <h1>How to Auto-Kill Background &amp; System Tray Apps on Close in Windows 11</h1>
+    <p>Clicking the <code>X</code> button on apps like Discord, Spotify, Steam, Slack, or Electron tools rarely closes them on Windows 11. Instead, they hide in the system tray with 6 to 12 helper processes consuming RAM and waking CPU cores.</p>
+
+    <h2>Why Apps Stay Running After You Close Them</h2>
+    <p>Desktop apps built with Electron, CEF, or custom launchers intercept the window close event (<code>WM_CLOSE</code>) and minimize to the notification area instead of exiting. Unless you turn off "minimize to tray" in every single app's settings — and many apps don't even offer one — their helper processes stay resident until you reboot or open Task Manager.</p>
+
+    <h2>Automatic Cleanup with CoreHush (Free &amp; Open Source)</h2>
+    <div class="card">
+      <p><strong>CoreHush</strong> monitors real window visibility on the Windows desktop (<code>WinSta0\Default</code>) roughly every 500ms. When an app configured with <strong>Auto-kill on close</strong> loses its visible window, CoreHush ends its lingering process tree automatically after a short grace period (~0.8s).</p>
+    </div>
+
+    <ol>
+      <li>Download the standalone installer or portable ZIP from <a href="https://github.com/smitlad01/Corehush/releases/latest">CoreHush Releases (v2.5.1)</a>. No extra runtime is required on Windows 10/11.</li>
+      <li>Open <code>CoreHush.exe</code> and click any app row (for example <code>discord</code>, <code>spotify</code>, or <code>steam</code>), or click <strong>+ Add rule</strong>.</li>
+      <li>Enable <strong>Auto-kill on close</strong>. Rules sync immediately with <code>AutoEfficiencyWatcher.exe</code> over a local named pipe (<code>\\.\pipe\CoreHushSync</code>).</li>
+      <li>Next time you click <code>X</code> on that app, its background tray helpers shut down cleanly within a second.</li>
+    </ol>
+
+    <h2>Safety Guardrails</h2>
+    <p>Hardcoded protected core lists prevent terminating essential Windows OS and Defender processes (<code>explorer</code>, <code>taskmgr</code>, <code>csrss</code>, <code>lsass</code>, <code>svchost</code>, <code>winlogon</code>, <code>dwm</code>, <code>msmpeng</code>, <code>securityhealthservice</code>, and Windows Update workers). Desktop browsers also block <strong>Quarantine</strong> while keeping <strong>Auto-kill on close</strong> and <strong>Efficiency mode</strong> available.</p>
+
+    <footer>
+      <p>
+        <a href="https://smitlad01.github.io/Corehush/">CoreHush Home</a> •
+        <a href="https://smitlad01.github.io/Corehush/keep-efficiency-mode-on-permanently-windows-11.html">Keep Efficiency Mode on Permanently</a> •
+        <a href="https://smitlad01.github.io/Corehush/corehush-vs-process-lasso-vs-energystarx.html">CoreHush vs Process Lasso vs EnergyStarX</a> •
+        <a href="https://github.com/smitlad01/Corehush">GitHub (smitlad01/Corehush)</a>
+      </p>
+    </footer>
+  </main>
+</body>
+</html>

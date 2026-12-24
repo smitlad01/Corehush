@@ -28,6 +28,8 @@
 
 ## Documentation & Policies
 - [Keep Efficiency Mode on Permanently (Windows 11)](https://smitlad01.github.io/Corehush/keep-efficiency-mode-on-permanently-windows-11.html)
+- [Auto-Kill Background & Tray Apps on Close (Windows 11)](https://smitlad01.github.io/Corehush/auto-kill-background-apps-on-close-windows-11.html)
+- [CoreHush vs Process Lasso vs EnergyStarX](https://smitlad01.github.io/Corehush/corehush-vs-process-lasso-vs-energystarx.html)
 - [CoreHush vs Task Manager Efficiency Mode](https://smitlad01.github.io/Corehush/corehush-vs-task-manager-efficiency-mode.html)
 - [Safety & Antivirus Transparency (SAFETY.md)](https://github.com/smitlad01/Corehush/blob/main/SAFETY.md)
 - [Security Policy (SECURITY.md)](https://github.com/smitlad01/Corehush/blob/main/SECURITY.md)
