@@ -1,6 +1,6 @@
 {
   "name": "corehush",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "Open-source Windows 10/11 utility for persistent EcoQoS Efficiency Mode, background CPU/RAM management, and auto-kill on window close.",
   "main": "server.js",
   "scripts": {

@@ -324,6 +324,7 @@ namespace CoreHush.Tests
 
         private static void TestUpdateService()
         {
+            Assert(UpdateService.CompareSemVer("2.5.1", "2.5.0") > 0, "2.5.1 > 2.5.0");
             Assert(UpdateService.CompareSemVer("2.5.0", "2.4.2") > 0, "2.5.0 > 2.4.2");
             Assert(UpdateService.CompareSemVer("2.4.2", "2.4.2") == 0, "equal semver");
             Assert(UpdateService.IsAllowedUpdateUrl("https://api.github.com/repos/smitlad01/CoreHush/releases/latest"), "github api allowed");

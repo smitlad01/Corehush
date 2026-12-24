@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.5.1] - 2026-12-24
+
+### Changed
+- **Trimmed Protected Core to Windows OS & Defender Only**: Removed 8 third-party/optional apps (`chrome`, `brave`, `msedge`, `firefox`, `code`, `antigravity`, `agy`, `hp.omen.omencommandcenter`) from hardcoded `ProtectedCoreApps` / `PROTECTED_CORE_APPS` and `GuiAppsNormalPriority`, leaving only 12 essential Windows OS/Defender processes and 7 exact-only `TerminationExcludes`.
+- **Browser Quarantine-Only Guard**: Desktop browsers (`chrome`, `brave`, `msedge`, `firefox`, `opera`, `vivaldi`, `chromium`, `arc`, `zen`, `waterfox`, `librewolf`) are removed from Protected Core and only block enabling **Quarantine** (`ban_from_background`). Efficiency mode, Normal, Auto-kill on close, Kill, and disabling an existing quarantine rule remain enabled. Exact matching keeps updaters and WebView2 (`msedgewebview2`, `braveupdate`, `edgeupdate`, `googleupdate`) unblocked.
+- **Full Control for Third-Party Apps**: Apps like Antigravity, VS Code, and OEM utilities now have all policy options unlocked in both the native WPF app and the legacy web console.
+
+---
+
 ## [2.5.0] - 2026-12-23
 
 ### Added

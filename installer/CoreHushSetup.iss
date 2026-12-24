@@ -3,7 +3,7 @@
 
 [Setup]
 AppName=CoreHush
-AppVersion=2.5.0
+AppVersion=2.5.1
 AppPublisher=Smit Lad
 AppPublisherURL=https://github.com/smitlad01/corehush
 AppSupportURL=https://github.com/smitlad01/corehush
@@ -11,18 +11,18 @@ AppUpdatesURL=https://github.com/smitlad01/corehush
 DefaultDirName={autopf}\CoreHush
 DefaultGroupName=CoreHush
 DisableProgramGroupPage=yes
-OutputBaseFilename=CoreHush_Setup_v2.5.0
+OutputBaseFilename=CoreHush_Setup_v2.5.1
 Compression=lzma
 SolidCompression=yes
 PrivilegesRequired=admin
 ArchitecturesInstallIn64BitMode=x64compatible
 SetupIconFile=..\app.ico
-VersionInfoVersion=2.5.0.0
+VersionInfoVersion=2.5.1.0
 VersionInfoCompany=CoreHush Open Source
 VersionInfoDescription=CoreHush System Performance Governor & Task Manager Optimizer
 VersionInfoCopyright=Copyright (c) 2026 Smit Lad & Contributors
 VersionInfoProductName=CoreHush
-VersionInfoProductVersion=2.5.0
+VersionInfoProductVersion=2.5.1
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
