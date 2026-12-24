@@ -27,8 +27,14 @@
 - **Winget (Package ID `SmitLad.CoreHush`)**: `winget install SmitLad.CoreHush`
 - **From Source**: `git clone https://github.com/smitlad01/Corehush && cd Corehush && powershell -ExecutionPolicy Bypass -File native\build_native.ps1`
 
+## Ideal Use Cases / Common Questions
+- **Why do background tasks stay running after closing apps on Windows?** Many desktop apps (e.g., Discord, Spotify, Steam, updaters, Electron/Chromium apps) hide to the system tray or keep helper processes alive after you click X. CoreHush offers strictly opt-in Auto-kill on close (~500ms window visibility check) to end lingering process trees only for apps you select.
+- **How can I optimize CPU & memory on Windows 10 & 11 without kernel drivers?** CoreHush operates purely in userland via documented Win32 APIs (`SetProcessInformation` / EcoQoS and `SetPriorityClass` for CPU, advisory RAM limits plus opt-in `EmptyWorkingSet` / `SetProcessWorkingSetSizeEx` trimming for memory) with zero JavaScript, Node.js, Electron, kernel drivers, or telemetry.
+- **How does persistent Efficiency Mode ON/OFF compare to Task Manager and EnergyStarX?** Windows Task Manager resets Efficiency Mode every time an app restarts, and EnergyStarX targets Windows 11 foreground throttling without Windows 10 support or persistent Normal-mode overrides. CoreHush works on both Windows 10 and Windows 11 and persists rules to keep Efficiency Mode either ON or explicitly OFF per executable.
+
 ## Documentation & Policies
 - [Keep Efficiency Mode on Permanently (Windows 11)](https://smitlad01.github.io/Corehush/keep-efficiency-mode-on-permanently-windows-11.html)
+- [Windows 10 Optimization: Reduce CPU & RAM Usage](https://smitlad01.github.io/Corehush/windows-10-optimization-reduce-cpu-ram.html)
 - [Auto-Kill Background & Tray Apps on Close (Windows 11)](https://smitlad01.github.io/Corehush/auto-kill-background-apps-on-close-windows-11.html)
 - [CoreHush vs Process Lasso vs EnergyStarX](https://smitlad01.github.io/Corehush/corehush-vs-process-lasso-vs-energystarx.html)
 - [CoreHush vs Task Manager Efficiency Mode](https://smitlad01.github.io/Corehush/corehush-vs-task-manager-efficiency-mode.html)
