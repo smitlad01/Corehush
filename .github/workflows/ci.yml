@@ -14,14 +14,17 @@ jobs:
     - name: Checkout Repository
       uses: actions/checkout@v4
 
-    - name: Setup .NET Compiler
-      uses: microsoft/setup-msbuild@v2
-
     - name: Compile AutoEfficiencyWatcher Daemon
+      shell: powershell
       run: |
-        csc /target:winexe /optimize+ /r:System.Web.Extensions.dll /out:AutoEfficiencyWatcher.exe AutoEfficiencyWatcher.cs
+        $fxDir = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319'
+        & "$fxDir\csc.exe" /nologo /target:winexe /optimize+ "/r:$fxDir\System.Web.Extensions.dll" /out:AutoEfficiencyWatcher.exe AutoEfficiencyWatcher.cs
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
     - name: Build Native WPF App & Run Native Tests
+      shell: powershell
       run: |
         powershell -ExecutionPolicy Bypass -File native\build_native.ps1
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         .\native\CoreHush.Tests.exe
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

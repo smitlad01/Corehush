@@ -9,11 +9,11 @@ CoreHush is a free, open-source (MIT) native Windows 10/11 process utility (v2.5
 | **Rule-based control** | Yes — EcoQoS, Normal Mode, Auto-Kill, Quarantine, and RAM limits | No — one-off manual toggle per process |
 | **Price & license** | Free, open-source (MIT License) | Built into Windows 11 (proprietary) |
 
-![CoreHush Windows 10 and 11 process governor and EcoQoS dashboard preview](https://raw.githubusercontent.com/smitlad01/CoreHush/main/docs/og-preview.png)
+![CoreHush Windows 10 and 11 native process governor preview](https://raw.githubusercontent.com/smitlad01/Corehush/main/docs/app-screenshot.png)
 
 <div align="center">
 
-![CoreHush Logo](https://raw.githubusercontent.com/smitlad01/CoreHush/main/docs/icon.png)
+<img src="https://raw.githubusercontent.com/smitlad01/Corehush/main/docs/icon.png" width="72" alt="CoreHush Logo" />
 
 ### CoreHush — Open-Source Native Windows 11 & 10 Process Governor, RAM Trimmer, and Auto-Kill Daemon
 **Reduce CPU and RAM usage, persistently enable or disable Efficiency Mode for any app (Windows EcoQoS), learn usage patterns locally, and auto-kill lingering tray processes without breaking your system.**
@@ -37,7 +37,7 @@ CoreHush is a free, open-source (MIT) native Windows 10/11 process utility (v2.5
   <sub>Standard Windows Setup • Pre-flight Permission Checks • Zero Telemetry • 1-Click Install • <a href="https://smitlad01.github.io/Corehush/">Project Website</a></sub>
 </p>
 
-[Features](#features) • [Efficiency Mode Guide](#how-to-enable-or-disable-efficiency-mode-ecoqos-for-any-app) • [Reduce CPU & RAM](#how-to-reduce-background-cpu--ram-usage) • [Installation](#installation) • [How It Works](#how-it-works) • [FAQ](#faq) • [API](#api)
+[Features](#features) • [Efficiency Mode Guide](#how-to-enable-or-disable-efficiency-mode-ecoqos-for-any-app) • [Reduce CPU & RAM](#how-to-reduce-background-cpu--ram-usage) • [Installation](#installation) • [How It Works](#how-it-works) • [FAQ](#faq)
 
 </div>
 
@@ -64,7 +64,7 @@ Have you ever clicked the `X` button on Discord, Spotify, Steam, or heavy produc
 - 📊 **Unified Process Ledger**: Persistent visibility over all active and stopped applications. Configure rules even when the target app is closed, with live status indicators and instant toggles.
 - 🔑 **One-Click UAC Elevation**: Smart permission verification detects whether administrative privileges are present and provides a single-click button to elevate via native Windows UAC.
 - 🔄 **In-App Background Updates**: Seamlessly check for official releases on GitHub, download updates in the background, and apply them with one click.
-- 🔒 **100% Offline & Zero Telemetry**: Operates strictly on `127.0.0.1`. No tracking SDKs, no diagnostic pings, no cloud telemetry. Your data stays entirely in local RAM.
+- 🔒 **100% Offline & Zero Telemetry**: Runs strictly locally with no open HTTP ports, no tracking SDKs, no diagnostic pings, and no cloud telemetry. Your rules and usage data stay on your PC.
 
 ---
 
