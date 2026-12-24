@@ -32,6 +32,17 @@ const PROTECTED_CORE_APPS = [
     'smss', 'services', 'svchost', 'dwm'
 ];
 
+const QUARANTINE_BLOCKED_BROWSERS = [
+    'chrome', 'brave', 'msedge', 'firefox', 'opera', 'vivaldi',
+    'chromium', 'arc', 'zen', 'waterfox', 'librewolf'
+];
+
+function isQuarantineBlockedBrowser(rawName) {
+    const clean = String(rawName || '').toLowerCase().replace(/\.exe$/i, '').trim();
+    if (!clean) return false;
+    return QUARANTINE_BLOCKED_BROWSERS.includes(clean);
+}
+
 function isProtectedApp(rawName) {
     const clean = String(rawName || '').toLowerCase().replace(/\.exe$/i, '').trim();
     if (!clean) return false;
@@ -1400,6 +1411,13 @@ const server = http.createServer(async (req, res) => {
                 return lower === target || target.includes(lower) || lower.includes(target);
             });
             const shouldEnable = isExplicit ? payload.enabled : !currentlyInBan;
+
+            if (shouldEnable && isQuarantineBlockedBrowser(target)) {
+                sendJson(res, 400, {
+                    error: `Quarantine is disabled for browsers ("${target}"). Efficiency mode, Normal, and Auto-kill on close remain available.`
+                });
+                return;
+            }
 
             if (shouldEnable) {
                 if (!rules.ban_from_background.some(x => x.toLowerCase().trim() === target)) {

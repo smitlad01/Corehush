@@ -44,7 +44,7 @@ To prevent system lockups, boot failures, or user productivity loss, CoreHush en
 - **Security & Antivirus Services**:
   - `msmpeng` (`MsMpEng.exe`), `securityhealthservice` (`SecurityHealthService.exe`)
 
-Third-party apps, browsers, editors, and OEM utilities are **not** hardcoded into Protected Core so users remain in full control.
+Third-party apps, editors (such as Antigravity and VS Code), and OEM utilities are **not** hardcoded into Protected Core so users can apply any option. Desktop browsers (`chrome`, `brave`, `msedge`, `firefox`, `opera`, `vivaldi`, `chromium`, `arc`, `zen`, `waterfox`, `librewolf`) are also removed from Protected Core, with only **Quarantine** (`ban_from_background`) disabled.
 
 Any attempt to toggle `auto_kill_on_close` / `ban_from_background` or invoke `/api/process/kill` (by name or PID) against a protected target is rejected with HTTP 400 Bad Request and ignored by the daemon.
 

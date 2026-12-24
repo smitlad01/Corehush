@@ -59,6 +59,17 @@ namespace CoreHush.Core
             lock (_toggleSync)
             {
                 snap = _rulesStore.Load().Clone();
+                if (mode == "ban_from_background" && ProtectedApps.IsQuarantineBlockedBrowser(target))
+                {
+                    bool currentlyInBan = RuleMatcher.RuleMatches(target, snap.BanFromBackground);
+                    bool willEnableBan = explicitEnabled.HasValue ? explicitEnabled.Value : !currentlyInBan;
+                    if (willEnableBan)
+                    {
+                        res.BlockedByProtection = true;
+                        res.Message = "Quarantine is disabled for browsers (" + target + "). Efficiency mode, Normal, and Auto-kill on close remain available.";
+                        return res;
+                    }
+                }
                 saved = _rulesStore.TryMutate(delegate(RuleSet rules)
                 {
                     if (mode == "efficiency")

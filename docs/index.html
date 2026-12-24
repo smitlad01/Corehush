@@ -108,7 +108,7 @@
         "name": "Can CoreHush accidentally kill critical Windows system processes?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "No. CoreHush includes hardcoded TerminationExcludes and ProtectedCoreApps lists that block terminating or quarantining Windows OS processes (explorer, taskmgr, csrss, lsass, svchost, winlogon, wininit, smss, dwm, services) and Windows Update/Defender (wuauserv, usosvc, tiworker, trustedinstaller, msmpeng, securityhealthservice). Third-party apps, browsers, and editors are not hardcoded into Protected Core."
+          "text": "No. CoreHush includes hardcoded TerminationExcludes and ProtectedCoreApps lists that block terminating or quarantining Windows OS processes (explorer, taskmgr, csrss, lsass, svchost, winlogon, wininit, smss, dwm, services) and Windows Update/Defender (wuauserv, usosvc, tiworker, trustedinstaller, msmpeng, securityhealthservice). Desktop browsers are excluded from Quarantine only, and third-party apps like Antigravity and VS Code allow every option."
         }
       },
       {
@@ -278,7 +278,7 @@
       <p>No. <code>CoreHush_Setup_v2.4.1.exe</code> does not bundle Node.js; it checks for Node.js v18+ and .NET Framework 4.5+ during installation, so Node.js v18 or higher must be installed.</p>
 
       <h3>Can CoreHush accidentally kill critical Windows system processes?</h3>
-      <p>No. CoreHush includes hardcoded <code>TerminationExcludes</code> and <code>ProtectedCoreApps</code> lists that block terminating or quarantining Windows OS processes (<code>explorer</code>, <code>taskmgr</code>, <code>csrss</code>, <code>lsass</code>, <code>svchost</code>, <code>winlogon</code>, <code>wininit</code>, <code>smss</code>, <code>dwm</code>, <code>services</code>) and Windows Update/Defender (<code>wuauserv</code>, <code>usosvc</code>, <code>tiworker</code>, <code>trustedinstaller</code>, <code>msmpeng</code>, <code>securityhealthservice</code>). Third-party apps, browsers, and editors are not hardcoded into Protected Core.</p>
+      <p>No. CoreHush includes hardcoded <code>TerminationExcludes</code> and <code>ProtectedCoreApps</code> lists that block terminating or quarantining Windows OS processes (<code>explorer</code>, <code>taskmgr</code>, <code>csrss</code>, <code>lsass</code>, <code>svchost</code>, <code>winlogon</code>, <code>wininit</code>, <code>smss</code>, <code>dwm</code>, <code>services</code>) and Windows Update/Defender (<code>wuauserv</code>, <code>usosvc</code>, <code>tiworker</code>, <code>trustedinstaller</code>, <code>msmpeng</code>, <code>securityhealthservice</code>). Desktop browsers are excluded from Quarantine only, and third-party apps like Antigravity and VS Code allow every option.</p>
 
       <h3>Is CoreHush free and private?</h3>
       <p>Yes. CoreHush is 100% open source under the MIT License, binds strictly to <code>127.0.0.1:5252</code>, and sends zero telemetry.</p>

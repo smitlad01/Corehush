@@ -938,6 +938,11 @@ namespace CoreHush.Core
             {
                 return;
             }
+            if (action == RecommendationAction.Quarantine &&
+                ProtectedApps.IsQuarantineBlockedBrowser(target))
+            {
+                return;
+            }
 
             AppRecommendation r = new AppRecommendation();
             r.Target = RuleMatcher.NormalizeRuleTarget(target);
@@ -1101,6 +1106,11 @@ namespace CoreHush.Core
                 if (string.IsNullOrEmpty(target)) continue;
                 if ((rec.SelectedAction == RecommendationAction.AutoKill || rec.SelectedAction == RecommendationAction.Quarantine) &&
                     ProtectedApps.IsProtectedFromTermination(target))
+                {
+                    continue;
+                }
+                if (rec.SelectedAction == RecommendationAction.Quarantine &&
+                    ProtectedApps.IsQuarantineBlockedBrowser(target))
                 {
                     continue;
                 }

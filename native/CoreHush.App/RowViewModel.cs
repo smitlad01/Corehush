@@ -184,8 +184,7 @@ namespace CoreHush.App
             Set(ref _uptimeText, item.IsRunning ? Formatting.FormatUptime(item.StartTimeMs, nowMs) : Formatting.EmptyMarker, "UptimeText");
 
             // Only lock CoreHush itself, shared svchost hosts, and exact kernel/OS excludes.
-            // User apps like chrome/antigravity keep Efficiency mode + Inspector + RAM limits unlocked;
-            // termination/auto-kill/quarantine stay blocked in PolicyEnforcer and ContextMenu.
+            // Third-party apps (e.g. antigravity) keep all options unlocked; browsers only block Quarantine.
             bool hardLocked = item.IsRunning && (item.IsSelf || item.IsSharedSvchost || ProtectedApps.IsTerminationExcluded(item.BaseName));
             Set(ref _showLock, hardLocked, "ShowLock");
 

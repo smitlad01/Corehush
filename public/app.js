@@ -732,6 +732,17 @@ const PROTECTED_CORE = [
     'smss', 'services', 'svchost', 'dwm'
 ];
 
+const QUARANTINE_BLOCKED_BROWSERS = [
+    'chrome', 'brave', 'msedge', 'firefox', 'opera', 'vivaldi',
+    'chromium', 'arc', 'zen', 'waterfox', 'librewolf'
+];
+
+function isQuarantineBlockedBrowser(name) {
+    const clean = normalizeRuleTarget(name);
+    if (!clean) return false;
+    return QUARANTINE_BLOCKED_BROWSERS.includes(clean);
+}
+
 function isProtectedApp(name) {
     if (!name) return false;
     const lower = normalizeRuleTarget(name);
@@ -846,6 +857,11 @@ function inspectProcess(p, options = {}) {
     syncSwitchState('swEff', p.permanentMode === 'efficiency');
     syncSwitchState('swAutoKill', p.isAutoKillOnClose);
     syncSwitchState('swBanned', p.isBannedFromBackground);
+    const swBanEl = document.getElementById('swBanned');
+    if (swBanEl) {
+        const blockBan = isProtected || (isQuarantineBlockedBrowser(targetName) && !p.isBannedFromBackground);
+        swBanEl.disabled = blockBan;
+    }
 
     const ramLimitEl = document.getElementById('inspRamLimit');
     const ramUnitEl = document.getElementById('inspRamUnit');
@@ -937,7 +953,11 @@ const ACTION_LABELS = {
 
 async function executePolicyToggle(name, mode, explicitEnabled) {
     if (isProtectedApp(name) && (mode === 'auto_kill_on_close' || mode === 'ban_from_background')) {
-        notify(`${name} is a protected system or editor app. Termination rules are disabled.`);
+        notify(`${name} is a protected system app. Termination rules are disabled.`);
+        return;
+    }
+    if (mode === 'ban_from_background' && explicitEnabled !== false && isQuarantineBlockedBrowser(name)) {
+        notify(`Quarantine is disabled for browsers (${name}). Efficiency mode, Normal, and Auto-kill on close remain available.`);
         return;
     }
 
@@ -1156,6 +1176,10 @@ async function submitAddRuleModal() {
         if (errEl) errEl.innerText = `${target} is protected and cannot use Auto-kill or Quarantine.`;
         return;
     }
+    if (mode === 'ban_from_background' && isQuarantineBlockedBrowser(target)) {
+        if (errEl) errEl.innerText = `Quarantine is disabled for browsers (${target}).`;
+        return;
+    }
 
     await executePolicyToggle(target, mode, true);
     closeAddRuleModal();
@@ -1181,6 +1205,7 @@ function openRowMenu(rowKey, anchorBtn) {
     const { proc, options } = entry;
     const effectiveTarget = proc.ruleTarget !== undefined ? proc.ruleTarget : proc.baseName;
     const isProtected = isProtectedApp(effectiveTarget);
+    const canQuarantine = !isProtected && (!isQuarantineBlockedBrowser(effectiveTarget) || proc.isBannedFromBackground);
     const isGroupParent = !options.isChild && options.groupCount > 1;
 
     menu.innerHTML = `
@@ -1191,7 +1216,7 @@ function openRowMenu(rowKey, anchorBtn) {
                 <span>Auto-kill on close</span>
                 <span>${proc.isAutoKillOnClose ? 'On' : 'Off'}</span>
             </button>
-            <button class="row-menu-item" type="button" role="menuitem" ${isProtected ? 'disabled' : ''} data-action="menu-policy" data-target="${escapeHtml(effectiveTarget)}" data-mode="ban_from_background" data-enabled="${!proc.isBannedFromBackground}">
+            <button class="row-menu-item" type="button" role="menuitem" ${!canQuarantine ? 'disabled' : ''} data-action="menu-policy" data-target="${escapeHtml(effectiveTarget)}" data-mode="ban_from_background" data-enabled="${!proc.isBannedFromBackground}">
                 <span>Quarantine</span>
                 <span>${proc.isBannedFromBackground ? 'On' : 'Off'}</span>
             </button>

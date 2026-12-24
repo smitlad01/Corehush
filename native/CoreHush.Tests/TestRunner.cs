@@ -98,6 +98,19 @@ namespace CoreHush.Tests
             Assert(ProtectedApps.IsSelfProcess(999, "CoreHush.exe", 123), "corehush must be self-protected");
             Assert(ProtectedApps.IsSelfProcess(999, "CoreHushNative", 123), "corehushnative must be self-protected");
             Assert(ProtectedApps.IsSelfProcess(999, "AutoEfficiencyWatcher.exe", 123), "watcher must be self-protected");
+
+            // Browsers are NOT in Protected Core; only Quarantine is blocked (exact match)
+            Assert(ProtectedApps.IsQuarantineBlockedBrowser("chrome.exe"), "chrome must block quarantine");
+            Assert(ProtectedApps.IsQuarantineBlockedBrowser("Brave"), "brave must block quarantine");
+            Assert(ProtectedApps.IsQuarantineBlockedBrowser("msedge.exe"), "msedge must block quarantine");
+            Assert(ProtectedApps.IsQuarantineBlockedBrowser("firefox"), "firefox must block quarantine");
+            Assert(ProtectedApps.IsQuarantineBlockedBrowser("opera"), "opera must block quarantine");
+            Assert(ProtectedApps.IsQuarantineBlockedBrowser("vivaldi"), "vivaldi must block quarantine");
+            Assert(!ProtectedApps.IsQuarantineBlockedBrowser("msedgewebview2.exe"), "msedgewebview2 must NOT match msedge");
+            Assert(!ProtectedApps.IsQuarantineBlockedBrowser("braveupdate.exe"), "braveupdate must NOT match brave");
+            Assert(!ProtectedApps.IsQuarantineBlockedBrowser("edgeupdate.exe"), "edgeupdate must NOT match msedge");
+            Assert(!ProtectedApps.IsQuarantineBlockedBrowser("antigravity.exe"), "antigravity must NOT block quarantine");
+            Assert(!ProtectedApps.IsQuarantineBlockedBrowser("code.exe"), "code must NOT block quarantine");
         }
 
         private static void TestServerJsProtectedParity()
@@ -118,6 +131,15 @@ namespace CoreHush.Tests
             for (int i = 0; i < items.Count; i++)
             {
                 AssertEqual(ProtectedApps.ProtectedCoreApps[i], items[i].Groups[1].Value, "PROTECTED_CORE_APPS[" + i + "]");
+            }
+            Match bm = Regex.Match(src, @"const\s+QUARANTINE_BLOCKED_BROWSERS\s*=\s*\[([\s\S]*?)\];");
+            Assert(bm.Success, "Could not parse QUARANTINE_BLOCKED_BROWSERS from server.js");
+            MatchCollection bItems = Regex.Matches(bm.Groups[1].Value, @"'([^']+)'");
+            Assert(bItems.Count == ProtectedApps.QuarantineBlockedBrowsers.Length,
+                "Browser count mismatch: server.js has " + bItems.Count + ", C# has " + ProtectedApps.QuarantineBlockedBrowsers.Length);
+            for (int i = 0; i < bItems.Count; i++)
+            {
+                AssertEqual(ProtectedApps.QuarantineBlockedBrowsers[i], bItems[i].Groups[1].Value, "QUARANTINE_BLOCKED_BROWSERS[" + i + "]");
             }
         }
 
@@ -333,6 +355,22 @@ namespace CoreHush.Tests
             Assert(!r4.Success && r4.BlockedByProtection, "corehush kill blocked");
             ActionResult r5 = enforcer.SetRamLimit("discord", 32, false, out prev);
             Assert(!r5.Success, "<64MB RAM limit rejected");
+
+            // Browsers: block enabling Quarantine only; allow Auto-kill, Efficiency, and disabling Quarantine
+            ActionResult bq = enforcer.ToggleRule("chrome", "ban_from_background", true, null, null, out prev);
+            Assert(!bq.Success && bq.BlockedByProtection, "chrome quarantine enable must be blocked");
+            ActionResult bak = enforcer.ToggleRule("chrome", "auto_kill_on_close", true, null, null, out prev);
+            Assert(bak.Success, "chrome auto-kill must be allowed");
+            ActionResult beff = enforcer.ToggleRule("chrome", "efficiency", true, null, null, out prev);
+            Assert(beff.Success, "chrome efficiency must be allowed");
+            ActionResult bqOff = enforcer.ToggleRule("chrome", "ban_from_background", false, null, null, out prev);
+            Assert(bqOff.Success, "chrome quarantine disable must be allowed");
+
+            // Apps like antigravity: every option allowed
+            Assert(enforcer.ToggleRule("antigravity", "efficiency", true, null, null, out prev).Success, "antigravity efficiency allowed");
+            Assert(enforcer.ToggleRule("antigravity", "normal", true, null, null, out prev).Success, "antigravity normal allowed");
+            Assert(enforcer.ToggleRule("antigravity", "auto_kill_on_close", true, null, null, out prev).Success, "antigravity auto-kill allowed");
+            Assert(enforcer.ToggleRule("antigravity", "ban_from_background", true, null, null, out prev).Success, "antigravity quarantine allowed");
         }
 
         private static void TestRecommendations()

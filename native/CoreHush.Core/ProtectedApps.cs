@@ -19,6 +19,28 @@ namespace CoreHush.Core
             "wuauserv", "usosvc", "tiworker", "trustedinstaller", "system", "idle", "registry"
         };
 
+        // Exact desktop browser executables where only Quarantine (ban_from_background) is blocked;
+        // Efficiency mode, Normal, Auto-kill on close, and Kill remain allowed (synced with server.js).
+        public static readonly string[] QuarantineBlockedBrowsers = new string[]
+        {
+            "chrome", "brave", "msedge", "firefox", "opera", "vivaldi",
+            "chromium", "arc", "zen", "waterfox", "librewolf"
+        };
+
+        public static bool IsQuarantineBlockedBrowser(string rawName)
+        {
+            string clean = RuleMatcher.NormalizeRuleTarget(rawName);
+            if (string.IsNullOrEmpty(clean)) return false;
+            for (int i = 0; i < QuarantineBlockedBrowsers.Length; i++)
+            {
+                if (string.Equals(clean, QuarantineBlockedBrowsers[i], StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public static bool IsProtectedApp(string rawName)
         {
             string clean = RuleMatcher.NormalizeRuleTarget(rawName);

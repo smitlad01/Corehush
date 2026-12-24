@@ -2165,11 +2165,12 @@ namespace CoreHush.App
             if (!item.IsService)
             {
                 bool prot = item.IsProtected || item.IsSelf;
+                bool canQuarantine = !prot && (!ProtectedApps.IsQuarantineBlockedBrowser(item.RuleTarget) || item.IsBannedFromBackground);
                 menu.Items.Add(MakeToggleMenuItem("Auto-kill on close", item.IsAutoKillOnClose, !prot, delegate()
                 {
                     ExecuteRuleToggle(item.RuleTarget, "auto_kill_on_close", !item.IsAutoKillOnClose);
                 }));
-                menu.Items.Add(MakeToggleMenuItem("Quarantine", item.IsBannedFromBackground, !prot, delegate()
+                menu.Items.Add(MakeToggleMenuItem("Quarantine", item.IsBannedFromBackground, canQuarantine, delegate()
                 {
                     ExecuteRuleToggle(item.RuleTarget, "ban_from_background", !item.IsBannedFromBackground);
                 }));
@@ -2326,14 +2327,15 @@ namespace CoreHush.App
             }
 
             bool prot = p.IsProtected || p.IsSelf || p.IsSharedSvchost;
+            bool canQuarantine = !prot && (!ProtectedApps.IsQuarantineBlockedBrowser(p.RuleTarget) || p.IsBannedFromBackground);
             UiControls.SetSwitchState(_swEffTrack, _swEffKnob, string.Equals(p.PermanentMode, "efficiency", StringComparison.Ordinal));
             UiControls.SetSwitchState(_swAutoKillTrack, _swAutoKillKnob, p.IsAutoKillOnClose);
             UiControls.SetSwitchState(_swBanTrack, _swBanKnob, p.IsBannedFromBackground);
             _swEffCard.IsEnabled = !p.IsSharedSvchost;
             _swAutoKillCard.IsEnabled = !prot;
-            _swBanCard.IsEnabled = !prot;
+            _swBanCard.IsEnabled = canQuarantine;
             _swAutoKillCard.Opacity = prot ? 0.45 : 1.0;
-            _swBanCard.Opacity = prot ? 0.45 : 1.0;
+            _swBanCard.Opacity = canQuarantine ? 1.0 : 0.45;
             _inspEndTaskBtn.IsEnabled = !prot && p.IsRunning;
             _inspEndTreeBtn.IsEnabled = !prot && p.IsRunning && p.IsGroup && p.GroupCount > 1;
 
@@ -2543,9 +2545,11 @@ namespace CoreHush.App
 
                 bool protBlock = (typeCombo.SelectedIndex == 1 || typeCombo.SelectedIndex == 2) &&
                                  (ProtectedApps.IsProtectedFromTermination(tgt) || ProtectedApps.IsSelfProcess(-1, tgt, _currentPid));
+                bool browserBanBlock = typeCombo.SelectedIndex == 2 && ProtectedApps.IsQuarantineBlockedBrowser(tgt);
                 if (protBlock) errText.Text = tgt + " is protected and cannot use Auto-kill or Quarantine.";
+                else if (browserBanBlock) errText.Text = "Quarantine is disabled for browsers (" + tgt + ").";
                 else errText.Text = "";
-                saveBtn.IsEnabled = !string.IsNullOrEmpty(tgt) && !protBlock;
+                saveBtn.IsEnabled = !string.IsNullOrEmpty(tgt) && !protBlock && !browserBanBlock;
             };
 
             typeCombo.SelectionChanged += delegate(object s, SelectionChangedEventArgs e) { syncState(); };

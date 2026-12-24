@@ -275,6 +275,20 @@ namespace AutoEfficiency {
             "smss", "services", "svchost", "dwm"
         };
 
+        static readonly string[] QuarantineBlockedBrowsers = new string[] {
+            "chrome", "brave", "msedge", "firefox", "opera", "vivaldi",
+            "chromium", "arc", "zen", "waterfox", "librewolf"
+        };
+
+        static bool IsQuarantineBlockedBrowser(string name) {
+            string lower = (name ?? "").ToLowerInvariant().Trim();
+            if (lower.EndsWith(".exe")) lower = lower.Substring(0, lower.Length - 4).Trim();
+            foreach (var b in QuarantineBlockedBrowsers) {
+                if (string.Equals(lower, b, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return false;
+        }
+
         static bool IsProtected(string name) {
             string lower = name.ToLowerInvariant();
             foreach (var app in ProtectedCoreApps) {
@@ -893,7 +907,9 @@ namespace AutoEfficiency {
                         // App is running in background with NO visible window
                         double lifetimeSec = (now - AppFirstSeen[targetKey]).TotalSeconds;
                         bool wasActive = WindowWasActive.ContainsKey(targetKey) && WindowWasActive[targetKey];
-                        bool isBanned = ExactMatchesList(targetKey, BanFromBackgroundRules);
+                        bool isAutoKill = ExactMatchesList(targetKey, AutoKillOnCloseRules);
+                        bool isBanned = !IsQuarantineBlockedBrowser(targetKey) && ExactMatchesList(targetKey, BanFromBackgroundRules);
+                        if (!isAutoKill && !isBanned) continue;
 
                         bool shouldKill = false;
                         if (isBanned) {
