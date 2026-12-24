@@ -37,7 +37,7 @@ When running or analyzing `CoreHush_Setup_v2.4.2.exe`, users may encounter alert
    
 2. **Generic Heuristic / ML Flags on Unsigned Installers**:
    - Generic static machine-learning scanners may flag unfamiliar unsigned Inno Setup installer stubs heuristically.
-   - This occurs because the installer decompresses and stages local utility files (`CoreHush.exe`, `server.js`, `AutoEfficiencyWatcher.exe`) without a commercial EV code-signing certificate.
+   - This occurs because the installer decompresses and stages local utility files (`CoreHush.exe`, `AutoEfficiencyWatcher.exe`) without a commercial EV code-signing certificate.
    - You can verify every release binary's SHA-256 checksum and inspect its VirusTotal report via the links in [README.md](README.md).
 
 ---
@@ -74,11 +74,10 @@ cd CoreHush
 csc /target:winexe /optimize+ /out:AutoEfficiencyWatcher.exe AutoEfficiencyWatcher.cs
 ```
 
-To run the local server and dashboard:
+To build the native desktop app:
 
-```cmd
-npm install
-node server.js
+```powershell
+powershell -ExecutionPolicy Bypass -File native\build_native.ps1
 ```
 
 ---

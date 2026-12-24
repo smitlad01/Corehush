@@ -24,10 +24,8 @@ Write-Host "=============================================" -ForegroundColor Cyan
 $requiredFiles = @(
     (Join-Path $root "CoreHush.exe"),
     (Join-Path $root "app.ico"),
-    (Join-Path $root "server.js"),
     (Join-Path $root "AutoEfficiencyWatcher.exe"),
     (Join-Path $root "rules.json"),
-    (Join-Path $root "public\index.html"),
     (Join-Path $root "installer\CoreHushSetup.iss")
 )
 

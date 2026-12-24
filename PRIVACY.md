@@ -27,7 +27,7 @@ All process discovery, EcoQoS prioritization, and auto-kill policies execute str
 
 ## 3. 100% Offline & Local Operation
 
-- **Localhost Bound**: The dashboard and server operate entirely on `127.0.0.1:5252`. They do not connect to external servers to render UI components, load fonts, or process data.
+- **100% Local Operation**: CoreHush runs strictly as a native Windows desktop app and background daemon with no web server or external UI assets.
 - **Local Rules Storage**: User-configured throttling and kill rules are stored locally on your hard drive in plain JSON format (`rules.json`) inside the application directory. You can inspect or modify this file at any time using any text editor.
 
 ---
@@ -47,5 +47,5 @@ CoreHush performs only **one** optional external outbound HTTP connection:
 ## 5. Independent Auditability
 
 Because CoreHush is 100% open source under the MIT License, you can independently verify these privacy guarantees:
-1. Review network socket creation in `server.js` (confirming `127.0.0.1` binding).
+1. Review the C# source under `native/` and `AutoEfficiencyWatcher.cs` to confirm zero telemetry or unexpected outbound calls.
 2. Monitor process network traffic using tools like **Wireshark**, **Fiddler**, or **Sysinternals TCPView** to verify that zero external network packets are emitted during process management.

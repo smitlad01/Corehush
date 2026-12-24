@@ -14,11 +14,6 @@ jobs:
     - name: Checkout Repository
       uses: actions/checkout@v4
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '20'
-
     - name: Setup .NET Compiler
       uses: microsoft/setup-msbuild@v2
 
@@ -30,8 +25,3 @@ jobs:
       run: |
         powershell -ExecutionPolicy Bypass -File native\build_native.ps1
         .\native\CoreHush.Tests.exe
-
-    - name: Execute Full Automated Test Suite
-      run: |
-        node --check server.js
-        node tests/run_all_e2e.js

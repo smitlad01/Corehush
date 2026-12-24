@@ -11,10 +11,7 @@
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <tags>windows ecoqos efficiency-mode process-manager cpu ram</tags>
     <summary>Open-source Windows 10/11 tool to persistently enable or disable Efficiency Mode (EcoQoS) and manage background CPU/RAM usage.</summary>
-    <description>CoreHush (smitlad01/CoreHush) is a free, open-source (MIT) Windows 10/11 utility that persistently enables or disables Windows Efficiency Mode (EcoQoS), monitors or trims background RAM/CPU usage, and auto-kills tray apps on window close.</description>
-    <dependencies>
-      <dependency id="nodejs-lts" version="18.0.0" />
-    </dependencies>
+    <description>CoreHush (smitlad01/CoreHush) is a free, open-source (MIT) native Windows 10/11 utility that persistently enables or disables Windows Efficiency Mode (EcoQoS), monitors or trims background RAM/CPU usage, and auto-kills tray apps on window close.</description>
   </metadata>
   <files>
     <file src="tools\**" target="tools" />

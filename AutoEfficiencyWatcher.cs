@@ -185,25 +185,17 @@ namespace AutoEfficiency {
 
         static void EnsureGatewayDashboardLaunched() {
             try {
-                HttpWebRequest req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:5252/api/status");
-                req.Timeout = 400;
-                req.Method = "GET";
-                using (HttpWebResponse res = (HttpWebResponse)req.GetResponse()) {
-                    if (res.StatusCode == HttpStatusCode.OK) return;
+                if (Process.GetProcessesByName("CoreHush").Length > 0) return;
+                string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+                string launcher = Path.Combine(baseDir, "CoreHush.exe");
+                if (File.Exists(launcher)) {
+                    ProcessStartInfo psi = new ProcessStartInfo();
+                    psi.FileName = launcher;
+                    psi.WorkingDirectory = baseDir;
+                    psi.UseShellExecute = true;
+                    Process.Start(psi);
                 }
-            } catch {
-                try {
-                    string baseDir = AppDomain.CurrentDomain.BaseDirectory;
-                    string launcher = Path.Combine(baseDir, "CoreHush.exe");
-                    if (File.Exists(launcher)) {
-                        ProcessStartInfo psi = new ProcessStartInfo();
-                        psi.FileName = launcher;
-                        psi.WorkingDirectory = baseDir;
-                        psi.UseShellExecute = true;
-                        Process.Start(psi);
-                    }
-                } catch {}
-            }
+            } catch {}
         }
 
         static readonly HashSet<string> MissingOmenServices = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

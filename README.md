@@ -1,6 +1,6 @@
 # CoreHush (`smitlad01/CoreHush`)
 
-CoreHush is a free, open-source (MIT) Windows 10/11 process utility (v2.5.1, featuring a standalone native C#/WPF desktop app + optional Node.js web console) that persistently enables or disables Windows Efficiency mode, learns per-app foreground/background usage locally under 200 MB RAM, recommends safe optimizations, and auto-kills tray apps on window close—without touching Windows Update (`wuauserv`, `tiworker`, `trustedinstaller`) or Windows Defender (`MsMpEng.exe`, `SecurityHealthService.exe`).
+CoreHush is a free, open-source (MIT) native Windows 10/11 process utility (v2.5.2, standalone C#/WPF desktop app + background daemon, zero Node.js or browser required) that persistently enables or disables Windows Efficiency mode, learns per-app foreground/background usage locally under 200 MB RAM, recommends safe optimizations, and auto-kills tray apps on window close—without touching Windows Update (`wuauserv`, `tiworker`, `trustedinstaller`) or Windows Defender (`MsMpEng.exe`, `SecurityHealthService.exe`).
 
 | Feature | CoreHush (`smitlad01/CoreHush`) | Windows Task Manager Efficiency Mode |
 | :--- | :--- | :--- |
@@ -28,12 +28,12 @@ CoreHush is a free, open-source (MIT) Windows 10/11 process utility (v2.5.1, fea
 [![GitHub Stars](https://img.shields.io/github/stars/smitlad01/CoreHush?style=social)](https://github.com/smitlad01/corehush)
 
 <p align="center">
-  <a href="https://github.com/smitlad01/corehush/releases/latest/download/CoreHush_Setup_v2.5.1.exe">
-    <img src="https://img.shields.io/badge/Download_Setup_.EXE-CoreHush_v2.5.1-2ea44f?style=for-the-badge&logo=windows&logoColor=white" height="42" alt="Download CoreHush Setup .exe" />
+  <a href="https://github.com/smitlad01/corehush/releases/latest/download/CoreHush_Setup_v2.5.2.exe">
+    <img src="https://img.shields.io/badge/Download_Setup_.EXE-CoreHush_v2.5.2-2ea44f?style=for-the-badge&logo=windows&logoColor=white" height="42" alt="Download CoreHush Setup .exe" />
   </a>
 </p>
 <p align="center">
-  <b><a href="https://github.com/smitlad01/corehush/releases/latest">⚡ Download CoreHush v2.5.1 from GitHub Releases (Installer .exe & Portable .zip)</a></b><br>
+  <b><a href="https://github.com/smitlad01/corehush/releases/latest">⚡ Download CoreHush v2.5.2 from GitHub Releases (Installer .exe & Portable .zip)</a></b><br>
   <sub>Standard Windows Setup • Pre-flight Permission Checks • Zero Telemetry • 1-Click Install • <a href="https://smitlad01.github.io/corehush/">Project Website</a></sub>
 </p>
 
@@ -86,7 +86,7 @@ Have you ever clicked the `X` button on Discord, Spotify, Steam, or heavy produc
 
 Unlike Windows Task Manager—which resets Efficiency Mode every time an application restarts—CoreHush lets you persistently **enable or disable Windows Efficiency Mode (EcoQoS)** for any `.exe` on Windows 11 and Windows 10:
 
-1. **Enable Efficiency Mode (EcoQoS) persistently**: Add an app to the **EcoQoS / Efficiency** list in the CoreHush dashboard (`http://127.0.0.1:5252`). Whenever that process runs, `AutoEfficiencyWatcher.exe` automatically applies `SetProcessInformation(ProcessPowerThrottling)` with `PROCESS_POWER_THROTTLING_EXECUTION_SPEED | PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION` and sets `IDLE_PRIORITY_CLASS` via `SetPriorityClass`.
+1. **Enable Efficiency Mode (EcoQoS) persistently**: Add an app to the **Efficiency mode** list in the CoreHush desktop app. Whenever that process runs, `AutoEfficiencyWatcher.exe` automatically applies `SetProcessInformation(ProcessPowerThrottling)` with `PROCESS_POWER_THROTTLING_EXECUTION_SPEED | PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION` and sets `IDLE_PRIORITY_CLASS` via `SetPriorityClass`.
 2. **Disable Efficiency Mode (EcoQoS) for any app**: Toggle the app back to **Normal Mode** (or remove the EcoQoS rule) in the dashboard. CoreHush immediately clears the `ProcessPowerThrottling` flags via `SetProcessInformation` and restores `NORMAL_PRIORITY_CLASS` via `SetPriorityClass`—useful when Windows or another tool throttles a browser tab, IDE, or game helper you want at full speed.
 
 ---
@@ -110,40 +110,39 @@ CoreHush is built on an elegant, decoupled dual-process architecture:
    - Enables or disables Windows Efficiency Mode (EcoQoS) via `SetProcessInformation` (`kernel32.dll`, `ProcessPowerThrottling` / `PROCESS_POWER_THROTTLING_STATE` with `PROCESS_POWER_THROTTLING_EXECUTION_SPEED` and `PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION`).
    - Enforces CPU scheduling priority via `SetPriorityClass` (`IDLE_PRIORITY_CLASS` / `NORMAL_PRIORITY_CLASS`).
    - Listens on `\\.\pipe\CoreHushSync` for named-pipe policy synchronization.
-2. **CoreHush Server & Web Console (Node.js)**:
-   - Hosts the localhost management console on `http://127.0.0.1:5252`.
-   - Exposes clean REST endpoints for process inspection and rule management.
-   - Handles background update verification directly with the GitHub Releases API.
+2. **CoreHush Desktop App (Native C#/WPF)**:
+   - Runs natively as `CoreHush.exe` with no browser, local HTTP server, or Node.js required.
+   - Displays live processes, per-app RAM limits, usage-learned recommendations, and one-click rule controls.
+   - Checks GitHub Releases directly for updates and verifies SHA-256 checksums before applying.
 
 ---
 
 ## Prerequisites
 
 - **Operating System**: Windows 10 or Windows 11 (64-bit)
-- **Runtime**: Microsoft .NET Framework 4.5 or higher (included by default on Windows 10/11)
-- **Node.js**: **v18.0.0 or higher** (optional for the native WPF desktop app `CoreHush.exe`; required for the legacy web console `server.js` — `CoreHush_Setup_v2.5.1.exe` verifies `node -v` during pre-flight checks)
+- **Runtime**: Microsoft .NET Framework 4.5 or higher (built into Windows 10/11)
+- **No Node.js or browser required**
 
 ---
 
 ## Installation
 
 ### 🚀 Option 1: Direct Standalone Installer (.exe) — Recommended
-> ### [⬇️ **Download CoreHush_Setup_v2.5.1.exe**](https://github.com/smitlad01/corehush/releases/latest/download/CoreHush_Setup_v2.5.1.exe)
+> ### [⬇️ **Download CoreHush_Setup_v2.5.2.exe**](https://github.com/smitlad01/corehush/releases/latest/download/CoreHush_Setup_v2.5.2.exe)
 > *(Official GitHub Releases download • Windows 10/11 x64 • [View all release assets](https://github.com/smitlad01/corehush/releases/latest))*
 >
-> 1. Ensure **Node.js v18+** is installed from [nodejs.org](https://nodejs.org).
-> 2. Download **[`CoreHush_Setup_v2.5.1.exe`](https://github.com/smitlad01/corehush/releases/latest/download/CoreHush_Setup_v2.5.1.exe)**.
-> 3. Right-click and choose **Run as administrator** (pre-flight checks verify Administrator privileges, .NET Framework 4.5+, and Node.js v18+ before installing).
-> 4. Finish the wizard: CoreHush will automatically configure the background daemon and launch the dashboard.
+> 1. Download **[`CoreHush_Setup_v2.5.2.exe`](https://github.com/smitlad01/corehush/releases/latest/download/CoreHush_Setup_v2.5.2.exe)**.
+> 2. Right-click and choose **Run as administrator** (pre-flight checks verify Administrator privileges and .NET Framework 4.5+ before installing).
+> 3. Finish the wizard: CoreHush launches directly as a native Windows desktop app.
 
 ---
 
 ### 📦 Option 2: Portable Zero-Install (.zip)
-> ### [⬇️ **Download CoreHush-v2.5.1-portable.zip**](https://github.com/smitlad01/corehush/releases/latest/download/CoreHush-v2.5.1-portable.zip)
+> ### [⬇️ **Download CoreHush-v2.5.2-portable.zip**](https://github.com/smitlad01/corehush/releases/latest/download/CoreHush-v2.5.2-portable.zip)
 > *(Extract & Run anywhere • Zero installation • Bypasses Windows Smart App Control)*
 >
-> 1. Download and extract **`CoreHush-v2.5.1-portable.zip`** from [GitHub Releases](https://github.com/smitlad01/corehush/releases/latest).
-> 2. Double-click **`CoreHush.exe`** to launch the native WPF app immediately (Node.js is only needed if you run `server.js`).
+> 1. Download and extract **`CoreHush-v2.5.2-portable.zip`** from [GitHub Releases](https://github.com/smitlad01/corehush/releases/latest).
+> 2. Double-click **`CoreHush.exe`** to launch the native Windows app immediately.
 
 ---
 
@@ -156,7 +155,7 @@ irm https://raw.githubusercontent.com/smitlad01/CoreHush/main/install.ps1 | iex
 ```powershell
 winget install SmitLad.CoreHush
 ```
-*(Submitted in [`microsoft/winget-pkgs#493747`](https://github.com/microsoft/winget-pkgs/pull/493747) — requires Node.js v18+ dependency `OpenJS.NodeJS.LTS`.)*
+*(Submitted in [`microsoft/winget-pkgs#493747`](https://github.com/microsoft/winget-pkgs/pull/493747).)*
 
 ---
 
@@ -166,19 +165,19 @@ Verify the integrity of every release binary locally before running (`Get-FileHa
 
 | Release Asset | SHA-256 Checksum | VirusTotal |
 | :--- | :--- | :--- |
-| `CoreHush_Setup_v2.5.1.exe` | `A800ED188BDAE98C78CDD10CB8CAC8A86355026926D5D8DC36C64D31111E627B` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/A800ED188BDAE98C78CDD10CB8CAC8A86355026926D5D8DC36C64D31111E627B) |
-| `CoreHush-v2.5.1-portable.zip` | `AA7FB30CB204DD5BF9CC4BE7A39EE954B0FD41842CF49B233B8A0CC426837D9D` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/AA7FB30CB204DD5BF9CC4BE7A39EE954B0FD41842CF49B233B8A0CC426837D9D) |
+| `CoreHush_Setup_v2.5.2.exe` | `03BE442EBCD67B58E7632329D0CD854B93DD593A9C373BAFBF06F4218F55CDA1` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/03BE442EBCD67B58E7632329D0CD854B93DD593A9C373BAFBF06F4218F55CDA1) |
+| `CoreHush-v2.5.2-portable.zip` | `3CFEF884D2E23FA7C4E890D447B043C15AF98D1BBC52AC3A86639A48FFEFAF70` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/3CFEF884D2E23FA7C4E890D447B043C15AF98D1BBC52AC3A86639A48FFEFAF70) |
 
 CoreHush uses documented Win32 APIs (`SetProcessInformation`, `SetPriorityClass`) with zero kernel drivers. Because open-source releases are not signed with a commercial EV certificate, Windows 11 SmartScreen or Smart App Control may prompt on first run—click **More info ➔ Run anyway**, unblock the `.exe` in **Properties**, or use **Option 2 (Portable ZIP)**. Full AV heuristic details and self-compilation instructions are documented in [SAFETY.md](SAFETY.md).
 
 ---
 
-### Option 5: Run Directly from Source
-```cmd
-git clone https://github.com/smitlad01/corehush
-cd CoreHush
-npm install
-node server.js
+### Option 5: Build & Run from Source
+```powershell
+git clone https://github.com/smitlad01/Corehush
+cd Corehush
+powershell -ExecutionPolicy Bypass -File native\build_native.ps1
+.\native\CoreHush.exe
 ```
 
 ---
@@ -209,17 +208,10 @@ Traditional RAM cleaners call `EmptyWorkingSet` globally on all processes, forci
 
 ## Usage
 
-### 🎯 1-Click Unified Gateway (`CoreHush.exe`)
+### 🎯 1-Click Launch (`CoreHush.exe`)
 Simply double-click the **CoreHush** shortcut on your Desktop or `CoreHush.exe` in the installed directory:
-- **Zero Configuration**: Automatically verifies and launches `AutoEfficiencyWatcher.exe` and `server.js` silently in the background (no persistent terminal windows).
-- **100% Working Mode**: Ensures all backend hooks, named pipe IPC, and real-time process synchronizations are live before opening `http://127.0.0.1:5252`.
-- **Filesystem Resilient**: Double-clicking `index.html` directly from Explorer automatically connects to the local gateway or informs you of daemon status, so opening any file will never disrupt your workflow.
-
-### Alternative: CLI / Source Launch
-```cmd
-node server.js
-```
-Then navigate to `http://127.0.0.1:5252`.
+- **Pure Native App**: Opens directly as a Windows desktop window — no browser tab, no local HTTP server, and no terminal window.
+- **Automatic Sync**: Starts `AutoEfficiencyWatcher.exe` silently in the background and syncs rule changes over the local named pipe (`\\.\pipe\CoreHushSync`).
 
 ### Managing Policies & Processes:
 1. **Registering a Rule**:
@@ -274,14 +266,14 @@ Windows Task Manager only applies Efficiency Mode until the process exits. CoreH
 ### How does CoreHush reduce CPU and RAM usage safely?
 CoreHush reduces CPU usage by shifting background apps to `IDLE_PRIORITY_CLASS` and Windows EcoQoS (`PROCESS_POWER_THROTTLING_EXECUTION_SPEED | PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION`). RAM limits are advisory by default, and when trimming is explicitly enabled per rule, it reclaims unused RAM via `EmptyWorkingSet` and `SetProcessWorkingSetSizeEx` without terminating active foreground work or installing kernel drivers.
 
-### Does CoreHush require Node.js to be installed?
-The standalone native WPF app (`CoreHush.exe`) does **not** require Node.js — only .NET Framework 4.5+ (built into Windows 10/11). `CoreHush_Setup_v2.5.1.exe` still checks for **Node.js v18+** because it also bundles the optional `server.js` web console.
+### Does CoreHush require Node.js or a browser to be installed?
+No. CoreHush is exclusively a standalone native C#/WPF Windows desktop app (`CoreHush.exe`) + background daemon (`AutoEfficiencyWatcher.exe`). It requires only Windows 10/11 and .NET Framework 4.5+ (built into Windows).
 
 ### Can CoreHush accidentally kill critical Windows system processes?
-No. CoreHush enforces hardcoded `TerminationExcludes` and `ProtectedCoreApps` lists in `AutoEfficiencyWatcher.cs`, `server.js`, and `ProtectedApps.cs` that block terminating or quarantining critical Windows OS processes (`explorer`, `taskmgr`, `csrss`, `lsass`, `svchost`, `winlogon`, `wininit`, `smss`, `dwm`, `services`) and Windows Update/Defender (`wuauserv`, `usosvc`, `tiworker`, `trustedinstaller`, `msmpeng`, `securityhealthservice`). Desktop browsers are excluded from **Quarantine** only (Efficiency mode, Normal, Auto-kill on close, and Kill remain available), and third-party apps like Antigravity and VS Code allow every option. See [SECURITY.md](SECURITY.md) for the full list.
+No. CoreHush enforces hardcoded `TerminationExcludes` and `ProtectedCoreApps` lists in `AutoEfficiencyWatcher.cs` and `ProtectedApps.cs` that block terminating or quarantining critical Windows OS processes (`explorer`, `taskmgr`, `csrss`, `lsass`, `svchost`, `winlogon`, `wininit`, `smss`, `dwm`, `services`) and Windows Update/Defender (`wuauserv`, `usosvc`, `tiworker`, `trustedinstaller`, `msmpeng`, `securityhealthservice`). Desktop browsers are excluded from **Quarantine** only (Efficiency mode, Normal, Auto-kill on close, and Kill remain available), and third-party apps like Antigravity and VS Code allow every option. See [SECURITY.md](SECURITY.md) for the full list.
 
 ### Is CoreHush free and private?
-Yes. CoreHush is 100% open source under the MIT License, runs strictly on `127.0.0.1:5252`, and sends zero telemetry.
+Yes. CoreHush is 100% open source under the MIT License, runs strictly locally with zero telemetry, and makes no outbound requests other than optional GitHub Release update checks.
 
 ---
 
@@ -298,9 +290,10 @@ Yes. CoreHush is 100% open source under the MIT License, runs strictly on `127.0
 Contributions, bug reports, and feature requests are welcome!
 1. Fork the repository.
 2. Create your feature branch (`git checkout -b feature/AmazingFeature`).
-3. Run the automated test suite to verify all checks pass:
-   ```cmd
-   npm test
+3. Build and run the native test suite to verify all checks pass:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File native\build_native.ps1
+   .\native\CoreHush.Tests.exe
    ```
 4. Commit your changes (`git commit -m 'feat: add amazing feature'`).
 5. Push to the branch (`git push origin feature/AmazingFeature`).

@@ -18,24 +18,19 @@ We are committed to providing a welcoming and harassment-free environment for al
    cd CoreHush
    ```
 
-2. **Install dependencies**:
-   ```cmd
-   npm install
+2. **Compile the native WPF app & tests**:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File native\build_native.ps1
    ```
 
 3. **Compile the background C# daemon**:
    ```cmd
-   csc /target:winexe /optimize+ /out:AutoEfficiencyWatcher.exe AutoEfficiencyWatcher.cs
+   csc /target:winexe /optimize+ /r:System.Web.Extensions.dll /out:AutoEfficiencyWatcher.exe AutoEfficiencyWatcher.cs
    ```
 
-4. **Start the local server**:
+4. **Run the native test suite**:
    ```cmd
-   node server.js
-   ```
-
-5. **Run the automated test suite**:
-   ```cmd
-   npm test
+   .\native\CoreHush.Tests.exe
    ```
 
 ---

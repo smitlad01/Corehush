@@ -28,15 +28,13 @@ CoreHush operates under a documented threat model providing four guarantees:
 - **Ring-3 Safety**: All operations run strictly in standard Windows User Mode (Ring 3). The software cannot cause kernel-level blue screen errors (BSODs) or driver corruption.
 - **Documented Win32 APIs**: Process priority adjustments and lifecycle management utilize only standard, documented Microsoft Win32 APIs (`SetPriorityClass`, `PROCESS_POWER_THROTTLING_EXECUTION_SPEED`, `Process.Kill()`).
 
-### B. Localhost-Only Network Isolation & Request Authentication
-- **127.0.0.1 Binding**: The CoreHush API and static dashboard bind strictly to IPv4 Loopback (`127.0.0.1`).
-- **Strict Host & Origin Validation**: Every request must carry a `Host` header matching `127.0.0.1:PORT` or `localhost:PORT`; cross-origin `Origin` headers and `Access-Control-*` CORS headers are rejected/disabled.
-- **Per-Launch Auth Token (`X-CH-Token`)**: On startup `server.js` generates a random 48-char hex token (overridable via `CH_TOKEN`), injects it into `index.html`, and requires `X-CH-Token` on every `POST` request.
+### B. Local-Only Native Architecture & IPC
+- **No Exposed Network Port**: CoreHush runs exclusively as a native C#/WPF desktop app (`CoreHush.exe`) + `AutoEfficiencyWatcher.exe` — no HTTP server or browser console is bundled or started.
 - **Verified Updates**: Release checks use only the GitHub Releases API URL and verify the downloaded setup binary's SHA-256 checksum before staging or applying.
-- **Local IPC Communication**: Control signals between the server and background daemon communicate through a local named pipe (`\\.\pipe\CoreHushSync`).
+- **Local IPC Communication**: Control signals between the app and background daemon communicate through a local named pipe (`\\.\pipe\CoreHushSync`).
 
 ### C. Hardcoded Protected Application Lockdown
-To prevent system lockups, boot failures, or user productivity loss, CoreHush enforces a shared hardcoded protected list in both `server.js` (`PROTECTED_CORE_APPS`) and `AutoEfficiencyWatcher.cs` (`ProtectedCoreApps` / `TerminationExcludes`):
+To prevent system lockups, boot failures, or user productivity loss, CoreHush enforces a shared hardcoded protected list in both `ProtectedApps.cs` (`ProtectedCoreApps` / `TerminationExcludes`) and `AutoEfficiencyWatcher.cs`:
 
 - **Critical Operating System Subsystems**:
   - `explorer`, `taskmgr`, `csrss`, `lsass`, `winlogon`, `wininit`, `smss`, `services`, `svchost`, `dwm`
@@ -65,4 +63,4 @@ Any attempt to toggle `auto_kill_on_close` / `ban_from_background` or invoke `/a
 
 ## 4. Verification and Source Auditing
 
-CoreHush is open-source under the MIT License. All C# source (`AutoEfficiencyWatcher.cs`, `CoreHushLauncher.cs`) and Node.js server code (`server.js`) are human-readable and can be rebuilt from source (`npm run build`). Pre-compiled binaries (`AutoEfficiencyWatcher.exe`, `CoreHush.exe`) and release installers are also provided for convenience.
+CoreHush is open-source under the MIT License. All C# source (`AutoEfficiencyWatcher.cs` and `native/`) is human-readable and can be rebuilt from source with `native\build_native.ps1`. Pre-compiled binaries (`AutoEfficiencyWatcher.exe`, `CoreHush.exe`) and release installers are also provided for convenience.

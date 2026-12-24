@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.5.2] - 2026-12-24
+
+### Removed
+- **Legacy Browser / Web Console Removed**: Removed `server.js`, `public/`, `start_dashboard.bat`, `CoreHushLauncher.cs`, and `package.json`. CoreHush is now exclusively the standalone native C#/WPF Windows app (`CoreHush.exe`) + `AutoEfficiencyWatcher.exe`.
+- **Node.js Requirement Removed**: Dropped the `HasNodeJs()` pre-flight check from `installer/CoreHushSetup.iss` and removed `server.js` / `public/` from both the installer and portable ZIP. Fresh installs now require only Windows 10/11 and .NET Framework 4.5+ (built in).
+
+### Changed
+- **Native-Only Watcher Launch Check**: `AutoEfficiencyWatcher.cs` now checks for the running `CoreHush` process directly instead of pinging `http://127.0.0.1:5252/api/status`.
+- **Pure-Native CI**: Removed Node.js and legacy web E2E steps from `.github/workflows/ci.yml` and removed `TestServerJsProtectedParity` from `native\CoreHush.Tests.exe` (15/15 native tests).
+
+---
+
 ## [2.5.1] - 2026-12-24
 
 ### Changed

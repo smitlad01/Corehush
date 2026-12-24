@@ -21,7 +21,6 @@ namespace CoreHush.Tests
             try
             {
                 Run("ProtectedApps: 12 OS/Defender core apps + 7 exact-only excludes", TestProtectedApps);
-                Run("ProtectedApps: server.js parity", TestServerJsProtectedParity);
                 Run("ProtectedApps: ExtractExeNameForKill sanitization", TestExtractExeName);
                 Run("RuleMatcher: normalize, match, strip, svchost key", TestRuleMatcher);
                 Run("RulesStore: atomic save, unknown fields, .bak, corrupt read-only", TestRulesStore);
@@ -111,36 +110,6 @@ namespace CoreHush.Tests
             Assert(!ProtectedApps.IsQuarantineBlockedBrowser("edgeupdate.exe"), "edgeupdate must NOT match msedge");
             Assert(!ProtectedApps.IsQuarantineBlockedBrowser("antigravity.exe"), "antigravity must NOT block quarantine");
             Assert(!ProtectedApps.IsQuarantineBlockedBrowser("code.exe"), "code must NOT block quarantine");
-        }
-
-        private static void TestServerJsProtectedParity()
-        {
-            string exeDir = AppDomain.CurrentDomain.BaseDirectory;
-            string serverPath = WatcherClient.FindFile(exeDir, "server.js");
-            if (string.IsNullOrEmpty(serverPath))
-            {
-                Console.WriteLine("  (skipped: server.js not adjacent)");
-                return;
-            }
-            string src = File.ReadAllText(serverPath);
-            Match m = Regex.Match(src, @"const\s+PROTECTED_CORE_APPS\s*=\s*\[([\s\S]*?)\];");
-            Assert(m.Success, "Could not parse PROTECTED_CORE_APPS from server.js");
-            MatchCollection items = Regex.Matches(m.Groups[1].Value, @"'([^']+)'");
-            Assert(items.Count == ProtectedApps.ProtectedCoreApps.Length,
-                "Count mismatch: server.js has " + items.Count + ", C# has " + ProtectedApps.ProtectedCoreApps.Length);
-            for (int i = 0; i < items.Count; i++)
-            {
-                AssertEqual(ProtectedApps.ProtectedCoreApps[i], items[i].Groups[1].Value, "PROTECTED_CORE_APPS[" + i + "]");
-            }
-            Match bm = Regex.Match(src, @"const\s+QUARANTINE_BLOCKED_BROWSERS\s*=\s*\[([\s\S]*?)\];");
-            Assert(bm.Success, "Could not parse QUARANTINE_BLOCKED_BROWSERS from server.js");
-            MatchCollection bItems = Regex.Matches(bm.Groups[1].Value, @"'([^']+)'");
-            Assert(bItems.Count == ProtectedApps.QuarantineBlockedBrowsers.Length,
-                "Browser count mismatch: server.js has " + bItems.Count + ", C# has " + ProtectedApps.QuarantineBlockedBrowsers.Length);
-            for (int i = 0; i < bItems.Count; i++)
-            {
-                AssertEqual(ProtectedApps.QuarantineBlockedBrowsers[i], bItems[i].Groups[1].Value, "QUARANTINE_BLOCKED_BROWSERS[" + i + "]");
-            }
         }
 
         private static void TestExtractExeName()
@@ -324,6 +293,7 @@ namespace CoreHush.Tests
 
         private static void TestUpdateService()
         {
+            Assert(UpdateService.CompareSemVer("2.5.2", "2.5.1") > 0, "2.5.2 > 2.5.1");
             Assert(UpdateService.CompareSemVer("2.5.1", "2.5.0") > 0, "2.5.1 > 2.5.0");
             Assert(UpdateService.CompareSemVer("2.5.0", "2.4.2") > 0, "2.5.0 > 2.4.2");
             Assert(UpdateService.CompareSemVer("2.4.2", "2.4.2") == 0, "equal semver");
