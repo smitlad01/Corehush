@@ -132,6 +132,13 @@ namespace CoreHush.Tests
             List<string> stripped = RuleMatcher.StripMatching(new List<string> { "discord", "spotify" }, "discord");
             Assert(stripped.Count == 1 && stripped[0] == "spotify", "StripMatching removes target");
 
+            // Exact matching for Auto-kill & Quarantine (prevents dashboard -> dashboardnotificationmanager)
+            Assert(RuleMatcher.RuleMatchesExact("dashboard.exe", new string[] { "dashboard" }), "exact dashboard match");
+            Assert(!RuleMatcher.RuleMatchesExact("DashboardNotificationManager.exe", new string[] { "dashboard" }), "dashboard must NOT match dashboardnotificationmanager");
+            Assert(!RuleMatcher.RuleMatchesExact("SamsungMagicianSVC.exe", new string[] { "samsungmagician" }), "samsungmagician must NOT match samsungmagiciansvc");
+            List<string> exactStripped = RuleMatcher.StripExact(new List<string> { "dashboard", "dashboardnotificationmanager" }, "dashboard");
+            Assert(exactStripped.Count == 1 && exactStripped[0] == "dashboardnotificationmanager", "StripExact keeps helper rule");
+
             AssertEqual(RuleMatcher.GetGroupKey("svchost", 444), "svchost_444", "svchost split by PID");
             AssertEqual(RuleMatcher.GetGroupKey("chrome", 444), "chrome", "chrome grouped");
         }

@@ -194,8 +194,8 @@ Verify the integrity of every release binary locally before running (`Get-FileHa
 
 | Release Asset | SHA-256 Checksum | VirusTotal |
 | :--- | :--- | :--- |
-| `CoreHush_Setup_v2.5.3.exe` | `542D35D263DA6AF6840F852527872966563D1F34585F5ED44A6824D91AD439BA` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/542D35D263DA6AF6840F852527872966563D1F34585F5ED44A6824D91AD439BA) |
-| `CoreHush-v2.5.3-portable.zip` | `8FE9E812B1629993BF2F35612468ABDE3C8758E348810A0FCEAB949701CE6BFD` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/8FE9E812B1629993BF2F35612468ABDE3C8758E348810A0FCEAB949701CE6BFD) |
+| `CoreHush_Setup_v2.5.3.exe` | `A8472CB3FB7DF5F368CACFF3D61D5B47C5A8AD1E8BE8DC9B02E2433851EC4DBE` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/A8472CB3FB7DF5F368CACFF3D61D5B47C5A8AD1E8BE8DC9B02E2433851EC4DBE) |
+| `CoreHush-v2.5.3-portable.zip` | `9E3A33D10E3EEF3E6931D8194BEBC0B4DB710B00B0AC2B1FFEC7778A12AD36CB` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/9E3A33D10E3EEF3E6931D8194BEBC0B4DB710B00B0AC2B1FFEC7778A12AD36CB) |
 
 CoreHush uses documented Win32 APIs (`SetProcessInformation`, `SetPriorityClass`) with zero kernel drivers. Because open-source releases are not signed with a commercial EV certificate, Windows 11 SmartScreen or Smart App Control may prompt on first run—click **More info ➔ Run anyway**, unblock the `.exe` in **Properties**, or use **Option 2 (Portable ZIP)**. Full AV heuristic details and self-compilation instructions are documented in [SAFETY.md](SAFETY.md).
 

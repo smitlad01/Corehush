@@ -55,6 +55,36 @@ namespace CoreHush.Core
             return false;
         }
 
+        public static bool RuleMatchesExact(string value, IEnumerable<string> rules)
+        {
+            if (string.IsNullOrEmpty(value) || rules == null) return false;
+            string norm = NormalizeRuleTarget(value);
+            if (string.IsNullOrEmpty(norm)) return false;
+            foreach (string rawItem in rules)
+            {
+                if (string.Equals(norm, NormalizeRuleTarget(rawItem), StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public static List<string> StripExact(List<string> items, string target)
+        {
+            List<string> result = new List<string>();
+            if (items == null) return result;
+            string t = NormalizeRuleTarget(target);
+            foreach (string item in items)
+            {
+                string norm = NormalizeRuleTarget(item);
+                if (string.IsNullOrEmpty(norm)) continue;
+                if (string.Equals(norm, t, StringComparison.Ordinal)) continue;
+                result.Add(item);
+            }
+            return result;
+        }
+
         public static List<string> StripMatching(List<string> items, string target)
         {
             List<string> result = new List<string>();

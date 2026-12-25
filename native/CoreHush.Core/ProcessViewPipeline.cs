@@ -62,8 +62,7 @@ namespace CoreHush.Core
                         string b = RuleMatcher.NormalizeRuleTarget(p.BaseName);
                         string r = RuleMatcher.NormalizeRuleTarget(p.RawName);
                         if (string.Equals(b, ruleNorm, StringComparison.Ordinal) ||
-                            string.Equals(r, ruleNorm, StringComparison.Ordinal) ||
-                            (b.Length >= 4 && ruleNorm.Length >= 4 && (b.IndexOf(ruleNorm, StringComparison.Ordinal) >= 0 || ruleNorm.IndexOf(b, StringComparison.Ordinal) >= 0)))
+                            string.Equals(r, ruleNorm, StringComparison.Ordinal))
                         {
                             running = true;
                             break;

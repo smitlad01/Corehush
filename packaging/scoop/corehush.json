@@ -6,7 +6,7 @@
   "architecture": {
     "64bit": {
       "url": "https://github.com/smitlad01/Corehush/releases/download/v2.5.3/CoreHush-v2.5.3-portable.zip",
-      "hash": "8FE9E812B1629993BF2F35612468ABDE3C8758E348810A0FCEAB949701CE6BFD"
+      "hash": "9E3A33D10E3EEF3E6931D8194BEBC0B4DB710B00B0AC2B1FFEC7778A12AD36CB"
     }
   },
   "bin": "CoreHush.exe",

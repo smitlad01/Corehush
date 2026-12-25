@@ -145,6 +145,8 @@ namespace CoreHush.App
         private Button _inspEndTreeBtn;
 
         private TextBlock _footerUpdateText;
+        private CheckBox _footerStartupChk;
+        private bool _suppressStartupEvent;
         private TextBlock _footerDaemonNote;
         private TextBlock _footerUpdatedAt;
         private TextBlock _footerProcCount;
@@ -1607,6 +1609,29 @@ namespace CoreHush.App
             StackPanel right = new StackPanel();
             right.Orientation = Orientation.Horizontal;
             right.VerticalAlignment = VerticalAlignment.Center;
+
+            _footerStartupChk = new CheckBox();
+            _footerStartupChk.Content = "Start watcher with Windows";
+            _footerStartupChk.FontSize = 11.5;
+            _footerStartupChk.Margin = new Thickness(0, 0, 12, 0);
+            _footerStartupChk.VerticalAlignment = VerticalAlignment.Center;
+            _footerStartupChk.SetResourceReference(CheckBox.ForegroundProperty, "TextSecondary");
+            ToolTipService.SetToolTip(_footerStartupChk, "Run AutoEfficiencyWatcher.exe --no-dashboard automatically when you sign in to Windows");
+            _suppressStartupEvent = true;
+            _footerStartupChk.IsChecked = WatcherClient.IsStartupEnabled();
+            _suppressStartupEvent = false;
+            _footerStartupChk.Checked += delegate(object s, RoutedEventArgs e) { OnToggleStartup(true); };
+            _footerStartupChk.Unchecked += delegate(object s, RoutedEventArgs e) { OnToggleStartup(false); };
+            right.Children.Add(_footerStartupChk);
+
+            Button quitAllBtn = UiControls.MakeButton("Quit all", "Close CoreHush and stop AutoEfficiencyWatcher.exe", false, false, OnQuitAllClick);
+            quitAllBtn.FontSize = 11.5;
+            quitAllBtn.MinHeight = 22;
+            quitAllBtn.Padding = new Thickness(9, 1, 9, 1);
+            quitAllBtn.Margin = new Thickness(0, 0, 12, 0);
+            quitAllBtn.VerticalAlignment = VerticalAlignment.Center;
+            right.Children.Add(quitAllBtn);
+
             _footerUpdatedAt = new TextBlock();
             _footerUpdatedAt.Text = "Starting\u2026";
             _footerUpdatedAt.FontSize = 12;
@@ -3360,6 +3385,35 @@ namespace CoreHush.App
                     }
                 }
             }
+        }
+
+        private void OnToggleStartup(bool enable)
+        {
+            if (_suppressStartupEvent) return;
+            string err;
+            if (!WatcherClient.SetStartupEnabled(enable, _baseDir, out err))
+            {
+                _suppressStartupEvent = true;
+                _footerStartupChk.IsChecked = !enable;
+                _suppressStartupEvent = false;
+                ShowToast("Could not update startup setting: " + (err ?? "unknown error"), null, null, null);
+                return;
+            }
+            ShowToast(enable
+                ? "Watcher will start with Windows (--no-dashboard)."
+                : "Removed watcher from Windows Startup.", null, null, null);
+        }
+
+        private void OnQuitAllClick(object sender, RoutedEventArgs e)
+        {
+            string err;
+            WatcherClient.StopDaemon(out err);
+            if (!string.IsNullOrEmpty(err))
+            {
+                ShowToast("Could not stop watcher (may need Administrator): " + err, null, null, null);
+                return;
+            }
+            this.Close();
         }
 
         private void OnWindowClosing(object sender, System.ComponentModel.CancelEventArgs e)

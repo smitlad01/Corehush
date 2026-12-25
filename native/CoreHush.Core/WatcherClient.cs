@@ -6,6 +6,7 @@ using System.IO.Pipes;
 using System.Security.Principal;
 using System.Text;
 using System.Threading;
+using Microsoft.Win32;
 
 namespace CoreHush.Core
 {
@@ -13,6 +14,98 @@ namespace CoreHush.Core
     {
         public const string PipeName = "CoreHushSync";
         public const string WatcherProcessName = "AutoEfficiencyWatcher";
+        private const string RunRegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+        private const string RunValueName = "CoreHushWatcher";
+
+        public static bool IsStartupEnabled()
+        {
+            try
+            {
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(RunRegistryPath, false))
+                {
+                    if (key == null) return false;
+                    string val = key.GetValue(RunValueName) as string;
+                    return !string.IsNullOrEmpty(val);
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public static bool SetStartupEnabled(bool enabled, string baseDir, out string error)
+        {
+            error = null;
+            try
+            {
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(RunRegistryPath, true))
+                {
+                    if (key == null)
+                    {
+                        error = "Could not open Windows Startup registry key.";
+                        return false;
+                    }
+                    if (enabled)
+                    {
+                        string watcherExe = FindFile(baseDir, "AutoEfficiencyWatcher.exe");
+                        if (string.IsNullOrEmpty(watcherExe) || !File.Exists(watcherExe))
+                        {
+                            error = "AutoEfficiencyWatcher.exe was not found.";
+                            return false;
+                        }
+                        key.SetValue(RunValueName, "\"" + watcherExe + "\" --no-dashboard", RegistryValueKind.String);
+                    }
+                    else
+                    {
+                        key.DeleteValue(RunValueName, false);
+                    }
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                return false;
+            }
+        }
+
+        public static int StopDaemon(out string error)
+        {
+            error = null;
+            int stopped = 0;
+            Process[] procs = null;
+            try
+            {
+                procs = Process.GetProcessesByName(WatcherProcessName);
+                if (procs == null || procs.Length == 0) return 0;
+                for (int i = 0; i < procs.Length; i++)
+                {
+                    try
+                    {
+                        if (!procs[i].HasExited)
+                        {
+                            procs[i].Kill();
+                            procs[i].WaitForExit(1500);
+                            stopped++;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        error = ex.Message;
+                    }
+                    finally
+                    {
+                        try { procs[i].Dispose(); } catch { }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+            }
+            return stopped;
+        }
 
         public static bool IsElevated()
         {

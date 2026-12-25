@@ -61,7 +61,7 @@ namespace CoreHush.Core
                 snap = _rulesStore.Load().Clone();
                 if (mode == "ban_from_background" && ProtectedApps.IsQuarantineBlockedBrowser(target))
                 {
-                    bool currentlyInBan = RuleMatcher.RuleMatches(target, snap.BanFromBackground);
+                    bool currentlyInBan = RuleMatcher.RuleMatchesExact(target, snap.BanFromBackground);
                     bool willEnableBan = explicitEnabled.HasValue ? explicitEnabled.Value : !currentlyInBan;
                     if (willEnableBan)
                     {
@@ -96,7 +96,7 @@ namespace CoreHush.Core
                     }
                     else if (mode == "auto_kill_on_close")
                     {
-                        bool currentlyIn = RuleMatcher.RuleMatches(target, rules.AutoKillOnClose);
+                        bool currentlyIn = RuleMatcher.RuleMatchesExact(target, rules.AutoKillOnClose);
                         bool shouldEnable = explicitEnabled.HasValue ? explicitEnabled.Value : !currentlyIn;
                         enabledResult = shouldEnable;
                         if (shouldEnable)
@@ -105,12 +105,12 @@ namespace CoreHush.Core
                         }
                         else
                         {
-                            rules.AutoKillOnClose = RuleMatcher.StripMatching(rules.AutoKillOnClose, target);
+                            rules.AutoKillOnClose = RuleMatcher.StripExact(rules.AutoKillOnClose, target);
                         }
                     }
                     else if (mode == "ban_from_background")
                     {
-                        bool currentlyIn = RuleMatcher.RuleMatches(target, rules.BanFromBackground);
+                        bool currentlyIn = RuleMatcher.RuleMatchesExact(target, rules.BanFromBackground);
                         bool shouldEnable = explicitEnabled.HasValue ? explicitEnabled.Value : !currentlyIn;
                         enabledResult = shouldEnable;
                         if (shouldEnable)
@@ -119,7 +119,7 @@ namespace CoreHush.Core
                         }
                         else
                         {
-                            rules.BanFromBackground = RuleMatcher.StripMatching(rules.BanFromBackground, target);
+                            rules.BanFromBackground = RuleMatcher.StripExact(rules.BanFromBackground, target);
                         }
                     }
                 }, out saveErr);

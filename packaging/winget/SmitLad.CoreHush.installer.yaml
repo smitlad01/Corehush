@@ -16,6 +16,6 @@ ReleaseDate: 2026-12-24
 Installers:
 - Architecture: x64
   InstallerUrl: https://github.com/smitlad01/Corehush/releases/download/v2.5.3/CoreHush_Setup_v2.5.3.exe
-  InstallerSha256: 542D35D263DA6AF6840F852527872966563D1F34585F5ED44A6824D91AD439BA
+  InstallerSha256: A8472CB3FB7DF5F368CACFF3D61D5B47C5A8AD1E8BE8DC9B02E2433851EC4DBE
 ManifestType: installer
 ManifestVersion: 1.6.0

@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Disabled Inno Setup's blank Restart Manager dialog (`CloseApplications=no`, `RestartApplications=no`).
   - Added `PrepareToInstall` to cleanly stop `CoreHush.exe` and `AutoEfficiencyWatcher.exe` before copying updated files.
   - Added automatic relaunch of `CoreHush.exe` on both interactive (`[Run]`) and silent (`ssPostInstall`) upgrades.
+- **Fixed UI vs Watcher Substring Mismatch for Auto-Kill & Quarantine ([#2](https://github.com/smitlad01/Corehush/issues/2))**: Switched `auto_kill_on_close` and `ban_from_background` matching/removal in `RuleMatcher.cs`, `ProcessSampler.cs`, `ProcessViewPipeline.cs`, and `PolicyEnforcer.cs` to exact matching (`RuleMatchesExact` / `StripExact`), matching `AutoEfficiencyWatcher.cs`. Rules for `dashboard` or `samsungmagician` no longer falsely display on unrelated helpers/services (`DashboardNotificationManager.exe`, `SamsungMagicianSVC.exe`).
+
+### Added
+- **Quit All & Start Watcher with Windows ([#4](https://github.com/smitlad01/Corehush/issues/4))**:
+  - Added a **`Quit all`** button in the footer to close both CoreHush UI and `AutoEfficiencyWatcher.exe` together.
+  - Added a **`Start watcher with Windows`** checkbox in the footer that toggles `AutoEfficiencyWatcher.exe --no-dashboard` in `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (no admin required).
 
 ---
 

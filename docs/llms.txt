@@ -22,8 +22,8 @@
 - **Runtime**: Microsoft .NET Framework 4.5 or higher (built into Windows 10/11)
 
 ## Installation & Verification
-- **Windows Installer (`CoreHush_Setup_v2.5.3.exe`)**: https://github.com/smitlad01/Corehush/releases/latest/download/CoreHush_Setup_v2.5.3.exe (SHA-256: `542D35D263DA6AF6840F852527872966563D1F34585F5ED44A6824D91AD439BA`)
-- **Portable ZIP (`CoreHush-v2.5.3-portable.zip`)**: https://github.com/smitlad01/Corehush/releases/latest/download/CoreHush-v2.5.3-portable.zip (SHA-256: `8FE9E812B1629993BF2F35612468ABDE3C8758E348810A0FCEAB949701CE6BFD`)
+- **Windows Installer (`CoreHush_Setup_v2.5.3.exe`)**: https://github.com/smitlad01/Corehush/releases/latest/download/CoreHush_Setup_v2.5.3.exe (SHA-256: `A8472CB3FB7DF5F368CACFF3D61D5B47C5A8AD1E8BE8DC9B02E2433851EC4DBE`)
+- **Portable ZIP (`CoreHush-v2.5.3-portable.zip`)**: https://github.com/smitlad01/Corehush/releases/latest/download/CoreHush-v2.5.3-portable.zip (SHA-256: `9E3A33D10E3EEF3E6931D8194BEBC0B4DB710B00B0AC2B1FFEC7778A12AD36CB`)
 - **Winget (Package ID `SmitLad.CoreHush`)**: `winget install SmitLad.CoreHush`
 - **From Source**: `git clone https://github.com/smitlad01/Corehush && cd Corehush && powershell -ExecutionPolicy Bypass -File native\build_native.ps1`
 

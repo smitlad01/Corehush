@@ -401,8 +401,8 @@ namespace CoreHush.Core
 
                 bool isPermNorm = (!isSvchost && (RuleMatcher.RuleMatches(baseName, normRules) || RuleMatcher.RuleMatches(procName, normRules))) || svcNorm;
                 bool isPermEff = !isPermNorm && ((!isSvchost && (RuleMatcher.RuleMatches(baseName, effRules) || RuleMatcher.RuleMatches(procName, effRules))) || svcEff);
-                bool isAutoKill = !isSvchost && (RuleMatcher.RuleMatches(baseName, autoKillRules) || RuleMatcher.RuleMatches(procName, autoKillRules));
-                bool isBanned = !isSvchost && (RuleMatcher.RuleMatches(baseName, banRules) || RuleMatcher.RuleMatches(procName, banRules));
+                bool isAutoKill = !isSvchost && (RuleMatcher.RuleMatchesExact(baseName, autoKillRules) || RuleMatcher.RuleMatchesExact(procName, autoKillRules));
+                bool isBanned = !isSvchost && (RuleMatcher.RuleMatchesExact(baseName, banRules) || RuleMatcher.RuleMatchesExact(procName, banRules));
 
                 string permanentMode = isPermEff ? "efficiency" : (isPermNorm ? "normal" : "none");
 
