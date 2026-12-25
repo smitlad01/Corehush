@@ -60,12 +60,12 @@
         "disambiguatingDescription": "Free open-source native Windows 10/11 desktop utility (C#/WPF) for persistent EcoQoS Efficiency Mode and background process management by Smit Lad (smitlad01); distinct from similarly named music tracks, Linux tools, or unrelated brands.",
         "operatingSystem": "Windows 10, Windows 11",
         "applicationCategory": "UtilitiesApplication",
-        "softwareVersion": "2.5.1",
-        "dateModified": "2026-12-24",
+        "softwareVersion": "2.5.2",
+        "dateModified": "2026-12-25",
         "license": "https://opensource.org/licenses/MIT",
         "keywords": "CoreHush, EfficiencyHub, smitlad01 Corehush, reduce CPU usage, reduce RAM usage, Windows Efficiency Mode, EcoQoS, Windows 11 process manager, auto-kill tray apps",
         "softwareRequirements": "Windows 10 or Windows 11 (64-bit), .NET Framework 4.5+ (built in)",
-        "fileSize": "313.6 KB (portable ZIP) / 2.33 MB (installer)",
+        "fileSize": "313.7 KB (portable ZIP) / 2.33 MB (installer)",
         "featureList": [
           "Native C#/WPF Windows desktop app with lightweight background watcher",
           "Persistently enable or disable Windows Efficiency Mode (EcoQoS) for any app via SetProcessInformation and SetPriorityClass",
@@ -208,7 +208,7 @@
         Free, open-source (MIT) native Windows 11 &amp; 10 process governor by <strong>Smit Lad (smitlad01)</strong>. Reduce CPU and RAM usage, persistently enable or disable Efficiency Mode for any app, learn usage patterns locally, and auto-kill lingering background tray processes — 100% locally with zero telemetry.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/smitlad01/Corehush/releases/latest">Download Latest Release (v2.5.1)</a>
+        <a class="btn btn-primary" href="https://github.com/smitlad01/Corehush/releases/latest">Download Latest Release (v2.5.2)</a>
         <a class="btn" href="https://github.com/smitlad01/Corehush">View Source on GitHub (smitlad01/Corehush)</a>
         <a class="btn" href="https://github.com/smitlad01/Corehush/blob/main/SAFETY.md">Safety &amp; Win32 Transparency</a>
       </div>
@@ -294,16 +294,16 @@
         </thead>
         <tbody>
           <tr>
-            <td><a href="https://github.com/smitlad01/Corehush/releases/latest/download/CoreHush_Setup_v2.5.1.exe">CoreHush_Setup_v2.5.1.exe</a></td>
+            <td><a href="https://github.com/smitlad01/Corehush/releases/latest/download/CoreHush_Setup_v2.5.2.exe">CoreHush_Setup_v2.5.2.exe</a></td>
             <td>2.33 MB</td>
-            <td><code>06013CA096F5CCB1231458E69A17490C686CDA4FEBE27241DB6D0460A4AF4919</code></td>
-            <td><a href="https://www.virustotal.com/gui/file/06013CA096F5CCB1231458E69A17490C686CDA4FEBE27241DB6D0460A4AF4919">Inspect</a></td>
+            <td><code>A40AD8FE2B9BA5120615D93A6B3A5EE2E1B5483E7BCA2B52B4696A8CE2912E0D</code></td>
+            <td><a href="https://www.virustotal.com/gui/file/A40AD8FE2B9BA5120615D93A6B3A5EE2E1B5483E7BCA2B52B4696A8CE2912E0D">Inspect</a></td>
           </tr>
           <tr>
-            <td><a href="https://github.com/smitlad01/Corehush/releases/latest/download/CoreHush-v2.5.1-portable.zip">CoreHush-v2.5.1-portable.zip</a></td>
-            <td>313.6 KB</td>
-            <td><code>CA6236253A126830473BEA09FDDB1C914050893C710B39A944B817899A783569</code></td>
-            <td><a href="https://www.virustotal.com/gui/file/CA6236253A126830473BEA09FDDB1C914050893C710B39A944B817899A783569">Inspect</a></td>
+            <td><a href="https://github.com/smitlad01/Corehush/releases/latest/download/CoreHush-v2.5.2-portable.zip">CoreHush-v2.5.2-portable.zip</a></td>
+            <td>313.7 KB</td>
+            <td><code>8613072076B5E8E38B979D08C6B1F70163DC89932898E2B23396562B2B381BE4</code></td>
+            <td><a href="https://www.virustotal.com/gui/file/8613072076B5E8E38B979D08C6B1F70163DC89932898E2B23396562B2B381BE4">Inspect</a></td>
           </tr>
         </tbody>
       </table>
@@ -319,7 +319,7 @@
       <p>CoreHush helps reduce CPU usage using <code>SetProcessInformation</code> (<code>ProcessPowerThrottling</code> / EcoQoS) and <code>SetPriorityClass</code> (<code>IDLE_PRIORITY_CLASS</code>). RAM limits are advisory by default, and when trimming is explicitly enabled per rule, it trims idle RAM usage back to the Windows standby list using <code>EmptyWorkingSet</code> and <code>SetProcessWorkingSetSizeEx</code> without kernel drivers or process crashes.</p>
 
       <h3>Does CoreHush require any extra runtime to install?</h3>
-      <p>No. CoreHush v2.5.1 ships as a standalone native C#/WPF Windows app requiring only Windows 10 or 11 (64-bit) and .NET Framework 4.5+, which is built into Windows.</p>
+      <p>No. CoreHush v2.5.2 ships as a standalone native C#/WPF Windows app requiring only Windows 10 or 11 (64-bit) and .NET Framework 4.5+, which is built into Windows.</p>
 
       <h3>Can CoreHush accidentally kill critical Windows system processes?</h3>
       <p>No. CoreHush includes hardcoded <code>TerminationExcludes</code> and <code>ProtectedCoreApps</code> lists that block terminating or quarantining Windows OS processes (<code>explorer</code>, <code>taskmgr</code>, <code>csrss</code>, <code>lsass</code>, <code>svchost</code>, <code>winlogon</code>, <code>wininit</code>, <code>smss</code>, <code>dwm</code>, <code>services</code>) and Windows Update/Defender (<code>wuauserv</code>, <code>usosvc</code>, <code>tiworker</code>, <code>trustedinstaller</code>, <code>msmpeng</code>, <code>securityhealthservice</code>). Desktop browsers are excluded from Quarantine only, and third-party apps like Antigravity and VS Code allow every option.</p>
@@ -333,7 +333,7 @@
         <strong>CoreHush</strong> is open-source software maintained by <a href="https://github.com/smitlad01">Smit Lad (smitlad01)</a> under the <a href="https://github.com/smitlad01/Corehush/blob/main/LICENSE">MIT License</a>.
         <a href="https://smitlad01.github.io/Corehush/">Official Site</a> •
         <a href="https://github.com/smitlad01/Corehush">GitHub Repository</a> •
-        <a href="https://github.com/smitlad01/Corehush/releases/tag/v2.5.1">Release v2.5.1</a> •
+        <a href="https://github.com/smitlad01/Corehush/releases/tag/v2.5.2">Release v2.5.2</a> •
         <a href="https://smitlad01.github.io/Corehush/llms.txt">llms.txt</a> •
         <a href="https://github.com/smitlad01/Corehush/blob/main/PRIVACY.md">Privacy</a> •
         <a href="https://github.com/smitlad01/Corehush/blob/main/SECURITY.md">Security</a>

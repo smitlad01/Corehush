@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
     <id>corehush</id>
-    <version>2.5.1</version>
+    <version>2.5.2</version>
     <title>CoreHush</title>
     <authors>Smit Lad</authors>
     <projectUrl>https://smitlad01.github.io/Corehush/</projectUrl>

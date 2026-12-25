@@ -12,7 +12,7 @@ namespace CoreHush.Core
 {
     public static class UpdateService
     {
-        public const string CurrentVersion = "2.5.1";
+        public const string CurrentVersion = "2.5.2";
         public const string DefaultApiUrl = "https://api.github.com/repos/smitlad01/CoreHush/releases/latest";
 
         static UpdateService()

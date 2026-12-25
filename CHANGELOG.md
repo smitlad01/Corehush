@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.5.2] - 2026-12-25
+
+### Fixed
+- **Auto-Kill on Close No Longer Blocks App Launches ([#2](https://github.com/smitlad01/Corehush/issues/2))**:
+  - Removed the blind `1.0s` startup kill in `AutoEfficiencyWatcher.cs` so **Auto-kill on close** never terminates apps before they display a visible (or focused) window (fixes Firefox, Zoom, and Samsung Magician closing mid-launch on both Windows 10 and Windows 11).
+  - Increased post-window-close grace period from `0.8s` to `2.5s` so splash → login → main-window transitions survive cleanly.
+  - Added relaunch detection: if any matching PID starts after `closedAt` during the grace window, state resets immediately so rapid close-and-reopen never kills the new instance.
+  - Included foreground PIDs (`GetForegroundWindow()`) alongside visible titled windows when checking if an app is active.
+  - **Quarantine** behavior is unchanged (still stops non-browser windowless spawns immediately).
+
+---
+
 ## [2.5.1] - 2026-12-24
 
 ### Changed
