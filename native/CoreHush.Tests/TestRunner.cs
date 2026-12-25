@@ -293,6 +293,7 @@ namespace CoreHush.Tests
 
         private static void TestUpdateService()
         {
+            Assert(UpdateService.CompareSemVer("2.5.3", "2.5.2") > 0, "2.5.3 > 2.5.2");
             Assert(UpdateService.CompareSemVer("2.5.2", "2.5.1") > 0, "2.5.2 > 2.5.1");
             Assert(UpdateService.CompareSemVer("2.5.1", "2.5.0") > 0, "2.5.1 > 2.5.0");
             Assert(UpdateService.CompareSemVer("2.5.0", "2.4.2") > 0, "2.5.0 > 2.4.2");

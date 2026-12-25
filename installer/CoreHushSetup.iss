@@ -3,26 +3,28 @@
 
 [Setup]
 AppName=CoreHush
-AppVersion=2.5.2
+AppVersion=2.5.3
 AppPublisher=Smit Lad
-AppPublisherURL=https://github.com/smitlad01/corehush
-AppSupportURL=https://github.com/smitlad01/corehush
-AppUpdatesURL=https://github.com/smitlad01/corehush
+AppPublisherURL=https://github.com/smitlad01/Corehush
+AppSupportURL=https://github.com/smitlad01/Corehush
+AppUpdatesURL=https://github.com/smitlad01/Corehush
 DefaultDirName={autopf}\CoreHush
 DefaultGroupName=CoreHush
 DisableProgramGroupPage=yes
-OutputBaseFilename=CoreHush_Setup_v2.5.2
+OutputBaseFilename=CoreHush_Setup_v2.5.3
 Compression=lzma
 SolidCompression=yes
 PrivilegesRequired=admin
 ArchitecturesInstallIn64BitMode=x64compatible
+CloseApplications=no
+RestartApplications=no
 SetupIconFile=..\app.ico
-VersionInfoVersion=2.5.2.0
+VersionInfoVersion=2.5.3.0
 VersionInfoCompany=CoreHush Open Source
 VersionInfoDescription=CoreHush Native Windows Process Governor
 VersionInfoCopyright=Copyright (c) 2026 Smit Lad & Contributors
 VersionInfoProductName=CoreHush
-VersionInfoProductVersion=2.5.2
+VersionInfoProductVersion=2.5.3
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -46,6 +48,34 @@ Name: "{autodesktop}\CoreHush"; Filename: "{app}\CoreHush.exe"; IconFilename: "{
 Filename: "{app}\CoreHush.exe"; Description: "{cm:LaunchProgram,CoreHush}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+procedure StopCoreHushProcesses();
+var
+  ResultCode: Integer;
+begin
+  // Stop CoreHush UI and background watcher before copying files so no locked-file
+  // or empty Restart Manager dialog is shown during upgrades.
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM CoreHush.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM AutoEfficiencyWatcher.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Sleep(700);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  StopCoreHushProcesses();
+  Result := '';
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  ResultCode: Integer;
+begin
+  // Interactive installs relaunch via [Run]; silent upgrades relaunch automatically here.
+  if (CurStep = ssPostInstall) and WizardSilent() then
+  begin
+    Exec(ExpandConstant('{app}\CoreHush.exe'), '', ExpandConstant('{app}'), SW_SHOW, ewNoWait, ResultCode);
+  end;
+end;
+
 // Pre-flight Dependency & Permission Verification
 function InitializeSetup(): Boolean;
 var

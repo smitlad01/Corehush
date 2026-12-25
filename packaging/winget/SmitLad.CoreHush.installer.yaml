@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
 
 PackageIdentifier: SmitLad.CoreHush
-PackageVersion: 2.5.2
+PackageVersion: 2.5.3
 Platform:
 - Windows.Desktop
 MinimumOSVersion: 10.0.0.0
@@ -15,7 +15,7 @@ UpgradeBehavior: install
 ReleaseDate: 2026-12-24
 Installers:
 - Architecture: x64
-  InstallerUrl: https://github.com/smitlad01/Corehush/releases/download/v2.5.2/CoreHush_Setup_v2.5.2.exe
-  InstallerSha256: A40AD8FE2B9BA5120615D93A6B3A5EE2E1B5483E7BCA2B52B4696A8CE2912E0D
+  InstallerUrl: https://github.com/smitlad01/Corehush/releases/download/v2.5.3/CoreHush_Setup_v2.5.3.exe
+  InstallerSha256: 542D35D263DA6AF6840F852527872966563D1F34585F5ED44A6824D91AD439BA
 ManifestType: installer
 ManifestVersion: 1.6.0

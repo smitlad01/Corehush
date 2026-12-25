@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.5.3] - 2026-12-25
+
+### Fixed
+- **Fixed In-App Update `HTTP 403` Error ([#3](https://github.com/smitlad01/Corehush/issues/3))**: Replaced `Uri.ToString()` with `Uri.AbsoluteUri` when following GitHub Release redirects in `UpdateService.cs` so percent-encoded query parameters in signed CDN URLs (`release-assets.githubusercontent.com`) are preserved instead of decoded and rejected with `403 Forbidden`.
+- **Fixed Installer Upgrade Dialogs & Locked `AutoEfficiencyWatcher.exe` ([#3](https://github.com/smitlad01/Corehush/issues/3))**:
+  - Disabled Inno Setup's blank Restart Manager dialog (`CloseApplications=no`, `RestartApplications=no`).
+  - Added `PrepareToInstall` to cleanly stop `CoreHush.exe` and `AutoEfficiencyWatcher.exe` before copying updated files.
+  - Added automatic relaunch of `CoreHush.exe` on both interactive (`[Run]`) and silent (`ssPostInstall`) upgrades.
+
+---
+
 ## [2.5.2] - 2026-12-25
 
 ### Fixed

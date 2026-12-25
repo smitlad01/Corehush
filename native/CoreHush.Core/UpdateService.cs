@@ -12,7 +12,7 @@ namespace CoreHush.Core
 {
     public static class UpdateService
     {
-        public const string CurrentVersion = "2.5.2";
+        public const string CurrentVersion = "2.5.3";
         public const string DefaultApiUrl = "https://api.github.com/repos/smitlad01/CoreHush/releases/latest";
 
         static UpdateService()
@@ -246,7 +246,7 @@ namespace CoreHush.Core
                     {
                         string loc = resp.Headers["Location"];
                         if (string.IsNullOrEmpty(loc)) throw new InvalidOperationException("Empty redirect");
-                        current = new Uri(new Uri(current), loc).ToString();
+                        current = new Uri(new Uri(current), loc).AbsoluteUri;
                         continue;
                     }
                     using (StreamReader sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
@@ -276,7 +276,7 @@ namespace CoreHush.Core
                     {
                         string loc = resp.Headers["Location"];
                         if (string.IsNullOrEmpty(loc)) throw new InvalidOperationException("Empty redirect");
-                        current = new Uri(new Uri(current), loc).ToString();
+                        current = new Uri(new Uri(current), loc).AbsoluteUri;
                         continue;
                     }
                     long total = resp.ContentLength;

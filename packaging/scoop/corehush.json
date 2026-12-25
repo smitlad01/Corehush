@@ -1,12 +1,12 @@
 {
-  "version": "2.5.2",
+  "version": "2.5.3",
   "description": "Free open-source native Windows 10/11 tool to enable Efficiency Mode (EcoQoS) for any app, reduce background CPU/RAM use, and auto-kill tray apps.",
   "homepage": "https://smitlad01.github.io/Corehush/",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/smitlad01/Corehush/releases/download/v2.5.2/CoreHush-v2.5.2-portable.zip",
-      "hash": "8613072076B5E8E38B979D08C6B1F70163DC89932898E2B23396562B2B381BE4"
+      "url": "https://github.com/smitlad01/Corehush/releases/download/v2.5.3/CoreHush-v2.5.3-portable.zip",
+      "hash": "8FE9E812B1629993BF2F35612468ABDE3C8758E348810A0FCEAB949701CE6BFD"
     }
   },
   "bin": "CoreHush.exe",
