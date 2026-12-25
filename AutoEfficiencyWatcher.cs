@@ -315,10 +315,10 @@ namespace AutoEfficiency {
         static Dictionary<int, List<string>> ServicesByPid = new Dictionary<int, List<string>>();
         static DateTime LastServicesRefresh = DateTime.MinValue;
 
-        // Tracks app window state
+        // Tracks app window state (auto-kill only fires after a visible window closes)
         static Dictionary<string, bool> WindowWasActive = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         static Dictionary<string, DateTime> WindowClosedTime = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
-        static Dictionary<string, DateTime> AppFirstSeen = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+        const double AutoKillCloseGraceSeconds = 2.5;
 
         static void StartNamedPipeServer() {
             Thread pipeThread = new Thread(new ThreadStart(NamedPipeServerLoop));
@@ -763,7 +763,6 @@ namespace AutoEfficiency {
                         failedKillPids.Clear();
                         WindowWasActive.Clear();
                         WindowClosedTime.Clear();
-                        AppFirstSeen.Clear();
                         LastRamTrimTime.Clear();
                         LastPidRamTrimTime.Clear();
                     }
@@ -873,23 +872,18 @@ namespace AutoEfficiency {
                         if (matchingProcs.Count == 0) {
                             WindowWasActive.Remove(targetKey);
                             WindowClosedTime.Remove(targetKey);
-                            AppFirstSeen.Remove(targetKey);
                             continue;
-                        }
-
-                        if (!AppFirstSeen.ContainsKey(targetKey)) {
-                            AppFirstSeen[targetKey] = now;
                         }
 
                         bool hasVisibleWindow = false;
                         foreach (var p in matchingProcs) {
-                            if (pidsWithWindows.Contains(p.Id)) {
+                            if (pidsWithWindows.Contains(p.Id) || fgPids.Contains(p.Id)) {
                                 hasVisibleWindow = true;
                                 break;
                             }
                         }
 
-                        // If window is visible, user is actively using the app
+                        // If window is visible (or focused), user is actively using the app
                         if (hasVisibleWindow) {
                             WindowWasActive[targetKey] = true;
                             WindowClosedTime.Remove(targetKey);
@@ -897,7 +891,6 @@ namespace AutoEfficiency {
                         }
 
                         // App is running in background with NO visible window
-                        double lifetimeSec = (now - AppFirstSeen[targetKey]).TotalSeconds;
                         bool wasActive = WindowWasActive.ContainsKey(targetKey) && WindowWasActive[targetKey];
                         bool isAutoKill = ExactMatchesList(targetKey, AutoKillOnCloseRules);
                         bool isBanned = !IsQuarantineBlockedBrowser(targetKey) && ExactMatchesList(targetKey, BanFromBackgroundRules);
@@ -908,16 +901,30 @@ namespace AutoEfficiency {
                             // Quarantined background app (with no visible window): kill immediately
                             shouldKill = true;
                         } else if (wasActive) {
-                            // User closed an active window: grace threshold <= 0.8s
-                            if (!WindowClosedTime.ContainsKey(targetKey)) {
+                            // User closed an active window: wait grace window so splash->main transitions survive.
+                            // Never kill an app that has not shown a visible window in this session.
+                            DateTime closedAt;
+                            if (!WindowClosedTime.TryGetValue(targetKey, out closedAt)) {
                                 WindowClosedTime[targetKey] = now;
-                            } else if ((now - WindowClosedTime[targetKey]).TotalSeconds >= 0.8) {
-                                shouldKill = true;
-                            }
-                        } else {
-                            // App has not shown a window yet: allow 1.0s startup grace for splash/window init
-                            if (lifetimeSec >= 1.0) {
-                                shouldKill = true;
+                            } else {
+                                // If the user relaunched the app during the grace window, reset so the new launch survives.
+                                bool relaunched = false;
+                                foreach (var p in matchingProcs) {
+                                    try {
+                                        if (p.StartTime.ToUniversalTime() > closedAt) {
+                                            relaunched = true;
+                                            break;
+                                        }
+                                    } catch {}
+                                }
+                                if (relaunched) {
+                                    WindowWasActive.Remove(targetKey);
+                                    WindowClosedTime.Remove(targetKey);
+                                    continue;
+                                }
+                                if ((now - closedAt).TotalSeconds >= AutoKillCloseGraceSeconds) {
+                                    shouldKill = true;
+                                }
                             }
                         }
 
@@ -968,7 +975,6 @@ namespace AutoEfficiency {
 
                             WindowWasActive.Remove(targetKey);
                             WindowClosedTime.Remove(targetKey);
-                            AppFirstSeen.Remove(targetKey);
                         }
                     }
 
