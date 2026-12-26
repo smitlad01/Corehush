@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
 
 PackageIdentifier: SmitLad.CoreHush
-PackageVersion: 2.5.3
+PackageVersion: 2.5.4
 PackageLocale: en-US
 Publisher: Smit Lad
 PublisherUrl: https://github.com/smitlad01
@@ -34,6 +34,6 @@ ReleaseNotes: |-
   - Added browser Quarantine-only guard while leaving Efficiency Mode, Normal, Auto-kill on close, and Kill available for browsers.
   - Unlocked all policy options for third-party apps such as Antigravity, VS Code, and OEM utilities.
   - Updated AutoEfficiencyWatcher process detection for smoother startup and sync.
-ReleaseNotesUrl: https://github.com/smitlad01/Corehush/releases/tag/v2.5.3
+ReleaseNotesUrl: https://github.com/smitlad01/Corehush/releases/tag/v2.5.4
 ManifestType: defaultLocale
 ManifestVersion: 1.6.0

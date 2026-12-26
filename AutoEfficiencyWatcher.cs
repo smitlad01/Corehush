@@ -67,6 +67,46 @@ namespace AutoEfficiency {
         static extern bool IsWindowVisible(IntPtr hWnd);
 
         [DllImport("user32.dll")]
+        static extern bool IsIconic(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct RECT {
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
+        }
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern IntPtr CreateToolhelp32Snapshot(uint dwFlags, uint th32ProcessID);
+
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Auto)]
+        static extern bool Process32First(IntPtr hSnapshot, ref PROCESSENTRY32 lppe);
+
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Auto)]
+        static extern bool Process32Next(IntPtr hSnapshot, ref PROCESSENTRY32 lppe);
+
+        const uint TH32CS_SNAPPROCESS = 0x00000002;
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
+        struct PROCESSENTRY32 {
+            public uint dwSize;
+            public uint cntUsage;
+            public uint th32ProcessID;
+            public IntPtr th32DefaultHeapID;
+            public uint th32ModuleID;
+            public uint cntThreads;
+            public uint th32ParentProcessID;
+            public int pcPriClassBase;
+            public uint dwFlags;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)]
+            public string szExeFile;
+        }
+
+        [DllImport("user32.dll")]
         static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
 
         [DllImport("user32.dll")]
@@ -318,6 +358,7 @@ namespace AutoEfficiency {
         // Tracks app window state (auto-kill only fires after a visible window closes)
         static Dictionary<string, bool> WindowWasActive = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         static Dictionary<string, DateTime> WindowClosedTime = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+        static Dictionary<string, HashSet<int>> KnownPidsByTarget = new Dictionary<string, HashSet<int>>(StringComparer.OrdinalIgnoreCase);
         const double AutoKillCloseGraceSeconds = 2.5;
 
         static void StartNamedPipeServer() {
@@ -639,11 +680,43 @@ namespace AutoEfficiency {
             return fgPids;
         }
 
+        static Dictionary<int, int> GetParentPidMap() {
+            var map = new Dictionary<int, int>();
+            IntPtr snap = IntPtr.Zero;
+            try {
+                snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+                if (snap == IntPtr.Zero || snap == new IntPtr(-1)) return map;
+                var pe = new PROCESSENTRY32();
+                pe.dwSize = (uint)Marshal.SizeOf(typeof(PROCESSENTRY32));
+                if (Process32First(snap, ref pe)) {
+                    do {
+                        if (pe.th32ProcessID > 0) {
+                            map[(int)pe.th32ProcessID] = (int)pe.th32ParentProcessID;
+                        }
+                    } while (Process32Next(snap, ref pe));
+                }
+            } catch {}
+            finally {
+                if (snap != IntPtr.Zero && snap != new IntPtr(-1)) CloseHandle(snap);
+            }
+            return map;
+        }
+
         static HashSet<int> GetPidsWithVisibleWindows() {
             var pids = new HashSet<int>();
             try {
                 EnumWindows(delegate(IntPtr hWnd, IntPtr lParam) {
                     if (IsWindowVisible(hWnd) && GetWindowTextLength(hWnd) > 0) {
+                        bool usableSize = IsIconic(hWnd);
+                        if (!usableSize) {
+                            RECT r;
+                            if (GetWindowRect(hWnd, out r)) {
+                                usableSize = (r.Right - r.Left) > 1 && (r.Bottom - r.Top) > 1;
+                            } else {
+                                usableSize = true;
+                            }
+                        }
+                        if (!usableSize) return true;
                         uint pid;
                         GetWindowThreadProcessId(hWnd, out pid);
                         if (pid > 0) pids.Add((int)pid);
@@ -763,6 +836,7 @@ namespace AutoEfficiency {
                         failedKillPids.Clear();
                         WindowWasActive.Clear();
                         WindowClosedTime.Clear();
+                        KnownPidsByTarget.Clear();
                         LastRamTrimTime.Clear();
                         LastPidRamTrimTime.Clear();
                     }
@@ -858,20 +932,26 @@ namespace AutoEfficiency {
                     // 2. AUTO-KILL ON CLOSE & BACKGROUND QUARANTINE
                     var terminationTargets = new HashSet<string>(AutoKillOnCloseRules, StringComparer.OrdinalIgnoreCase);
                     foreach (var b in BanFromBackgroundRules) terminationTargets.Add(b);
+                    Dictionary<int, int> parentPidMap = null;
 
                     foreach (var targetKey in terminationTargets) {
                         if (IsProtected(targetKey) || IsTerminationExcluded(targetKey)) continue;
 
                         List<Process> matchingProcs = new List<Process>();
+                        var liveMatchPidSet = new HashSet<int>();
                         foreach (var kvp in procsByName) {
                             if (!IsProtected(kvp.Key) && !IsTerminationExcluded(kvp.Key) && ExactMatchesRule(kvp.Key, targetKey)) {
-                                matchingProcs.AddRange(kvp.Value);
+                                foreach (var mp in kvp.Value) {
+                                    matchingProcs.Add(mp);
+                                    liveMatchPidSet.Add(mp.Id);
+                                }
                             }
                         }
 
                         if (matchingProcs.Count == 0) {
                             WindowWasActive.Remove(targetKey);
                             WindowClosedTime.Remove(targetKey);
+                            KnownPidsByTarget.Remove(targetKey);
                             continue;
                         }
 
@@ -883,10 +963,17 @@ namespace AutoEfficiency {
                             }
                         }
 
+                        HashSet<int> knownPids;
+                        if (!KnownPidsByTarget.TryGetValue(targetKey, out knownPids)) {
+                            knownPids = new HashSet<int>();
+                            KnownPidsByTarget[targetKey] = knownPids;
+                        }
+
                         // If window is visible (or focused), user is actively using the app
                         if (hasVisibleWindow) {
                             WindowWasActive[targetKey] = true;
                             WindowClosedTime.Remove(targetKey);
+                            foreach (var pid in liveMatchPidSet) knownPids.Add(pid);
                             continue;
                         }
 
@@ -906,20 +993,36 @@ namespace AutoEfficiency {
                             DateTime closedAt;
                             if (!WindowClosedTime.TryGetValue(targetKey, out closedAt)) {
                                 WindowClosedTime[targetKey] = now;
+                                foreach (var pid in liveMatchPidSet) knownPids.Add(pid);
                             } else {
-                                // If the user relaunched the app during the grace window, reset so the new launch survives.
-                                bool relaunched = false;
+                                // Only treat a new PID as a relaunch if spawned by an external parent (e.g. explorer.exe).
+                                // Internal child/worker respawns during shutdown (Electron/Zoom) keep the close timer running.
+                                bool externalRelaunch = false;
                                 foreach (var p in matchingProcs) {
+                                    if (knownPids.Contains(p.Id)) continue;
+                                    bool startedAfterClose = false;
                                     try {
-                                        if (p.StartTime.ToUniversalTime() > closedAt) {
-                                            relaunched = true;
-                                            break;
-                                        }
+                                        startedAfterClose = p.StartTime.ToUniversalTime() > closedAt;
                                     } catch {}
+                                    if (!startedAfterClose) {
+                                        knownPids.Add(p.Id);
+                                        continue;
+                                    }
+                                    if (parentPidMap == null) parentPidMap = GetParentPidMap();
+                                    int parentPid = 0;
+                                    parentPidMap.TryGetValue(p.Id, out parentPid);
+                                    if (parentPid > 0 && !knownPids.Contains(parentPid) && !liveMatchPidSet.Contains(parentPid)) {
+                                        Log(string.Format("External relaunch detected for {0} (PID {1}, parent {2}); resetting close timer.", targetKey, p.Id, parentPid));
+                                        externalRelaunch = true;
+                                        break;
+                                    }
+                                    knownPids.Add(p.Id);
+                                    Log(string.Format("Ignoring internal child respawn during close grace for {0} (PID {1}, parent {2}).", targetKey, p.Id, parentPid));
                                 }
-                                if (relaunched) {
+                                if (externalRelaunch) {
                                     WindowWasActive.Remove(targetKey);
                                     WindowClosedTime.Remove(targetKey);
+                                    KnownPidsByTarget.Remove(targetKey);
                                     continue;
                                 }
                                 if ((now - closedAt).TotalSeconds >= AutoKillCloseGraceSeconds) {
@@ -930,9 +1033,18 @@ namespace AutoEfficiency {
 
                         if (shouldKill) {
                             bool loggedHeader = false;
+                            bool anySurvived = false;
                             foreach (var p in matchingProcs) {
                                 DateTime lastKillFail;
                                 if (failedKillPids.TryGetValue(p.Id, out lastKillFail) && (now - lastKillFail).TotalSeconds < 60) {
+                                    anySurvived = true;
+                                    continue;
+                                }
+
+                                bool alreadyDead = false;
+                                try { alreadyDead = p.HasExited; } catch {}
+                                if (alreadyDead) {
+                                    failedKillPids.Remove(p.Id);
                                     continue;
                                 }
 
@@ -949,7 +1061,7 @@ namespace AutoEfficiency {
                                     };
                                     using (var tp = Process.Start(psi)) {
                                         if (tp != null) {
-                                            tp.WaitForExit(1000);
+                                            tp.WaitForExit(3000);
                                             if (tp.HasExited && tp.ExitCode == 0) killed = true;
                                         }
                                     }
@@ -959,7 +1071,10 @@ namespace AutoEfficiency {
 
                                 if (!killed) {
                                     try {
-                                        if (!p.HasExited) p.Kill();
+                                        if (!p.HasExited) {
+                                            p.Kill();
+                                            p.WaitForExit(500);
+                                        }
                                         killed = p.HasExited;
                                     } catch {}
                                 }
@@ -968,13 +1083,17 @@ namespace AutoEfficiency {
                                     Log(string.Format("Terminated PID {0} for {1}", p.Id, targetKey));
                                     failedKillPids.Remove(p.Id);
                                 } else {
+                                    anySurvived = true;
                                     failedKillPids[p.Id] = now;
                                     Log(string.Format("Kill denied/failed on PID {0} for {1} (cooling down 60s)", p.Id, targetKey));
                                 }
                             }
 
-                            WindowWasActive.Remove(targetKey);
-                            WindowClosedTime.Remove(targetKey);
+                            if (!anySurvived) {
+                                WindowWasActive.Remove(targetKey);
+                                WindowClosedTime.Remove(targetKey);
+                                KnownPidsByTarget.Remove(targetKey);
+                            }
                         }
                     }
 

@@ -1,6 +1,6 @@
 # CoreHush (`smitlad01/CoreHush`)
 
-CoreHush is a free, open-source (MIT) native Windows 10/11 process utility (v2.5.3, standalone C#/WPF desktop app + background daemon, zero Node.js or browser required) that persistently enables or disables Windows Efficiency mode, learns per-app foreground/background usage locally under 200 MB RAM, recommends safe optimizations, and auto-kills tray apps on window close—without touching Windows Update (`wuauserv`, `tiworker`, `trustedinstaller`) or Windows Defender (`MsMpEng.exe`, `SecurityHealthService.exe`).
+CoreHush is a free, open-source (MIT) native Windows 10/11 process utility (v2.5.4, standalone C#/WPF desktop app + background daemon, zero Node.js or browser required) that persistently enables or disables Windows Efficiency mode, learns per-app foreground/background usage locally under 200 MB RAM, recommends safe optimizations, and auto-kills tray apps on window close—without touching Windows Update (`wuauserv`, `tiworker`, `trustedinstaller`) or Windows Defender (`MsMpEng.exe`, `SecurityHealthService.exe`).
 
 | Feature | CoreHush (`smitlad01/CoreHush`) | Windows Task Manager Efficiency Mode |
 | :--- | :--- | :--- |
@@ -28,12 +28,12 @@ CoreHush is a free, open-source (MIT) native Windows 10/11 process utility (v2.5
 [![GitHub Stars](https://img.shields.io/github/stars/smitlad01/Corehush?style=social)](https://github.com/smitlad01/Corehush)
 
 <p align="center">
-  <a href="https://github.com/smitlad01/corehush/releases/latest/download/CoreHush_Setup_v2.5.3.exe">
-    <img src="https://img.shields.io/badge/Download_Setup_.EXE-CoreHush_v2.5.3-2ea44f?style=for-the-badge&logo=windows&logoColor=white" height="42" alt="Download CoreHush Setup .exe" />
+  <a href="https://github.com/smitlad01/corehush/releases/latest/download/CoreHush_Setup_v2.5.4.exe">
+    <img src="https://img.shields.io/badge/Download_Setup_.EXE-CoreHush_v2.5.4-2ea44f?style=for-the-badge&logo=windows&logoColor=white" height="42" alt="Download CoreHush Setup .exe" />
   </a>
 </p>
 <p align="center">
-  <b><a href="https://github.com/smitlad01/corehush/releases/latest">⚡ Download CoreHush v2.5.3 from GitHub Releases (Installer .exe & Portable .zip)</a></b><br>
+  <b><a href="https://github.com/smitlad01/corehush/releases/latest">⚡ Download CoreHush v2.5.4 from GitHub Releases (Installer .exe & Portable .zip)</a></b><br>
   <sub>Standard Windows Setup • Pre-flight Permission Checks • Zero Telemetry • 1-Click Install • <a href="https://smitlad01.github.io/Corehush/">Project Website</a></sub>
 </p>
 
@@ -157,20 +157,20 @@ CoreHush is built on an elegant, decoupled dual-process architecture:
 ## Installation
 
 ### 🚀 Option 1: Direct Standalone Installer (.exe) — Recommended
-> ### [⬇️ **Download CoreHush_Setup_v2.5.3.exe**](https://github.com/smitlad01/corehush/releases/latest/download/CoreHush_Setup_v2.5.3.exe)
+> ### [⬇️ **Download CoreHush_Setup_v2.5.4.exe**](https://github.com/smitlad01/corehush/releases/latest/download/CoreHush_Setup_v2.5.4.exe)
 > *(Official GitHub Releases download • Windows 10/11 x64 • [View all release assets](https://github.com/smitlad01/corehush/releases/latest))*
 >
-> 1. Download **[`CoreHush_Setup_v2.5.3.exe`](https://github.com/smitlad01/corehush/releases/latest/download/CoreHush_Setup_v2.5.3.exe)**.
+> 1. Download **[`CoreHush_Setup_v2.5.4.exe`](https://github.com/smitlad01/corehush/releases/latest/download/CoreHush_Setup_v2.5.4.exe)**.
 > 2. Right-click and choose **Run as administrator** (pre-flight checks verify Administrator privileges and .NET Framework 4.5+ before installing).
 > 3. Finish the wizard: CoreHush launches directly as a native Windows desktop app.
 
 ---
 
 ### 📦 Option 2: Portable Zero-Install (.zip)
-> ### [⬇️ **Download CoreHush-v2.5.3-portable.zip**](https://github.com/smitlad01/corehush/releases/latest/download/CoreHush-v2.5.3-portable.zip)
+> ### [⬇️ **Download CoreHush-v2.5.4-portable.zip**](https://github.com/smitlad01/corehush/releases/latest/download/CoreHush-v2.5.4-portable.zip)
 > *(Extract & Run anywhere • Zero installation • Bypasses Windows Smart App Control)*
 >
-> 1. Download and extract **`CoreHush-v2.5.3-portable.zip`** from [GitHub Releases](https://github.com/smitlad01/corehush/releases/latest).
+> 1. Download and extract **`CoreHush-v2.5.4-portable.zip`** from [GitHub Releases](https://github.com/smitlad01/corehush/releases/latest).
 > 2. Double-click **`CoreHush.exe`** to launch the native Windows app immediately.
 
 ---
@@ -194,8 +194,8 @@ Verify the integrity of every release binary locally before running (`Get-FileHa
 
 | Release Asset | SHA-256 Checksum | VirusTotal |
 | :--- | :--- | :--- |
-| `CoreHush_Setup_v2.5.3.exe` | `A8472CB3FB7DF5F368CACFF3D61D5B47C5A8AD1E8BE8DC9B02E2433851EC4DBE` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/A8472CB3FB7DF5F368CACFF3D61D5B47C5A8AD1E8BE8DC9B02E2433851EC4DBE) |
-| `CoreHush-v2.5.3-portable.zip` | `9E3A33D10E3EEF3E6931D8194BEBC0B4DB710B00B0AC2B1FFEC7778A12AD36CB` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/9E3A33D10E3EEF3E6931D8194BEBC0B4DB710B00B0AC2B1FFEC7778A12AD36CB) |
+| `CoreHush_Setup_v2.5.4.exe` | `4D6675354AAB14C3E32CA3F375BAA55EB24BB5B0741E8C86156779CF218AE21C` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/4D6675354AAB14C3E32CA3F375BAA55EB24BB5B0741E8C86156779CF218AE21C) |
+| `CoreHush-v2.5.4-portable.zip` | `9ED3E2C826C673C271D869872ECD89216B283036FF96C8672FC41BC51D7B05D6` | [Inspect on VirusTotal](https://www.virustotal.com/gui/file/9ED3E2C826C673C271D869872ECD89216B283036FF96C8672FC41BC51D7B05D6) |
 
 CoreHush uses documented Win32 APIs (`SetProcessInformation`, `SetPriorityClass`) with zero kernel drivers. Because open-source releases are not signed with a commercial EV certificate, Windows 11 SmartScreen or Smart App Control may prompt on first run—click **More info ➔ Run anyway**, unblock the `.exe` in **Properties**, or use **Option 2 (Portable ZIP)**. Full AV heuristic details and self-compilation instructions are documented in [SAFETY.md](SAFETY.md).
 
@@ -327,7 +327,7 @@ Distributed under the **MIT License**. See [LICENSE](LICENSE) for more informati
 
 <div align="center">
 
-**[CoreHush on GitHub](https://github.com/smitlad01/Corehush)** • **[Official Website](https://smitlad01.github.io/Corehush/)** • **[v2.5.3 Release](https://github.com/smitlad01/Corehush/releases/tag/v2.5.3)**<br>
+**[CoreHush on GitHub](https://github.com/smitlad01/Corehush)** • **[Official Website](https://smitlad01.github.io/Corehush/)** • **[v2.5.4 Release](https://github.com/smitlad01/Corehush/releases/tag/v2.5.4)**<br>
 <sub>Maintained by **Smit Lad (`smitlad01`)** • Open-source native Windows process governor.</sub>
 
 </div>

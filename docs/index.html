@@ -60,7 +60,7 @@
         "disambiguatingDescription": "Free open-source native Windows 10/11 desktop utility (C#/WPF) for persistent EcoQoS Efficiency Mode and background process management by Smit Lad (smitlad01); distinct from similarly named music tracks, Linux tools, or unrelated brands.",
         "operatingSystem": "Windows 10, Windows 11",
         "applicationCategory": "UtilitiesApplication",
-        "softwareVersion": "2.5.3",
+        "softwareVersion": "2.5.4",
         "dateModified": "2026-12-25",
         "license": "https://opensource.org/licenses/MIT",
         "keywords": "CoreHush, EfficiencyHub, smitlad01 Corehush, reduce CPU usage, reduce RAM usage, Windows Efficiency Mode, EcoQoS, Windows 11 process manager, auto-kill tray apps",
@@ -208,7 +208,7 @@
         Free, open-source (MIT) native Windows 11 &amp; 10 process governor by <strong>Smit Lad (smitlad01)</strong>. Reduce CPU and RAM usage, persistently enable or disable Efficiency Mode for any app, learn usage patterns locally, and auto-kill lingering background tray processes — 100% locally with zero telemetry.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/smitlad01/Corehush/releases/latest">Download Latest Release (v2.5.3)</a>
+        <a class="btn btn-primary" href="https://github.com/smitlad01/Corehush/releases/latest">Download Latest Release (v2.5.4)</a>
         <a class="btn" href="https://github.com/smitlad01/Corehush">View Source on GitHub (smitlad01/Corehush)</a>
         <a class="btn" href="https://github.com/smitlad01/Corehush/blob/main/SAFETY.md">Safety &amp; Win32 Transparency</a>
       </div>
@@ -294,16 +294,16 @@
         </thead>
         <tbody>
           <tr>
-            <td><a href="https://github.com/smitlad01/Corehush/releases/latest/download/CoreHush_Setup_v2.5.3.exe">CoreHush_Setup_v2.5.3.exe</a></td>
+            <td><a href="https://github.com/smitlad01/Corehush/releases/latest/download/CoreHush_Setup_v2.5.4.exe">CoreHush_Setup_v2.5.4.exe</a></td>
             <td>2.33 MB</td>
-            <td><code>A8472CB3FB7DF5F368CACFF3D61D5B47C5A8AD1E8BE8DC9B02E2433851EC4DBE</code></td>
-            <td><a href="https://www.virustotal.com/gui/file/A8472CB3FB7DF5F368CACFF3D61D5B47C5A8AD1E8BE8DC9B02E2433851EC4DBE">Inspect</a></td>
+            <td><code>4D6675354AAB14C3E32CA3F375BAA55EB24BB5B0741E8C86156779CF218AE21C</code></td>
+            <td><a href="https://www.virustotal.com/gui/file/4D6675354AAB14C3E32CA3F375BAA55EB24BB5B0741E8C86156779CF218AE21C">Inspect</a></td>
           </tr>
           <tr>
-            <td><a href="https://github.com/smitlad01/Corehush/releases/latest/download/CoreHush-v2.5.3-portable.zip">CoreHush-v2.5.3-portable.zip</a></td>
+            <td><a href="https://github.com/smitlad01/Corehush/releases/latest/download/CoreHush-v2.5.4-portable.zip">CoreHush-v2.5.4-portable.zip</a></td>
             <td>314.4 KB</td>
-            <td><code>9E3A33D10E3EEF3E6931D8194BEBC0B4DB710B00B0AC2B1FFEC7778A12AD36CB</code></td>
-            <td><a href="https://www.virustotal.com/gui/file/9E3A33D10E3EEF3E6931D8194BEBC0B4DB710B00B0AC2B1FFEC7778A12AD36CB">Inspect</a></td>
+            <td><code>9ED3E2C826C673C271D869872ECD89216B283036FF96C8672FC41BC51D7B05D6</code></td>
+            <td><a href="https://www.virustotal.com/gui/file/9ED3E2C826C673C271D869872ECD89216B283036FF96C8672FC41BC51D7B05D6">Inspect</a></td>
           </tr>
         </tbody>
       </table>
@@ -319,7 +319,7 @@
       <p>CoreHush helps reduce CPU usage using <code>SetProcessInformation</code> (<code>ProcessPowerThrottling</code> / EcoQoS) and <code>SetPriorityClass</code> (<code>IDLE_PRIORITY_CLASS</code>). RAM limits are advisory by default, and when trimming is explicitly enabled per rule, it trims idle RAM usage back to the Windows standby list using <code>EmptyWorkingSet</code> and <code>SetProcessWorkingSetSizeEx</code> without kernel drivers or process crashes.</p>
 
       <h3>Does CoreHush require any extra runtime to install?</h3>
-      <p>No. CoreHush v2.5.3 ships as a standalone native C#/WPF Windows app requiring only Windows 10 or 11 (64-bit) and .NET Framework 4.5+, which is built into Windows.</p>
+      <p>No. CoreHush v2.5.4 ships as a standalone native C#/WPF Windows app requiring only Windows 10 or 11 (64-bit) and .NET Framework 4.5+, which is built into Windows.</p>
 
       <h3>Can CoreHush accidentally kill critical Windows system processes?</h3>
       <p>No. CoreHush includes hardcoded <code>TerminationExcludes</code> and <code>ProtectedCoreApps</code> lists that block terminating or quarantining Windows OS processes (<code>explorer</code>, <code>taskmgr</code>, <code>csrss</code>, <code>lsass</code>, <code>svchost</code>, <code>winlogon</code>, <code>wininit</code>, <code>smss</code>, <code>dwm</code>, <code>services</code>) and Windows Update/Defender (<code>wuauserv</code>, <code>usosvc</code>, <code>tiworker</code>, <code>trustedinstaller</code>, <code>msmpeng</code>, <code>securityhealthservice</code>). Desktop browsers are excluded from Quarantine only, and third-party apps like Antigravity and VS Code allow every option.</p>
@@ -333,7 +333,7 @@
         <strong>CoreHush</strong> is open-source software maintained by <a href="https://github.com/smitlad01">Smit Lad (smitlad01)</a> under the <a href="https://github.com/smitlad01/Corehush/blob/main/LICENSE">MIT License</a>.
         <a href="https://smitlad01.github.io/Corehush/">Official Site</a> •
         <a href="https://github.com/smitlad01/Corehush">GitHub Repository</a> •
-        <a href="https://github.com/smitlad01/Corehush/releases/tag/v2.5.3">Release v2.5.3</a> •
+        <a href="https://github.com/smitlad01/Corehush/releases/tag/v2.5.4">Release v2.5.4</a> •
         <a href="https://smitlad01.github.io/Corehush/llms.txt">llms.txt</a> •
         <a href="https://github.com/smitlad01/Corehush/blob/main/PRIVACY.md">Privacy</a> •
         <a href="https://github.com/smitlad01/Corehush/blob/main/SECURITY.md">Security</a>

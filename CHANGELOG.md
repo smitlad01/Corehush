@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.5.4] - 2026-12-26
+
+### Fixed
+- **Fixed Auto-Kill Missing Multi-Process / Electron Apps on Close ([#5](https://github.com/smitlad01/Corehush/issues/5), [#2](https://github.com/smitlad01/Corehush/issues/2))**:
+  - Replaced the blind `StartTime > closedAt` relaunch check in `AutoEfficiencyWatcher.cs` with parent-PID awareness (`CreateToolhelp32Snapshot` + `KnownPidsByTarget`). Internal child/worker respawns during app shutdown (e.g. Anytype, Zoom, Electron apps) no longer reset `WindowWasActive` and leave apps running indefinitely; only genuine external relaunches (e.g. from `explorer.exe`) reset the close grace timer.
+  - Increased `taskkill.exe /F /T` wait timeout from `1.0s` to `3.0s`, waited up to `500ms` after fallback `Process.Kill()` before checking `HasExited`, skipped already-exited child PIDs, and kept `WindowWasActive` set when any matching process survives so retries run automatically after the 60s cooldown.
+  - Ignored zero-area (`<= 1x1 px`, non-minimized) dummy titled windows when detecting visible app windows (`IsIconic` + `GetWindowRect`), while preserving minimized and virtual-desktop apps.
+
+---
+
 ## [2.5.3] - 2026-12-25
 
 ### Fixed

@@ -3,7 +3,7 @@
 
 [Setup]
 AppName=CoreHush
-AppVersion=2.5.3
+AppVersion=2.5.4
 AppPublisher=Smit Lad
 AppPublisherURL=https://github.com/smitlad01/Corehush
 AppSupportURL=https://github.com/smitlad01/Corehush
@@ -11,7 +11,7 @@ AppUpdatesURL=https://github.com/smitlad01/Corehush
 DefaultDirName={autopf}\CoreHush
 DefaultGroupName=CoreHush
 DisableProgramGroupPage=yes
-OutputBaseFilename=CoreHush_Setup_v2.5.3
+OutputBaseFilename=CoreHush_Setup_v2.5.4
 Compression=lzma
 SolidCompression=yes
 PrivilegesRequired=admin
@@ -19,12 +19,12 @@ ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=no
 RestartApplications=no
 SetupIconFile=..\app.ico
-VersionInfoVersion=2.5.3.0
+VersionInfoVersion=2.5.4.0
 VersionInfoCompany=CoreHush Open Source
 VersionInfoDescription=CoreHush Native Windows Process Governor
 VersionInfoCopyright=Copyright (c) 2026 Smit Lad & Contributors
 VersionInfoProductName=CoreHush
-VersionInfoProductVersion=2.5.3
+VersionInfoProductVersion=2.5.4
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
